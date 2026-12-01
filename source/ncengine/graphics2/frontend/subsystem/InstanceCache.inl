@@ -53,6 +53,16 @@ void InstanceCacheStaging<T>::RemoveInstance(uint32_t entityId,
                                              uint64_t meshId)
 {
     m_hasStagedState = true;
+
+    // Cancel any pending add
+    for (auto& staging : m_stagedInstances)
+    {
+        std::erase_if(staging.instances, [entityId](const auto& s)
+        {
+            return s.entityId == entityId;
+        });
+    }
+
     m_stagedRemovals.emplace_back(BatchKey{passes, meshId}, entityId);
 }
 
@@ -274,6 +284,11 @@ void InstanceCache<T>::CommitRemovals(const std::vector<StagedRemoval>& stagedRe
 {
     for (const auto& toRemove : stagedRemovals)
     {
+        if (!m_entityToIndex.contains(toRemove.entityId))
+        {
+            continue; // Already removed.
+        }
+
         const auto instanceIndex = EraseInstance(toRemove.entityId);
         auto& batch = GetRegion(toRemove.key).batch;
         const auto batchEndIndex = batch.firstInstance + batch.instanceCount - 1;

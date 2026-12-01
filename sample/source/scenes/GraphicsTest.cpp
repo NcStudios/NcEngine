@@ -88,7 +88,7 @@ void GraphicsTest::Load(ecs::Ecs world, ModuleProvider modules)
             .exitTo = stopState
         });
 
-        world.Emplace<FrameLogic>(ogre, [](Entity ogreEntity, ecs::Ecs ecsWorld, float) mutable
+        world.Emplace<FrameLogic>(ogre, [world](Entity ogreEntity, ecs::Ecs ecsWorld, float) mutable
         {
             if (input::KeyDown(input::KeyCode::Two))
             {
@@ -105,6 +105,8 @@ void GraphicsTest::Load(ecs::Ecs world, ModuleProvider modules)
                 }
 
                 mesh.GetMaterial().SetProperties(materialProperties);
+
+                world.Remove<nc::Entity>(ogreEntity);
             }
         });
     }

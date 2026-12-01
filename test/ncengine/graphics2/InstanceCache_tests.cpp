@@ -672,3 +672,70 @@ TEST(InstanceCacheTests, LargerInitialBatchSize)
     VerifyBatch<Batch2>(uut, 100, 1, 100);
     VerifyBatch<Batch3>(uut, 200, 1, 100);
 }
+
+TEST(InstanceCacheTests, UpdateThenRemoveSameFrame_doesNotThrow)
+{
+    auto uut = TestInstanceCache{32, 1};
+    const auto entityId = 0u;
+    const auto& info = Batch1::objects.at(0); // Toon + g_mesh1
+
+    AddTestInstance(uut, entityId, info);
+    uut.CommitPendingChanges();
+    ASSERT_TRUE(uut.IsValidInstance(entityId));
+
+    // Same-frame: Change Outline passes (triggers a removal on UpdateInstance)
+    constexpr auto oldPasses = Batch1::passes; // Toon
+    constexpr auto newPasses = nc::MaterialPassFlag::ToonStencilWrite |
+                               nc::MaterialPassFlag::StencilOutline;
+
+    uut.GetStagingArea().UpdateInstance(
+        entityId,
+        oldPasses,
+        newPasses,
+        Batch1::mesh.id,
+        Batch1::mesh,
+        nc::graphics::StaticMeshInstanceData{
+            info.transformIndex,
+            info.materialIndex
+        }
+    );
+
+    // Remove explicitly
+    uut.GetStagingArea().RemoveInstance(entityId, newPasses, Batch1::mesh.id);
+
+    EXPECT_NO_THROW(uut.CommitPendingChanges());
+
+    EXPECT_FALSE(uut.IsValidInstance(entityId));
+}
+
+TEST(InstanceCacheTests, RemoveThenUpdateSameFrame_doesNotThrow)
+{
+    auto uut = TestInstanceCache{32, 1};
+    const auto entityId = 0u;
+    const auto& info = Batch1::objects.at(0);
+
+    AddTestInstance(uut, entityId, info);
+    uut.CommitPendingChanges();
+
+    constexpr auto oldPasses = Batch1::passes;
+    constexpr auto newPasses = nc::MaterialPassFlag::ToonStencilWrite |
+                               nc::MaterialPassFlag::StencilOutline;
+
+    // Delete first (old passes still on the mesh context at remove time in some paths)
+    uut.GetStagingArea().RemoveInstance(entityId, oldPasses, Batch1::mesh.id);
+
+    // Then a late UpdateInstance from OnPassesChanged
+    uut.GetStagingArea().UpdateInstance(
+        entityId,
+        oldPasses,
+        newPasses,
+        Batch1::mesh.id,
+        Batch1::mesh,
+        nc::graphics::StaticMeshInstanceData{
+            info.transformIndex,
+            info.materialIndex
+        }
+    );
+
+    EXPECT_NO_THROW(uut.CommitPendingChanges());
+}
