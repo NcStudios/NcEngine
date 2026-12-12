@@ -16,4 +16,4 @@ class PhysicsTest : public Scene
     private:
         SampleUI* m_sampleUI;
 };
-}
+} // namespace nc::sample

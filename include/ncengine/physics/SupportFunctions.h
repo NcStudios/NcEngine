@@ -1,6 +1,6 @@
 /**
  * @file SupportFunctions.h
- * @copyright Jaremie Romer and McCallister Romer 2025
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -16,7 +16,7 @@ struct Vector3;
 /** @brief Wrapper around a scratch buffer used by support functions. */
 class SupportBuffer
 {
-    struct Impl;
+        struct Impl;
 
     public:
         /** @brief Get the global SupportBuffer for use with single-threaded calls to support functions. */
@@ -32,7 +32,10 @@ class SupportBuffer
         ~SupportBuffer() noexcept;
 
         /** @cond internal */
-        auto GetImpl() -> Impl& { return *m_impl; }
+        auto GetImpl() -> Impl&
+        {
+            return *m_impl;
+        }
         /** @endcond internal */
 
     private:
@@ -44,24 +47,16 @@ class SupportBuffer
  * @brief Get the furthest vertex in a direction in world space.
  * @note Concurrent calls to these functions require unique SupportBuffers.
  */
-auto GetWorldSupport(const CookedShape& shape,
-                     const Vector3& directionNormal,
-                     SupportBuffer& buffer = SupportBuffer::GetDefault()) -> Vector3;
+auto GetWorldSupport(const CookedShape& shape, const Vector3& directionNormal, SupportBuffer& buffer = SupportBuffer::GetDefault()) -> Vector3;
 
-auto GetWorldSupport(const CookedShape& shape,
-                     DirectX::FXMVECTOR directionNormal,
-                     SupportBuffer& buffer = SupportBuffer::GetDefault()) -> DirectX::XMVECTOR;
+auto GetWorldSupport(const CookedShape& shape, DirectX::FXMVECTOR directionNormal, SupportBuffer& buffer = SupportBuffer::GetDefault()) -> DirectX::XMVECTOR;
 
 /**
  * @name Shape Extent Functions
  * @brief Get the shape's half extent in a direction.
  * @note Concurrent calls to these functions require unique SupportBuffers.
  */
-auto GetHalfExtent(const CookedShape& shape,
-                   const Vector3& directionNormal,
-                   SupportBuffer& buffer = SupportBuffer::GetDefault()) -> float;
+auto GetHalfExtent(const CookedShape& shape, const Vector3& directionNormal, SupportBuffer& buffer = SupportBuffer::GetDefault()) -> float;
 
-auto GetHalfExtent(const CookedShape& shape,
-                   DirectX::FXMVECTOR directionNormal,
-                   SupportBuffer& buffer = SupportBuffer::GetDefault()) -> float;
+auto GetHalfExtent(const CookedShape& shape, DirectX::FXMVECTOR directionNormal, SupportBuffer& buffer = SupportBuffer::GetDefault()) -> float;
 } // namespace nc

@@ -16,4 +16,4 @@ class SmokeTest : public Scene
     private:
         std::function<void()> m_quitEngine;
 };
-} // nc::sample
+} // namespace nc::sample

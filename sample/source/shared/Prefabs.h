@@ -2,7 +2,7 @@
 
 /**
  * @note To generate an updated assets file, run:
- * 
+ *
  * nc-convert -g sample/assets/manifest.json -o sample/source/shared -r nc::sample
  */
 #include "GeneratedAssets.h"

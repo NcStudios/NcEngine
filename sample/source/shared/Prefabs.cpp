@@ -65,25 +65,22 @@ void ReloadPrefabs()
     mesh::Acquire();
     texture::Acquire();
 
-    auto materialDefaults = MaterialProperties
-    {
-        .gradientStart = Vector4::One(),
-        .gradientEnd = Vector4::One(),
-        .primaryColor = Vector4::One(),
-        .secondaryColor = Vector4::One(),
-        .tertiaryColor = Vector4::One(),
-        .normalIntensity = 1.0f,
-        .hatchTiling = 0.0f,
-        .gradientAmount = 0.025f,
-        .reflectivity = 0.0f,
-        .diffuseTex = asset::AcquireTextureAsset(asset::DefaultBaseColor),
-        .normalTex = asset::AcquireTextureAsset(asset::DefaultNormal),
-        .hatchTex = asset::AcquireTextureAsset(asset::DefaultBaseColor),
-        .useTextureNormals = 0,
-        .useFlatShading = 0,
-        .useColorOverride = 0,
-        .useHatchTexture = 0
-    };
+    auto materialDefaults = MaterialProperties{.gradientStart = Vector4::One(),
+                                               .gradientEnd = Vector4::One(),
+                                               .primaryColor = Vector4::One(),
+                                               .secondaryColor = Vector4::One(),
+                                               .tertiaryColor = Vector4::One(),
+                                               .normalIntensity = 1.0f,
+                                               .hatchTiling = 0.0f,
+                                               .gradientAmount = 0.025f,
+                                               .reflectivity = 0.0f,
+                                               .diffuseTex = asset::AcquireTextureAsset(asset::DefaultBaseColor),
+                                               .normalTex = asset::AcquireTextureAsset(asset::DefaultNormal),
+                                               .hatchTex = asset::AcquireTextureAsset(asset::DefaultBaseColor),
+                                               .useTextureNormals = 0,
+                                               .useFlatShading = 0,
+                                               .useColorOverride = 0,
+                                               .useHatchTexture = 0};
 
     material::blue.properties = materialDefaults;
     material::blue.properties.diffuseTex = texture::diffuse_blue;
@@ -148,17 +145,9 @@ void ReloadPrefabs()
 
     material::tree_leaves.properties = materialDefaults;
 
-    post_process::outline = OutlinePassProperties
-    {
-        .color = Vector3{0.0f, 0.0f, 0.0f},
-        .width = 1.0f,
-        .depthThreshold = 3.6f,
-        .viewDirDepthThreshold = 0.04f,
-        .normalThreshold = 0.940f
-    };
+    post_process::outline = OutlinePassProperties{.color = Vector3{0.0f, 0.0f, 0.0f}, .width = 1.0f, .depthThreshold = 3.6f, .viewDirDepthThreshold = 0.04f, .normalThreshold = 0.940f};
 
-    post_process::noise = NoisePassProperties
-    {
+    post_process::noise = NoisePassProperties{
         .maskGradientStart = Vector3{1.0f, 1.0f, 1.0f},
         .maskGradientAmount = 1.0f,
         .maskGradientEnd = Vector3{0.0f, 0.0f, 0.0f},
@@ -167,4 +156,4 @@ void ReloadPrefabs()
         .noiseTexTiling = 1.0f,
     };
 }
-} // namespace sample
+} // namespace nc::sample

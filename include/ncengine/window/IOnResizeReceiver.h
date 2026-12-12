@@ -4,12 +4,12 @@
 
 namespace nc::window
 {
-    class IOnResizeReceiver
-    {
-        public:
-            virtual void OnResize(Vector2 dimensions) = 0;
-        
-        protected:
-            ~IOnResizeReceiver() = default;
-    };
-}
+class IOnResizeReceiver
+{
+    public:
+        virtual void OnResize(Vector2 dimensions) = 0;
+
+    protected:
+        ~IOnResizeReceiver() = default;
+};
+} // namespace nc::window

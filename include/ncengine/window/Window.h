@@ -1,6 +1,6 @@
 /**
  * @file Window.h
- * @copyright Jaremie Romer and McCallister Romer 2025
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -48,47 +48,70 @@ void RegisterOnResizeReceiver(IOnResizeReceiver* receiver);
  */
 void UnregisterOnResizeReceiver(IOnResizeReceiver* receiver) noexcept;
 
-/** 
+/**
  * @brief The window's create info.
  */
 struct WindowInfo
 {
-    Vector2 dimensions          = Vector2{640, 800}; ///< The window's dimensions.
-    bool isHeadless             = false;             ///< True if this is a headless window. Still receives input events.
-    bool useNativeResolution    = false;             ///< True if the window should use the monitor's native resolution.
-    bool launchInFullScreen     = false;             ///< True if the window should launch in full screen.
-    bool isResizable            = false;             ///< True if the window is resizable.
+        Vector2 dimensions = Vector2{640, 800}; ///< The window's dimensions.
+        bool isHeadless = false;                ///< True if this is a headless window. Still receives input events.
+        bool useNativeResolution = false;       ///< True if the window should use the monitor's native resolution.
+        bool launchInFullScreen = false;        ///< True if the window should launch in full screen.
+        bool isResizable = false;               ///< True if the window is resizable.
 };
 
 /** @brief Window module interface.
- * 
+ *
  */
 class NcWindow : public Module
 {
     public:
         explicit NcWindow() noexcept
-            : Module{NcWindowId} {}
+            : Module{NcWindowId}
+        {
+        }
 
         // @brief Override OnBeforeSceneLoad to refresh the viewport
-        void OnBeforeSceneLoad(const Scene&) override { SetViewport(Viewport{}); };
+        void OnBeforeSceneLoad(const Scene&) override
+        {
+            SetViewport(Viewport{});
+        };
 
         /** @brief Get the dimensions of the entire window. */
-        auto GetDimensions() const noexcept -> const Vector2& { return m_dimensions; }
+        auto GetDimensions() const noexcept -> const Vector2&
+        {
+            return m_dimensions;
+        }
 
         /** @brief Get the dimensions of the renderable window region. */
-        auto GetScreenExtent() const noexcept -> const Vector2& { return m_screenExtent; }
+        auto GetScreenExtent() const noexcept -> const Vector2&
+        {
+            return m_screenExtent;
+        }
 
         /** @brief Get the ratio between the current DPI and the platform's default DPI. */
-        auto GetContentScale() const noexcept -> const Vector2& { return m_contentScale; }
+        auto GetContentScale() const noexcept -> const Vector2&
+        {
+            return m_contentScale;
+        }
 
         /** @brief Get the GLFW window handle. */
-        auto GetWindowHandle() const noexcept -> GLFWwindow* { return m_window; }
+        auto GetWindowHandle() const noexcept -> GLFWwindow*
+        {
+            return m_window;
+        }
 
         /** @brief Get the Signal for window resize events. */
-        auto OnResize() noexcept -> Signal<const Vector2&, bool>& { return m_onResize; }
+        auto OnResize() noexcept -> Signal<const Vector2&, bool>&
+        {
+            return m_onResize;
+        }
 
         /** @brief Get the Signal for viewport resize events. */
-        auto OnViewportResize() noexcept -> Signal<const Viewport&>& {return m_onViewportResize; }
+        auto OnViewportResize() noexcept -> Signal<const Viewport&>&
+        {
+            return m_onViewportResize;
+        }
 
         /** @brief Set the window for the module. */
         virtual void SetWindow(WindowInfo windowInfo) = 0;
@@ -115,8 +138,6 @@ class NcWindow : public Module
 };
 
 /** @brief Build an NcWindow module instance. */
-auto BuildWindowModule(const config::ProjectSettings& projectSettings,
-                       bool isGraphicsEnabled,
-                       Signal<>& quit) -> std::unique_ptr<NcWindow>;
+auto BuildWindowModule(const config::ProjectSettings& projectSettings, bool isGraphicsEnabled, Signal<>& quit) -> std::unique_ptr<NcWindow>;
 } // namespace window
 } // namespace nc

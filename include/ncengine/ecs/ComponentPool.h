@@ -1,6 +1,6 @@
 /**
  * @file ComponentPool.h
- * @copyright Jaremie Romer and McCallister Romer 2024
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -95,7 +95,7 @@ class ComponentPoolBase : public StableAddress
 };
 
 /** @brief Type-aware implementation for component pools. */
-template<PooledComponent T>
+template <PooledComponent T>
 class ComponentPool final : public ComponentPoolBase
 {
     public:
@@ -106,10 +106,13 @@ class ComponentPool final : public ComponentPoolBase
 
         /** @brief Construct a new component pool. */
         explicit ComponentPool(size_t maxEntities, ComponentHandler<T> handler)
-            : m_storage{maxEntities}, m_handler{std::move(handler)} {}
+            : m_storage{maxEntities},
+              m_handler{std::move(handler)}
+        {
+        }
 
         /** @brief Emplace a component attached to an entity. */
-        template<class... Args>
+        template <class... Args>
         auto Emplace(Entity entity, Args&&... args) -> T&;
 
         /** @brief Insert a component attached to an entity. */
@@ -125,13 +128,22 @@ class ComponentPool final : public ComponentPoolBase
         auto GetParent(const T* component) const -> Entity;
 
         /** @brief View all components as a contiguous range. */
-        auto GetComponents() noexcept -> std::span<T> { return m_storage.GetPackedArray(); }
+        auto GetComponents() noexcept -> std::span<T>
+        {
+            return m_storage.GetPackedArray();
+        }
 
         /** @brief View all components as a contiguous range. */
-        auto GetComponents() const noexcept -> std::span<const T> { return m_storage.GetPackedArray(); }
+        auto GetComponents() const noexcept -> std::span<const T>
+        {
+            return m_storage.GetPackedArray();
+        }
 
         /** @brief Get the T's ComponentHandler. */
-        auto Handler() noexcept -> ComponentHandler<T>& { return m_handler; }
+        auto Handler() noexcept -> ComponentHandler<T>&
+        {
+            return m_handler;
+        }
 
         /** @brief Get the T's onAdd event Signal. */
         auto OnAdd() noexcept -> Signal<T&>&
@@ -155,59 +167,125 @@ class ComponentPool final : public ComponentPoolBase
         }
 
         /** @brief Sort the components according to a predicate. */
-        template<std::predicate<const T&, const T&> Predicate>
+        template <std::predicate<const T&, const T&> Predicate>
         void Sort(Predicate&& compare);
 
         /** @brief Get an iterator the the first component in the pool. */
-        auto begin() noexcept { return std::ranges::begin(m_storage.GetPackedArray()); }
+        auto begin() noexcept
+        {
+            return std::ranges::begin(m_storage.GetPackedArray());
+        }
 
         /** @brief Get a const_iterator the the first component in the pool. */
-        auto begin() const noexcept { return std::ranges::begin(m_storage.GetPackedArray()); }
+        auto begin() const noexcept
+        {
+            return std::ranges::begin(m_storage.GetPackedArray());
+        }
 
         /** @brief Get an iterator one past the last component in the pool. */
-        auto end() noexcept { return std::ranges::end(m_storage.GetPackedArray()); }
+        auto end() noexcept
+        {
+            return std::ranges::end(m_storage.GetPackedArray());
+        }
 
         /** @brief Get a const_iterator one past the last component in the pool. */
-        auto end() const noexcept { return std::ranges::end(m_storage.GetPackedArray()); }
+        auto end() const noexcept
+        {
+            return std::ranges::end(m_storage.GetPackedArray());
+        }
 
         /** @brief Get the number of components committed to the pool. */
-        auto size() const noexcept { return Size(); }
+        auto size() const noexcept
+        {
+            return Size();
+        }
 
         /** @brief Check if there are no components in the pool. */
-        [[nodiscard]] auto empty() const noexcept { return GetComponents().empty(); }
+        [[nodiscard]] auto empty() const noexcept
+        {
+            return GetComponents().empty();
+        }
 
         /** @brief Get a reference to the component at the specified position. */
-        auto operator[](size_t pos) noexcept -> T& { return GetComponents()[pos]; }
+        auto operator[](size_t pos) noexcept -> T&
+        {
+            return GetComponents()[pos];
+        }
 
         /** @brief Get a const reference to the component at the specified position. */
-        auto operator[](size_t pos) const noexcept -> const T& { return GetComponents()[pos]; }
+        auto operator[](size_t pos) const noexcept -> const T&
+        {
+            return GetComponents()[pos];
+        }
 
         /** @brief Get a reference to the component at the specified position with bounds checking. */
-        auto at(size_t pos) -> T& { return GetComponents().at(pos); }
+        auto at(size_t pos) -> T&
+        {
+            return GetComponents().at(pos);
+        }
 
         /** @brief Get a reference to the component at the specified position with bounds checking. */
-        auto at(size_t pos) const -> const T& { return GetComponents().at(pos); }
+        auto at(size_t pos) const -> const T&
+        {
+            return GetComponents().at(pos);
+        }
 
         /** @brief Get a pointer to the underlying component array. */
-        auto data() noexcept { return GetComponents().data(); }
+        auto data() noexcept
+        {
+            return GetComponents().data();
+        }
 
         /** @brief Get a pointer to the underlying component array. */
-        auto data() const noexcept { return GetComponents().data(); }
+        auto data() const noexcept
+        {
+            return GetComponents().data();
+        }
 
         auto Contains(Entity entity) const -> bool override;
         auto GetAsAnyComponent(Entity entity) -> AnyComponent override;
         auto Remove(Entity entity) -> bool override;
-        auto Size() const noexcept -> size_t override { return m_storage.Size(); }
-        auto StagedSize() const noexcept -> size_t override { return m_staging.size(); }
-        auto TotalSize() const noexcept -> size_t override { return Size() + StagedSize(); }
+        auto Size() const noexcept -> size_t override
+        {
+            return m_storage.Size();
+        }
+        auto StagedSize() const noexcept -> size_t override
+        {
+            return m_staging.size();
+        }
+        auto TotalSize() const noexcept -> size_t override
+        {
+            return Size() + StagedSize();
+        }
         void Reserve(size_t capacity) override;
-        auto GetEntityPool() const noexcept -> std::span<const Entity> override { return m_storage.GetEntities(); }
-        auto GetComponentName() const noexcept -> std::string_view override { return m_handler.name; }
-        auto HasFactory() const noexcept -> bool override { return m_handler.factory != nullptr; }
-        auto HasUserData() const noexcept -> bool override { return m_handler.userData.has_value(); }
-        auto HasSerialize() const noexcept -> bool override { return m_handler.serialize && m_handler.deserialize; }
-        auto HasDrawUI() const noexcept -> bool override { return m_handler.drawUI != nullptr; }
-        auto Id() const noexcept -> size_t override { return m_handler.id; };
+        auto GetEntityPool() const noexcept -> std::span<const Entity> override
+        {
+            return m_storage.GetEntities();
+        }
+        auto GetComponentName() const noexcept -> std::string_view override
+        {
+            return m_handler.name;
+        }
+        auto HasFactory() const noexcept -> bool override
+        {
+            return m_handler.factory != nullptr;
+        }
+        auto HasUserData() const noexcept -> bool override
+        {
+            return m_handler.userData.has_value();
+        }
+        auto HasSerialize() const noexcept -> bool override
+        {
+            return m_handler.serialize && m_handler.deserialize;
+        }
+        auto HasDrawUI() const noexcept -> bool override
+        {
+            return m_handler.drawUI != nullptr;
+        }
+        auto Id() const noexcept -> size_t override
+        {
+            return m_handler.id;
+        };
         auto AddDefault(Entity entity) -> AnyComponent override;
         void Serialize(std::ostream& stream, Entity entity, const SerializationContext& ctx) override;
         void Deserialize(std::istream& stream, Entity entity, const DeserializationContext& ctx) override;
@@ -225,56 +303,51 @@ class ComponentPool final : public ComponentPoolBase
 };
 
 /** @cond internal */
-template<PooledComponent T>
-template<class... Args>
+template <PooledComponent T>
+template <class... Args>
 auto ComponentPool<T>::Emplace(Entity entity, Args&&... args) -> T&
 {
     NC_ASSERT(entity.Index() < m_storage.MaxSize() && !Contains(entity), "Bad entity");
-    auto& [_, component] = m_staging.emplace_back(
-        entity,
-        detail::Construct<T>(entity, std::forward<Args>(args)...)
-    );
+    auto& [_, component] = m_staging.emplace_back(entity, detail::Construct<T>(entity, std::forward<Args>(args)...));
 
-    if constexpr(StoragePolicy<T>::EnableOnAddCallbacks)
+    if constexpr (StoragePolicy<T>::EnableOnAddCallbacks)
         m_onAdd.Emit(component);
 
     return component;
 }
 
-template<PooledComponent T>
+template <PooledComponent T>
 auto ComponentPool<T>::Insert(Entity entity, T obj) -> T&
 {
     NC_ASSERT(entity.Index() < m_storage.MaxSize() && !Contains(entity), "Bad entity");
     auto& [_, component] = m_staging.emplace_back(entity, std::move(obj));
 
-    if constexpr(StoragePolicy<T>::EnableOnAddCallbacks)
+    if constexpr (StoragePolicy<T>::EnableOnAddCallbacks)
         m_onAdd.Emit(component);
 
     return component;
 }
 
-template<PooledComponent T>
+template <PooledComponent T>
 auto ComponentPool<T>::Remove(Entity entity) -> bool
 {
     NC_ASSERT(entity.Valid(), "Bad entity");
     if (!m_storage.Remove(entity) && !detail::EraseUnstable(m_staging, entity))
         return false;
 
-    if constexpr(StoragePolicy<T>::EnableOnRemoveCallbacks)
+    if constexpr (StoragePolicy<T>::EnableOnRemoveCallbacks)
         m_onRemove.Emit(entity);
 
     return true;
 }
 
-template<PooledComponent T>
+template <PooledComponent T>
 bool ComponentPool<T>::Contains(Entity entity) const
 {
-    return m_storage.Contains(entity)
-        ? true
-        : std::cend(m_staging) != std::ranges::find(m_staging, entity, &detail::StagedComponent<T>::entity);
+    return m_storage.Contains(entity) ? true : std::cend(m_staging) != std::ranges::find(m_staging, entity, &detail::StagedComponent<T>::entity);
 }
 
-template<PooledComponent T>
+template <PooledComponent T>
 auto ComponentPool<T>::Get(Entity entity) -> T&
 {
     NC_ASSERT(entity.Valid(), "Bad entity");
@@ -286,7 +359,7 @@ auto ComponentPool<T>::Get(Entity entity) -> T&
     return pos->component;
 }
 
-template<PooledComponent T>
+template <PooledComponent T>
 auto ComponentPool<T>::Get(Entity entity) const -> const T&
 {
     NC_ASSERT(entity.Valid(), "Bad entity");
@@ -298,13 +371,13 @@ auto ComponentPool<T>::Get(Entity entity) const -> const T&
     return pos->component;
 }
 
-template<PooledComponent T>
+template <PooledComponent T>
 auto ComponentPool<T>::GetAsAnyComponent(Entity entity) -> AnyComponent
 {
     return Contains(entity) ? AnyComponent{&Get(entity), &m_handler} : AnyComponent{};
 }
 
-template<PooledComponent T>
+template <PooledComponent T>
 auto ComponentPool<T>::GetParent(const T* component) const -> Entity
 {
     if (auto parent = m_storage.GetParent(component); parent.Valid())
@@ -314,14 +387,14 @@ auto ComponentPool<T>::GetParent(const T* component) const -> Entity
     return pos != std::cend(m_staging) ? pos->entity : Entity::Null();
 }
 
-template<PooledComponent T>
-template<std::predicate<const T&, const T&> Pred>
+template <PooledComponent T>
+template <std::predicate<const T&, const T&> Pred>
 void ComponentPool<T>::Sort(Pred&& compare)
 {
     m_storage.Sort(std::forward<Pred>(compare));
 }
 
-template<PooledComponent T>
+template <PooledComponent T>
 void ComponentPool<T>::Reserve(size_t capacity)
 {
     m_storage.Reserve(capacity);
@@ -334,7 +407,7 @@ void ComponentPool<T>::Reserve(size_t capacity)
     }
 }
 
-template<PooledComponent T>
+template <PooledComponent T>
 auto ComponentPool<T>::AddDefault(Entity entity) -> AnyComponent
 {
     if (m_handler.factory)
@@ -346,27 +419,27 @@ auto ComponentPool<T>::AddDefault(Entity entity) -> AnyComponent
     return AnyComponent{};
 }
 
-template<PooledComponent T>
+template <PooledComponent T>
 void ComponentPool<T>::Serialize(std::ostream& stream, Entity entity, const SerializationContext& ctx)
 {
     NC_ASSERT(HasSerialize() && Contains(entity), "Component does not exist or is not serializable");
     m_handler.serialize(stream, Get(entity), ctx, m_handler.userData);
 }
 
-template<PooledComponent T>
+template <PooledComponent T>
 void ComponentPool<T>::Deserialize(std::istream& stream, Entity entity, const DeserializationContext& ctx)
 {
     NC_ASSERT(HasSerialize(), "Component is not serializable");
     Insert(entity, m_handler.deserialize(stream, ctx, m_handler.userData));
 }
 
-template<PooledComponent T>
+template <PooledComponent T>
 void ComponentPool<T>::CommitStagedComponents(const std::vector<Entity>& deleted)
 {
-    for(auto entity : deleted)
+    for (auto entity : deleted)
         Remove(entity);
 
-    for(auto& [entity, component] : m_staging)
+    for (auto& [entity, component] : m_staging)
     {
         [[maybe_unused]] auto& committed = m_storage.Insert(entity, std::move(component));
         if constexpr (StoragePolicy<T>::EnableOnCommitCallbacks)
@@ -376,7 +449,7 @@ void ComponentPool<T>::CommitStagedComponents(const std::vector<Entity>& deleted
     m_staging.clear();
 }
 
-template<PooledComponent T>
+template <PooledComponent T>
 void ComponentPool<T>::ClearNonPersistent()
 {
     m_staging.clear();
@@ -384,7 +457,7 @@ void ComponentPool<T>::ClearNonPersistent()
     m_storage.ClearNonPersistent();
 }
 
-template<PooledComponent T>
+template <PooledComponent T>
 void ComponentPool<T>::Clear()
 {
     m_staging.clear();

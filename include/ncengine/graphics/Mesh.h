@@ -1,6 +1,6 @@
 /**
  * @file Mesh.h
- * @copyright Jaremie Romer and McCallister Romer 2024
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -27,21 +27,18 @@ enum class MeshInstanceType : uint8_t
 /** @brief Mesh component state for tracking internal instance data. */
 struct MeshInstanceContext
 {
-    Entity entity = Entity::Null();
-    asset::AssetId meshId = std::numeric_limits<uint64_t>::max();
-    uint32_t transformDataHandle = std::numeric_limits<uint32_t>::max();
-    uint32_t boneDataHandle = std::numeric_limits<uint32_t>::max();
-    MeshInstanceType type = MeshInstanceType::Static;
+        Entity entity = Entity::Null();
+        asset::AssetId meshId = std::numeric_limits<uint64_t>::max();
+        uint32_t transformDataHandle = std::numeric_limits<uint32_t>::max();
+        uint32_t boneDataHandle = std::numeric_limits<uint32_t>::max();
+        MeshInstanceType type = MeshInstanceType::Static;
 };
 
 /** @brief Base class for mesh components. */
 class MeshBase
 {
     public:
-        explicit MeshBase(Entity self,
-                          const asset::MeshView& meshAsset,
-                          const MaterialDesc& materialDesc,
-                          MeshInstanceType type);
+        explicit MeshBase(Entity self, const asset::MeshView& meshAsset, const MaterialDesc& materialDesc, MeshInstanceType type);
 
         MeshBase(MeshBase&& other) noexcept
             : m_ctx{std::exchange(other.m_ctx, MeshInstanceContext{})},
@@ -69,16 +66,31 @@ class MeshBase
         MeshBase& operator=(const MeshBase&) = delete;
 
         /** @name General Functions */
-        auto GetEntity() const -> Entity { return m_ctx.entity; }
-        auto GetContext() const -> const MeshInstanceContext& { return m_ctx; }
+        auto GetEntity() const -> Entity
+        {
+            return m_ctx.entity;
+        }
+        auto GetContext() const -> const MeshInstanceContext&
+        {
+            return m_ctx;
+        }
 
         /** @name Mesh Functions */
-        auto GetMeshId() const -> uint64_t { return m_ctx.meshId; }
+        auto GetMeshId() const -> uint64_t
+        {
+            return m_ctx.meshId;
+        }
         void SetMesh(const asset::MeshView& meshAsset);
 
         /** @name Material Functions */
-        auto GetMaterial() const -> const MaterialInstance& { return m_material; }
-        auto GetMaterial() -> MaterialInstance& { return m_material; }
+        auto GetMaterial() const -> const MaterialInstance&
+        {
+            return m_material;
+        }
+        auto GetMaterial() -> MaterialInstance&
+        {
+            return m_material;
+        }
         void SetMaterial(const MaterialDesc& materialDesc);
 
         /** @cond internal */
@@ -109,9 +121,7 @@ class MeshBase
 class StaticMesh : public MeshBase
 {
     public:
-        explicit StaticMesh(Entity self,
-                            const asset::MeshView& meshAsset,
-                            const MaterialDesc& materialDesc)
+        explicit StaticMesh(Entity self, const asset::MeshView& meshAsset, const MaterialDesc& materialDesc)
             : MeshBase{self, meshAsset, materialDesc, MeshInstanceType::Static}
         {
         }
@@ -121,10 +131,7 @@ class StaticMesh : public MeshBase
 class SkinnedMesh : public MeshBase
 {
     public:
-        explicit SkinnedMesh(Entity self,
-                             const asset::MeshView& meshAsset,
-                             const MaterialDesc& materialDesc,
-                             asset::AssetId rootAnimationId = asset::NullAssetId)
+        explicit SkinnedMesh(Entity self, const asset::MeshView& meshAsset, const MaterialDesc& materialDesc, asset::AssetId rootAnimationId = asset::NullAssetId)
             : MeshBase{self, meshAsset, materialDesc, MeshInstanceType::Skinned},
               m_controller{rootAnimationId}
         {
@@ -134,8 +141,14 @@ class SkinnedMesh : public MeshBase
         void SetMesh(const asset::MeshView& meshAsset);
 
         /** @name Animation Functions */
-        auto GetAnimationController() const -> const SkeletalAnimationController& { return m_controller; }
-        auto GetAnimationController()       ->       SkeletalAnimationController& { return m_controller; }
+        auto GetAnimationController() const -> const SkeletalAnimationController&
+        {
+            return m_controller;
+        }
+        auto GetAnimationController() -> SkeletalAnimationController&
+        {
+            return m_controller;
+        }
 
     private:
         SkeletalAnimationController m_controller;

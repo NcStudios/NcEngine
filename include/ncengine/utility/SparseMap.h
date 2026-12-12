@@ -1,7 +1,7 @@
 
 /**
  * @file SparseMap.h
- * @copyright Jaremie Romer and McCallister Romer 2024
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -15,7 +15,7 @@
 namespace nc
 {
 /** @brief A map-like container with O(1) insertion, removal, and lookup and O(N) iteration. */
-template<std::movable Value, std::convertible_to<uint32_t> Key = uint32_t>
+template <std::movable Value, std::convertible_to<uint32_t> Key = uint32_t>
 class sparse_map
 {
     public:
@@ -70,9 +70,7 @@ class sparse_map
         auto contains(Key key) const noexcept -> bool
         {
             const auto normalizedKey = static_cast<size_t>(key);
-            return normalizedKey < m_sparse.size()
-                ? m_sparse[normalizedKey] != NullIndex
-                : false;
+            return normalizedKey < m_sparse.size() ? m_sparse[normalizedKey] != NullIndex : false;
         }
 
         void reserve(size_t capacity)
@@ -95,24 +93,75 @@ class sparse_map
             m_values.shrink_to_fit();
         }
 
-        auto at(Key key) -> Value& { return m_values.at(m_sparse.at(key)); }
-        auto at(Key key) const -> const Value& { return m_values.at(m_sparse.at(key)); }
-        auto keys() noexcept -> std::span<Key> { return m_dense; }
-        auto keys() const noexcept -> std::span<const Key> { return m_dense; }
-        auto values() noexcept -> std::span<Value> { return m_values; }
-        auto values() const noexcept -> std::span<const Value> { return m_values; }
-        auto size() const noexcept -> size_t { return m_values.size(); }
-        auto empty() const noexcept -> bool { return m_values.empty(); }
-        auto size_keys() const noexcept { return m_sparse.size(); }
-        auto capacity() const noexcept { return m_values.capacity(); }
-        auto capacity_keys() const noexcept { return m_sparse.capacity(); }
+        auto at(Key key) -> Value&
+        {
+            return m_values.at(m_sparse.at(key));
+        }
+        auto at(Key key) const -> const Value&
+        {
+            return m_values.at(m_sparse.at(key));
+        }
+        auto keys() noexcept -> std::span<Key>
+        {
+            return m_dense;
+        }
+        auto keys() const noexcept -> std::span<const Key>
+        {
+            return m_dense;
+        }
+        auto values() noexcept -> std::span<Value>
+        {
+            return m_values;
+        }
+        auto values() const noexcept -> std::span<const Value>
+        {
+            return m_values;
+        }
+        auto size() const noexcept -> size_t
+        {
+            return m_values.size();
+        }
+        auto empty() const noexcept -> bool
+        {
+            return m_values.empty();
+        }
+        auto size_keys() const noexcept
+        {
+            return m_sparse.size();
+        }
+        auto capacity() const noexcept
+        {
+            return m_values.capacity();
+        }
+        auto capacity_keys() const noexcept
+        {
+            return m_sparse.capacity();
+        }
 
-        auto begin() { return m_values.begin(); }
-        auto begin() const { return m_values.begin(); }
-        auto cbegin() const { return m_values.cbegin(); }
-        auto end() { return m_values.end(); }
-        auto end() const { return m_values.end(); }
-        auto cend() const { return m_values.cend(); }
+        auto begin()
+        {
+            return m_values.begin();
+        }
+        auto begin() const
+        {
+            return m_values.begin();
+        }
+        auto cbegin() const
+        {
+            return m_values.cbegin();
+        }
+        auto end()
+        {
+            return m_values.end();
+        }
+        auto end() const
+        {
+            return m_values.end();
+        }
+        auto cend() const
+        {
+            return m_values.cend();
+        }
 
     private:
         std::vector<uint32_t> m_sparse;

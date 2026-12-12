@@ -29,14 +29,16 @@ namespace nc::ecs::detail
  * into the packed array with the resulting index to get the component. A value of
  * Entity::NullIndex in the sparse array indicates no component is attached to that entity.
  */
-template<class T>
+template <class T>
 class SparseSet
 {
     public:
         using index_type = Entity::index_type;
 
         explicit SparseSet(size_t maxCount)
-            : m_sparse(maxCount, Entity::NullIndex) {}
+            : m_sparse(maxCount, Entity::NullIndex)
+        {
+        }
 
         auto Insert(Entity entity, const T& component) -> T&;
         auto Insert(Entity entity, T&& component) -> T&;
@@ -47,17 +49,32 @@ class SparseSet
         auto GetIndex(Entity entity) const -> index_type;
         auto GetEntity(index_type index) const -> Entity;
         auto Contains(Entity entity) const noexcept -> bool;
-        auto Size() const noexcept -> size_t { return m_dense.size(); }
-        auto MaxSize() const noexcept -> size_t { return m_sparse.size(); }
+        auto Size() const noexcept -> size_t
+        {
+            return m_dense.size();
+        }
+        auto MaxSize() const noexcept -> size_t
+        {
+            return m_sparse.size();
+        }
         void Swap(Entity lhs, Entity rhs);
         void Reserve(size_t capacity);
-        auto GetPackedArray() noexcept -> std::span<T> { return m_dense; }
-        auto GetPackedArray() const noexcept -> std::span<const T> { return m_dense; }
-        auto GetEntities() const noexcept -> std::span<const Entity> { return m_entities; }
+        auto GetPackedArray() noexcept -> std::span<T>
+        {
+            return m_dense;
+        }
+        auto GetPackedArray() const noexcept -> std::span<const T>
+        {
+            return m_dense;
+        }
+        auto GetEntities() const noexcept -> std::span<const Entity>
+        {
+            return m_entities;
+        }
         void ClearNonPersistent();
         void Clear();
 
-        template<std::predicate<const T&, const T&> Predicate>
+        template <std::predicate<const T&, const T&> Predicate>
         void Sort(Predicate&& lessThan);
 
     private:
@@ -68,7 +85,7 @@ class SparseSet
         void InsertEntity(Entity entity);
 };
 
-template<class T>
+template <class T>
 void SparseSet<T>::InsertEntity(Entity entity)
 {
     auto& denseIndex = m_sparse.at(entity.Index());
@@ -79,7 +96,7 @@ void SparseSet<T>::InsertEntity(Entity entity)
     m_entities.push_back(entity);
 }
 
-template<class T>
+template <class T>
 auto SparseSet<T>::Insert(Entity entity, const T& component) -> T&
 {
     InsertEntity(entity);
@@ -87,7 +104,7 @@ auto SparseSet<T>::Insert(Entity entity, const T& component) -> T&
     return m_dense.back();
 }
 
-template<class T>
+template <class T>
 auto SparseSet<T>::Insert(Entity entity, T&& component) -> T&
 {
     InsertEntity(entity);
@@ -95,7 +112,7 @@ auto SparseSet<T>::Insert(Entity entity, T&& component) -> T&
     return m_dense.back();
 }
 
-template<class T>
+template <class T>
 auto SparseSet<T>::Remove(Entity toRemove) -> bool
 {
     if (!Contains(toRemove))
@@ -114,47 +131,46 @@ auto SparseSet<T>::Remove(Entity toRemove) -> bool
     return true;
 }
 
-template<class T>
+template <class T>
 auto SparseSet<T>::Get(Entity entity) -> T&
 {
     return m_dense.at(m_sparse.at(entity.Index()));
 }
 
-template<class T>
+template <class T>
 auto SparseSet<T>::Get(Entity entity) const -> const T&
 {
     return m_dense.at(m_sparse.at(entity.Index()));
 }
 
-template<class T>
+template <class T>
 auto SparseSet<T>::GetParent(const T* component) const noexcept -> Entity
 {
     const auto beg = m_dense.data();
     const auto end = beg + m_dense.size();
-    return component >= beg && component < end ? m_entities[static_cast<size_t>(component - beg)]
-                                               : Entity::Null();
+    return component >= beg && component < end ? m_entities[static_cast<size_t>(component - beg)] : Entity::Null();
 }
 
-template<class T>
+template <class T>
 auto SparseSet<T>::GetIndex(Entity entity) const -> index_type
 {
     return m_sparse.at(entity.Index());
 }
 
-template<class T>
+template <class T>
 auto SparseSet<T>::GetEntity(index_type index) const -> Entity
 {
     return m_entities.at(m_sparse.at(index));
 }
 
-template<class T>
+template <class T>
 auto SparseSet<T>::Contains(Entity entity) const noexcept -> bool
 {
     const auto i = entity.Index();
     return i < m_sparse.size() ? m_sparse[i] != Entity::NullIndex : false;
 }
 
-template<class T>
+template <class T>
 void SparseSet<T>::Swap(Entity lhs, Entity rhs)
 {
     if (lhs == rhs)
@@ -168,15 +184,15 @@ void SparseSet<T>::Swap(Entity lhs, Entity rhs)
     std::swap(m_entities.at(denseIndex1), m_entities.at(denseIndex2));
 }
 
-template<class T>
+template <class T>
 void SparseSet<T>::Reserve(size_t capacity)
 {
     m_dense.reserve(capacity);
     m_entities.reserve(capacity);
 }
 
-template<class T>
-template<std::predicate<const T&, const T&> Predicate>
+template <class T>
+template <std::predicate<const T&, const T&> Predicate>
 void SparseSet<T>::Sort(Predicate&& lessThan)
 {
     /** Create array of indices for an out-of-place sort. */
@@ -187,9 +203,7 @@ void SparseSet<T>::Sort(Predicate&& lessThan)
     std::iota(beg, end, 0u);
 
     /** Extend the user-provided predicate to operate in terms of indices. */
-    auto compare = [&pool = m_dense, predicate = std::forward<Predicate>(lessThan)](const auto lhs,
-                                                                                    const auto rhs)
-    { return predicate(pool[lhs], pool[rhs]); };
+    auto compare = [&pool = m_dense, predicate = std::forward<Predicate>(lessThan)](const auto lhs, const auto rhs) { return predicate(pool[lhs], pool[rhs]); };
 
     /** Insertion sort - @todo radix sort used in physics is probably very fast here. */
     for (auto cur = beg; cur != end; ++cur)
@@ -221,7 +235,7 @@ void SparseSet<T>::Sort(Predicate&& lessThan)
     }
 }
 
-template<class T>
+template <class T>
 void SparseSet<T>::ClearNonPersistent()
 {
     std::ranges::fill(m_sparse, Entity::NullIndex);
@@ -248,7 +262,7 @@ void SparseSet<T>::ClearNonPersistent()
     m_entities.shrink_to_fit();
 }
 
-template<class T>
+template <class T>
 void SparseSet<T>::Clear()
 {
     std::ranges::fill(m_sparse, Entity::NullIndex);

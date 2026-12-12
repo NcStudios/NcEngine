@@ -11,19 +11,19 @@
 /** @cond internal */
 namespace nc::ecs::detail
 {
-template<class T>
+template <class T>
 struct StagedComponent
 {
-    Entity entity;
-    T component;
+        Entity entity;
+        T component;
 
-    auto operator==(const Entity& other) const noexcept
-    {
-        return entity == other;
-    }
+        auto operator==(const Entity& other) const noexcept
+        {
+            return entity == other;
+        }
 };
 
-template<class T, class... Args>
+template <class T, class... Args>
 auto Construct(Entity entity, Args&&... args)
 {
     if constexpr (std::constructible_from<T, Entity, Args...>)
@@ -32,7 +32,7 @@ auto Construct(Entity entity, Args&&... args)
         return T{std::forward<Args>(args)...};
 }
 
-template<class T, class U>
+template <class T, class U>
 auto EraseUnstable(std::vector<T>& container, const U& value) -> bool
 {
     auto pos = std::find(container.begin(), container.end(), value);

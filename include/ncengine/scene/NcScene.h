@@ -1,6 +1,6 @@
 /**
  * @file NcScene.h
- * @copyright Jaremie Romer and McCallister Romer 2025
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -16,7 +16,7 @@ namespace nc
 {
 /**
  * @brief Module managing the scene queue and transitions.
- * 
+ *
  * The simplest and preferred method of changing Scenes is by queueing the desired Scene(s) and calling ScheduleTransition()
  * when it is time to perform the transition. This schedules the transition at the end of the frame, guaranteeing no tasks
  * are in flight. The following routine is performed before starting the next frame:
@@ -26,12 +26,14 @@ namespace nc
  *   - ClearSceneData() is called on the ComponentRegistry.
  *   - OnBeforeSceneLoad(const Scene& sceneToLoad) is called on each Module.
  *   - Dequeue the next queued Scene and call Load().
-*/
+ */
 class NcScene : public Module
 {
     public:
         explicit NcScene() noexcept
-            : Module{NcSceneId} {}
+            : Module{NcSceneId}
+        {
+        }
 
         virtual ~NcScene() = default;
 

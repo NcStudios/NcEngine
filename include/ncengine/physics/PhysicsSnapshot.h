@@ -1,6 +1,6 @@
 /**
  * @file PhysicsSnapshot.h
- * @copyright Jaremie Romer and McCallister Romer 2025
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -24,10 +24,16 @@ class PhysicsSnapshot final
         ~PhysicsSnapshot() noexcept;
 
         /** @brief Check if the snapshot has recorded state. */
-        auto IsValid() const -> bool { return !m_tick.IsNull(); }
+        auto IsValid() const -> bool
+        {
+            return !m_tick.IsNull();
+        }
 
         /** @brief Get the PhysicsTick the snapshot was taken at, or PhysicsTick::Null() if invalid. */
-        auto GetTick() const -> PhysicsTick { return m_tick; }
+        auto GetTick() const -> PhysicsTick
+        {
+            return m_tick;
+        }
 
         /** @brief Get the size of the snapshot in bytes. */
         auto GetSize() const -> size_t;

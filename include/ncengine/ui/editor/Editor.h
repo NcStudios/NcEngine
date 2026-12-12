@@ -1,6 +1,6 @@
 /**
  * @file Editor.h
- * @copyright Jaremie Romer and McCallister Romer 2024
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -15,15 +15,15 @@
 namespace nc::ui::editor
 {
 // Flags to keep editor objects out of the way
-constexpr auto EditorObjectFlags = nc::Entity::Flags::Persistent |
-                                   nc::Entity::Flags::Internal |
-                                   nc::Entity::Flags::NoSerialize;
+constexpr auto EditorObjectFlags = nc::Entity::Flags::Persistent | nc::Entity::Flags::Internal | nc::Entity::Flags::NoSerialize;
 
 class Editor
 {
     public:
         explicit Editor(const EditorContext& ctx) noexcept
-            : m_ctx{ctx} {}
+            : m_ctx{ctx}
+        {
+        }
 
         virtual ~Editor() = default;
         virtual void Draw(ecs::Ecs world) = 0;
@@ -37,8 +37,5 @@ class Editor
         EditorContext m_ctx;
 };
 
-auto BuildEditor(ecs::Ecs world,
-                 ModuleProvider modules,
-                 SystemEvents& events,
-                 const EditorHotkeys& hotkeys = EditorHotkeys{}) -> std::unique_ptr<Editor>;
+auto BuildEditor(ecs::Ecs world, ModuleProvider modules, SystemEvents& events, const EditorHotkeys& hotkeys = EditorHotkeys{}) -> std::unique_ptr<Editor>;
 } // namespace nc::ui::editor

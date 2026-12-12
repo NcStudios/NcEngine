@@ -1,6 +1,6 @@
 /**
  * @file NcEngine.h
- * @copyright Jaremie Romer and McCallister Romer 2024
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -45,7 +45,7 @@ class NcEngine
 
         /**
          * @brief Compose a new task graph from all registered modules.
-         * 
+         *
          * A graph is built on engine initialization. It only needs rebuilding
          * if modules are added afterwards. Only call this from the main thread
          * and when the graph is not currently running (prior to calling Start()
@@ -56,7 +56,7 @@ class NcEngine
 
 /**
  * @brief Create an NcEngine instance and initialize engine-side modules.
- * 
+ *
  * @param config Configuration object specifying engine settings.
  * @return std::unique_ptr<NcEngine>
  */

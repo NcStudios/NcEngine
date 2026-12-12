@@ -25,9 +25,6 @@ void WasdBasedSimulatedBodyMovement(Entity self, ecs::Ecs world, float dt)
     auto e = KeyHeld(input::KeyCode::E);
     auto upDown = (static_cast<float>(q) - static_cast<float>(e)) * speed * dt;
     auto& transform = world.Get<Transform>(self);
-    world.Get<RigidBody>(self).SetSimulatedBodyPosition(
-        transform,
-        transform.Position() + Vector3{leftRight, upDown, frontBack}
-    );
+    world.Get<RigidBody>(self).SetSimulatedBodyPosition(transform, transform.Position() + Vector3{leftRight, upDown, frontBack});
 }
 } // namespace nc::sample

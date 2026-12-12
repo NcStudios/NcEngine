@@ -11,7 +11,7 @@ class StableAddress
         StableAddress(StableAddress&&) = delete;
         StableAddress& operator=(const StableAddress&) = delete;
         StableAddress& operator=(StableAddress&&) = delete;
-    
+
     protected:
         ~StableAddress() noexcept = default;
 };

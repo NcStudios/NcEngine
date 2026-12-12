@@ -10,26 +10,29 @@ template <class>
 inline constexpr bool g_alwaysFalse = false;
 
 // Indicates how a (de)serialize call will be resolved.
-enum class Dispatch { None, Member, Adl, Default };
+enum class Dispatch
+{
+    None,
+    Member,
+    Adl,
+    Default
+};
 
 // Satisfied for types that have a Serialize member function.
 template <class T>
-concept HasSerializeMember = requires(std::ostream& stream, const T& obj)
-{
+concept HasSerializeMember = requires(std::ostream& stream, const T& obj) {
     { obj.Serialize(stream) } -> std::same_as<void>;
 };
 
 // Satisfied for types that have a Serialize function in their namespace.
 template <class T>
-concept HasSerializeAdl = requires(std::ostream& stream, const T& obj)
-{
+concept HasSerializeAdl = requires(std::ostream& stream, const T& obj) {
     { Serialize(stream, obj) } -> std::same_as<void>;
 };
 
 // Satisfied for types that have a compatible Serialize function internally.
 template <class T>
-concept HasSerializeDefault = requires(std::ostream& stream, const T& obj)
-{
+concept HasSerializeDefault = requires(std::ostream& stream, const T& obj) {
     { nc::serialize::binary::Serialize(stream, obj) } -> std::same_as<void>;
 };
 
@@ -39,33 +42,33 @@ concept HasSerializeDefault = requires(std::ostream& stream, const T& obj)
 struct SerializeFn
 {
     private:
-        template<class T>
+        template <class T>
         static consteval auto GetDispatch() -> Dispatch
         {
-            if constexpr(HasSerializeMember<T>)
+            if constexpr (HasSerializeMember<T>)
                 return Dispatch::Member;
-            else if constexpr(HasSerializeAdl<T>)
+            else if constexpr (HasSerializeAdl<T>)
                 return Dispatch::Adl;
-            else if constexpr(HasSerializeDefault<T>)
+            else if constexpr (HasSerializeDefault<T>)
                 return Dispatch::Default;
             else
                 return Dispatch::None;
         }
 
-        template<class T>
+        template <class T>
         static constexpr auto Strategy = GetDispatch<T>();
 
     public:
-        template<class T>
-            requires (Strategy<T> != Dispatch::None)
+        template <class T>
+            requires(Strategy<T> != Dispatch::None)
         auto operator()(std::ostream& stream, const T& obj) const
         {
             constexpr auto dispatch = Strategy<T>;
-            if constexpr(dispatch == Dispatch::Member)
+            if constexpr (dispatch == Dispatch::Member)
                 obj.Serialize(stream);
-            else if constexpr(dispatch == Dispatch::Adl)
+            else if constexpr (dispatch == Dispatch::Adl)
                 Serialize(stream, obj);
-            else if constexpr(dispatch == Dispatch::Default)
+            else if constexpr (dispatch == Dispatch::Default)
                 nc::serialize::binary::Serialize(stream, obj);
             else
                 static_assert(g_alwaysFalse<T>, "Unreachable");
@@ -74,22 +77,19 @@ struct SerializeFn
 
 // Satisfied for types that have a Deserialize member function.
 template <class T>
-concept HasDeserializeMember = requires(std::istream& stream, T& obj)
-{
+concept HasDeserializeMember = requires(std::istream& stream, T& obj) {
     { obj.Deserialize(stream) } -> std::same_as<void>;
 };
 
 // Satisfied for types that have a Deserialize function in their namespace.
 template <class T>
-concept HasDeserializeAdl = requires(std::istream& stream, T& obj)
-{
+concept HasDeserializeAdl = requires(std::istream& stream, T& obj) {
     { Deserialize(stream, obj) } -> std::same_as<void>; // intentional ADL
 };
 
 // Satisfied for types that have a compatible Deserialize function internally.
 template <class T>
-concept HasDeserializeDefault = requires(std::istream& stream, T& obj)
-{
+concept HasDeserializeDefault = requires(std::istream& stream, T& obj) {
     { nc::serialize::binary::Deserialize(stream, obj) } -> std::same_as<void>;
 };
 
@@ -99,33 +99,33 @@ concept HasDeserializeDefault = requires(std::istream& stream, T& obj)
 struct DeserializeFn
 {
     private:
-        template<class T>
+        template <class T>
         static consteval auto GetDispatch() -> Dispatch
         {
-            if constexpr(HasDeserializeMember<T>)
+            if constexpr (HasDeserializeMember<T>)
                 return Dispatch::Member;
-            else if constexpr(HasDeserializeAdl<T>)
+            else if constexpr (HasDeserializeAdl<T>)
                 return Dispatch::Adl;
-            else if constexpr(HasDeserializeDefault<T>)
+            else if constexpr (HasDeserializeDefault<T>)
                 return Dispatch::Default;
             else
                 return Dispatch::None;
         }
 
-        template<class T>
+        template <class T>
         static constexpr auto Strategy = GetDispatch<T>();
 
     public:
-        template<class T>
-            requires (Strategy<T> != Dispatch::None)
+        template <class T>
+            requires(Strategy<T> != Dispatch::None)
         auto operator()(std::istream& stream, T& obj) const
         {
             constexpr auto dispatch = Strategy<T>;
-            if constexpr(dispatch == Dispatch::Member)
+            if constexpr (dispatch == Dispatch::Member)
                 obj.Deserialize(stream);
-            else if constexpr(dispatch == Dispatch::Adl)
+            else if constexpr (dispatch == Dispatch::Adl)
                 Deserialize(stream, obj);
-            else if constexpr(dispatch == Dispatch::Default)
+            else if constexpr (dispatch == Dispatch::Default)
                 nc::serialize::binary::Deserialize(stream, obj);
             else
                 static_assert(g_alwaysFalse<T>, "Unreachable");

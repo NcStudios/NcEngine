@@ -1,6 +1,6 @@
 /**
  * @file Signal.h
- * @copyright Jaremie Romer and McCallister Romer 2024
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -13,7 +13,7 @@
 namespace nc
 {
 /** @brief An RAII object managing a Signal connection.
- * 
+ *
  *  When a Connection goes out of scope or Disconnect() is explicitly called,
  *  the associated function will be removed from the Signal, if the Signal
  *  still exists. Signals and Connections may be destroyed in any order.
@@ -55,12 +55,12 @@ class Connection
 /** @brief Priority values for controlling call order from a Signal. */
 struct SignalPriority
 {
-    static constexpr size_t Lowest = 0ull;
-    static constexpr size_t Highest = std::numeric_limits<size_t>::max();
+        static constexpr size_t Lowest = 0ull;
+        static constexpr size_t Highest = std::numeric_limits<size_t>::max();
 };
 
 /** @brief An event source supporting multiple Connections. */
-template<class... Args>
+template <class... Args>
 class Signal
 {
     public:
@@ -75,10 +75,7 @@ class Signal
         /** @brief Connect a std::move_only_function */
         [[nodiscard]] auto Connect(std::move_only_function<void(Args...)> func, size_t priority = SignalPriority::Highest) -> Connection
         {
-            const auto pos = std::ranges::find_if(m_slots, [priority](auto&& slot)
-            {
-                return priority >= slot.Priority();
-            });
+            const auto pos = std::ranges::find_if(m_slots, [priority](auto&& slot) { return priority >= slot.Priority(); });
 
             if (pos != m_slots.cend())
             {
@@ -91,17 +88,17 @@ class Signal
         }
 
         /** @brief Connect a member function */
-        template<class T>
-        [[nodiscard]] auto Connect(T *inst, void (T::*func)(Args...), size_t priority = SignalPriority::Highest) -> Connection
+        template <class T>
+        [[nodiscard]] auto Connect(T* inst, void (T::*func)(Args...), size_t priority = SignalPriority::Highest) -> Connection
         {
-            return Connect([=](Args... args){ (inst->*func)(args...); }, priority);
+            return Connect([=](Args... args) { (inst->*func)(args...); }, priority);
         }
 
         /** @brief Connect a const member function */
-        template<class T>
-        [[nodiscard]] auto Connect(const T *inst, void (T::*func)(Args...) const, size_t priority = SignalPriority::Highest) -> Connection
+        template <class T>
+        [[nodiscard]] auto Connect(const T* inst, void (T::*func)(Args...) const, size_t priority = SignalPriority::Highest) -> Connection
         {
-            return Connect([=](Args... args){ (inst->*func)(args...); }, priority);
+            return Connect([=](Args... args) { (inst->*func)(args...); }, priority);
         }
 
         /** @brief Remove all connections */
@@ -143,7 +140,7 @@ class Signal
         void Sync() const
         {
             const auto pendingRemovals = m_link->GetPendingDisconnections();
-            for(const auto id : pendingRemovals)
+            for (const auto id : pendingRemovals)
             {
                 std::erase_if(m_slots, [id](const auto& state) { return state.Id() == id; });
             }

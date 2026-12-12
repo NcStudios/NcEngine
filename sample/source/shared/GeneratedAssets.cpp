@@ -192,26 +192,10 @@ nc::asset::TextureView normal_skeleton{};
 nc::asset::TextureView normal_sword{};
 
 const auto g_paths = std::array{
-    std::string{path::default_color},
-    std::string{path::default_normal},
-    std::string{path::default_particle},
-    std::string{path::diffuse_guy},
-    std::string{path::diffuse_ogre},
-    std::string{path::diffuse_skeleton},
-    std::string{path::diffuse_blue},
-    std::string{path::diffuse_green},
-    std::string{path::diffuse_orange},
-    std::string{path::diffuse_purple},
-    std::string{path::diffuse_red},
-    std::string{path::diffuse_teal},
-    std::string{path::diffuse_yellow},
-    std::string{path::diffuse_sword},
-    std::string{path::effect_linear_hatch},
-    std::string{path::effect_noise},
-    std::string{path::normal_guy},
-    std::string{path::normal_ogre},
-    std::string{path::normal_skeleton},
-    std::string{path::normal_sword},
+    std::string{path::default_color},    std::string{path::default_normal}, std::string{path::default_particle}, std::string{path::diffuse_guy},     std::string{path::diffuse_ogre},
+    std::string{path::diffuse_skeleton}, std::string{path::diffuse_blue},   std::string{path::diffuse_green},    std::string{path::diffuse_orange},  std::string{path::diffuse_purple},
+    std::string{path::diffuse_red},      std::string{path::diffuse_teal},   std::string{path::diffuse_yellow},   std::string{path::diffuse_sword},   std::string{path::effect_linear_hatch},
+    std::string{path::effect_noise},     std::string{path::normal_guy},     std::string{path::normal_ogre},      std::string{path::normal_skeleton}, std::string{path::normal_sword},
 };
 
 void Load()
@@ -246,4 +230,3 @@ void Acquire()
 } // namespace texture
 
 } // namespace nc::sample
-

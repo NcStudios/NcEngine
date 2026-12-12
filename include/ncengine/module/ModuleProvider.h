@@ -1,6 +1,6 @@
 /**
  * @file ModuleProvider.h
- * @copyright Jaremie Romer and McCallister Romer 2024
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -20,21 +20,21 @@ class ModuleProvider
         }
 
         /** @brief Get a pointer to a Module that was registered with the given type. */
-        template<std::derived_from<Module> T>
+        template <std::derived_from<Module> T>
         auto Get() -> T*
         {
             return m_registry->Get<T>();
         }
 
         /** @brief Get a pointer to the Module that was registered with the given id. */
-        template<std::derived_from<Module> T>
+        template <std::derived_from<Module> T>
         auto Get(size_t id) -> Module*
         {
             return m_registry->Get(id);
         }
 
         /** @brief Apply a function to all registered Modules. */
-        template<std::invocable<Module*> F>
+        template <std::invocable<Module*> F>
         void ForEachModule(F func)
         {
             for (auto& module : m_registry->GetAllModules())

@@ -1,7 +1,7 @@
 #include "scenes/PhysicsTest.h"
 #include "scenes/SmokeTest.h"
-#include "shared/SampleUI.h"
 #include "shared/Prefabs.h"
+#include "shared/SampleUI.h"
 
 #include "ncengine/NcEngine.h"
 #include "ncengine/utility/FileLogger.h"
@@ -11,9 +11,9 @@
 
 struct Args
 {
-    bool runSmokeTest = false;             // if true, runs an automated test workflow
-    std::string logPath = "";              // optional file to log to; uses stdout if empty
-    std::string configPath = "config.ini"; // file to read config from; overriding is intended for automated testing
+        bool runSmokeTest = false;             // if true, runs an automated test workflow
+        std::string logPath = "";              // optional file to log to; uses stdout if empty
+        std::string configPath = "config.ini"; // file to read config from; overriding is intended for automated testing
 };
 
 auto ParseArgs(int argc, char** argv) -> Args
@@ -47,9 +47,7 @@ auto ParseArgs(int argc, char** argv) -> Args
 int main(int argc, char** argv)
 {
     const auto args = ParseArgs(argc, argv);
-    const auto logger = args.logPath.empty()
-        ? nullptr
-        : std::make_unique<nc::FileLogger>(args.logPath);
+    const auto logger = args.logPath.empty() ? nullptr : std::make_unique<nc::FileLogger>(args.logPath);
 
     try
     {
@@ -60,9 +58,7 @@ int main(int argc, char** argv)
 
         if (args.runSmokeTest)
         {
-            engine->Start(std::make_unique<nc::sample::SmokeTest>(
-                [&quit = engine->GetSystemEvents().quit](){ quit.Emit(); }
-            ));
+            engine->Start(std::make_unique<nc::sample::SmokeTest>([&quit = engine->GetSystemEvents().quit]() { quit.Emit(); }));
         }
         else
         {
@@ -70,12 +66,12 @@ int main(int argc, char** argv)
             engine->Start(std::make_unique<nc::sample::PhysicsTest>(ui.get()));
         }
     }
-    catch(std::exception& e)
+    catch (std::exception& e)
     {
         NC_LOG_EXCEPTION(e);
         return -1;
     }
-    catch(...)
+    catch (...)
     {
         NC_LOG_ERROR("SampleMain.cpp - unknown exception");
         return -1;

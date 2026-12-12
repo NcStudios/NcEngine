@@ -7,9 +7,9 @@
 #include "ncengine/NcEngine.h"
 #include "ncengine/ecs/InvokeFreeComponent.h"
 #include "ncengine/graphics/Mesh.h"
-#include "ncengine/graphics/WireframeRenderer.h"
 #include "ncengine/graphics/NcGraphics.h"
 #include "ncengine/graphics/SceneNavigationCamera.h"
+#include "ncengine/graphics/WireframeRenderer.h"
 #include "ncengine/input/Input.h"
 #include "ncengine/physics/CollisionListener.h"
 #include "ncengine/physics/CollisionQuery.h"
@@ -35,15 +35,9 @@ enum class CastMode
     CollideShape = 1
 };
 
-constexpr auto CharacterTypeNames = std::array{
-    std::string_view{"Worm"},
-    std::string_view{"Vehicle"}
-};
+constexpr auto CharacterTypeNames = std::array{std::string_view{"Worm"}, std::string_view{"Vehicle"}};
 
-constexpr auto CastModeNames = std::array{
-    std::string_view{"RayCast"},
-    std::string_view{"CollideShape"}
-};
+constexpr auto CastModeNames = std::array{std::string_view{"RayCast"}, std::string_view{"CollideShape"}};
 
 std::function<void(unsigned)> SpawnFunc = nullptr;
 std::function<void(unsigned)> DestroyFunc = nullptr;
@@ -64,7 +58,7 @@ constexpr auto g_compoundShapeId = asset::AssetId{42};
 void Widget()
 {
     ImGui::Text("Physics Test");
-    if(ImGui::BeginChild("Widget", {0,0}, true))
+    if (ImGui::BeginChild("Widget", {0, 0}, true))
     {
         ui::Checkbox(LogCollisionEvents, "logCollisions");
         ui::Checkbox(LogTriggerEvents, "logTriggers");
@@ -83,7 +77,9 @@ void Widget()
             SelectedCastMode = static_cast<CastMode>(std::distance(CastModeNames.begin(), pos));
         }
 
-        ImGui::Spacing(); ImGui::Separator(); ImGui::Spacing();
+        ImGui::Spacing();
+        ImGui::Separator();
+        ImGui::Spacing();
         const auto halfCellWidth = (ImGui::GetColumnWidth() * 0.5f) - 10.0f;
 
         ImGui::SetNextItemWidth(halfCellWidth);
@@ -94,20 +90,21 @@ void Widget()
         ImGui::InputInt("##destroycount", &DestroyCount);
         DestroyCount = nc::Clamp(DestroyCount, 1, 20000);
 
-        if(ImGui::Button("Spawn", ImVec2{halfCellWidth, 0}))
+        if (ImGui::Button("Spawn", ImVec2{halfCellWidth, 0}))
             SpawnFunc(SpawnCount);
 
         ImGui::SameLine();
-        if(ImGui::Button("Destroy", ImVec2{halfCellWidth, 0}))
+        if (ImGui::Button("Destroy", ImVec2{halfCellWidth, 0}))
             DestroyFunc(DestroyCount);
 
-        ImGui::Spacing(); ImGui::Spacing(); ImGui::Spacing();
+        ImGui::Spacing();
+        ImGui::Spacing();
+        ImGui::Spacing();
         ImGui::Text("Character Controls");
         ImGui::BulletText("WASD to move");
         ImGui::BulletText("QE to rotate");
         ImGui::BulletText("Space to jump");
         ImGui::BulletText("Mouse Wheel to zoom");
-
 
         ImGui::Text("Debug Controls");
         ImGui::BulletText("~ to toggle editor");
@@ -119,67 +116,63 @@ void Widget()
 
 struct FollowCamera : public Camera
 {
-    static constexpr auto MinDistance = 2.0f;
-    static constexpr auto MaxDistance = 30.0f;
+        static constexpr auto MinDistance = 2.0f;
+        static constexpr auto MaxDistance = 30.0f;
 
-    Entity target;
-    float followHeight;
-    float followDistance;
-    float speed;
+        Entity target;
+        float followHeight;
+        float followDistance;
+        float speed;
 
-    FollowCamera(Entity self,
-                 Entity target_,
-                 float initialHeight = 12.0f,
-                 float initialDistance = -12.0f,
-                 float initialSpeed = 75.0f)
-        : Camera{self},
-          target{target_},
-          followHeight{initialHeight},
-          followDistance{initialDistance},
-          speed{initialSpeed}
-    {
-    }
-
-    void Run(Entity, ecs::Ecs world, float dt)
-    {
-        if (!target.Valid() || !world.Contains<Transform>(target))
+        FollowCamera(Entity self, Entity target_, float initialHeight = 12.0f, float initialDistance = -12.0f, float initialSpeed = 75.0f)
+            : Camera{self},
+              target{target_},
+              followHeight{initialHeight},
+              followDistance{initialDistance},
+              speed{initialSpeed}
         {
-            return;
         }
 
-        if (auto wheel = input::MouseWheel())
+        void Run(Entity, ecs::Ecs world, float dt)
         {
-            const auto delta = 0.5f * 5.0f * dt * static_cast<float>(wheel);
-            followHeight = Clamp(followHeight - delta, MinDistance, MaxDistance);
-            followDistance = Clamp(followDistance + delta, -MaxDistance, -MinDistance);
+            if (!target.Valid() || !world.Contains<Transform>(target))
+            {
+                return;
+            }
+
+            if (auto wheel = input::MouseWheel())
+            {
+                const auto delta = 0.5f * 5.0f * dt * static_cast<float>(wheel);
+                followHeight = Clamp(followHeight - delta, MinDistance, MaxDistance);
+                followDistance = Clamp(followDistance + delta, -MaxDistance, -MinDistance);
+            }
+
+            const auto targetPos = world.Get<Transform>(target).Position();
+            const auto offset = Vector3{0.0f, followHeight, followDistance};
+            const auto desiredPos = targetPos + offset;
+            auto& selfTransform = world.Get<Transform>(ParentEntity());
+            const auto delta = desiredPos - selfTransform.Position();
+            selfTransform.Translate(delta * (speed * dt * dt));
+
+            const auto camToTarget = targetPos - selfTransform.Position();
+            const auto forward = nc::Normalize(camToTarget);
+            const auto cosTheta = nc::Dot(nc::Vector3::Front(), forward);
+            const auto angle = std::acos(cosTheta);
+            const auto axis = nc::Normalize(nc::CrossProduct(nc::Vector3::Front(), forward));
+            const auto desiredRot = nc::Quaternion::FromAxisAngle(axis, angle);
+            const auto curRot = selfTransform.Rotation();
+            selfTransform.SetRotation(nc::Slerp(curRot, desiredRot, 0.7f));
         }
-
-        const auto targetPos = world.Get<Transform>(target).Position();
-        const auto offset = Vector3{0.0f, followHeight, followDistance};
-        const auto desiredPos = targetPos + offset;
-        auto& selfTransform = world.Get<Transform>(ParentEntity());
-        const auto delta = desiredPos - selfTransform.Position();
-        selfTransform.Translate(delta * (speed * dt * dt));
-
-        const auto camToTarget = targetPos - selfTransform.Position();
-        const auto forward = nc::Normalize(camToTarget);
-        const auto cosTheta = nc::Dot(nc::Vector3::Front(), forward);
-        const auto angle = std::acos(cosTheta);
-        const auto axis = nc::Normalize(nc::CrossProduct(nc::Vector3::Front(), forward));
-        const auto desiredRot = nc::Quaternion::FromAxisAngle(axis, angle);
-        const auto curRot = selfTransform.Rotation();
-        selfTransform.SetRotation(nc::Slerp(curRot, desiredRot, 0.7f));
-    }
 };
 
 class VehicleController : public FreeComponent
 {
-    static constexpr auto force = 250.0f;
-    static constexpr auto torqueForce = 250.0f;
-    static constexpr auto jumpForce = 5000.0f;
-    static constexpr auto jumpCooldownTime = 0.3f;
-    static constexpr auto throttleRate = 2.0f;
-    static constexpr auto steerRate = 2.0f;
+        static constexpr auto force = 250.0f;
+        static constexpr auto torqueForce = 250.0f;
+        static constexpr auto jumpForce = 5000.0f;
+        static constexpr auto jumpCooldownTime = 0.3f;
+        static constexpr auto throttleRate = 2.0f;
+        static constexpr auto steerRate = 2.0f;
 
     public:
         VehicleController(Entity self)
@@ -200,7 +193,7 @@ class VehicleController : public FreeComponent
                 }
             }
 
-            if(!m_jumpOnCooldown && KeyDown(input::KeyCode::Space))
+            if (!m_jumpOnCooldown && KeyDown(input::KeyCode::Space))
             {
                 m_jumpOnCooldown = true;
                 const auto dir = Normalize(world.Get<Transform>(ParentEntity()).Forward()) * jumpForce * 2.0f;
@@ -248,14 +241,17 @@ class VehicleController : public FreeComponent
 
 class WormController : public FreeComponent
 {
-    static constexpr auto force = 300.0f;
-    static constexpr auto torqueForce = 10000.0f;
-    static constexpr auto jumpForce = 7000.0f;
-    static constexpr auto jumpCooldownTime = 0.3f;
+        static constexpr auto force = 300.0f;
+        static constexpr auto torqueForce = 10000.0f;
+        static constexpr auto jumpForce = 7000.0f;
+        static constexpr auto jumpCooldownTime = 0.3f;
 
     public:
         WormController(Entity self, Entity node1, Entity node2, Entity node3)
-            : FreeComponent{self}, m_node1{node1}, m_node2{node2}, m_node3{node3}
+            : FreeComponent{self},
+              m_node1{node1},
+              m_node2{node2},
+              m_node3{node3}
         {
         }
 
@@ -272,7 +268,7 @@ class WormController : public FreeComponent
                 }
             }
 
-            if(!m_jumpOnCooldown && KeyDown(input::KeyCode::Space))
+            if (!m_jumpOnCooldown && KeyDown(input::KeyCode::Space))
             {
                 m_jumpOnCooldown = true;
                 const auto dir = Normalize(world.Get<Transform>(ParentEntity()).Forward()) * jumpForce * 3.0f;
@@ -286,12 +282,18 @@ class WormController : public FreeComponent
                 body.AddImpulse(dir);
             }
 
-            if(KeyHeld(input::KeyCode::W)) body.AddImpulse(Vector3::Front() * force);
-            if(KeyHeld(input::KeyCode::S)) body.AddImpulse(Vector3::Back() * force);
-            if(KeyHeld(input::KeyCode::A)) body.AddImpulse(Vector3::Left() * force);
-            if(KeyHeld(input::KeyCode::D)) body.AddImpulse(Vector3::Right() * force);
-            if(KeyHeld(input::KeyCode::Q)) body.AddTorque(Vector3::Down() * torqueForce);
-            if(KeyHeld(input::KeyCode::E)) body.AddTorque(Vector3::Up() * torqueForce);
+            if (KeyHeld(input::KeyCode::W))
+                body.AddImpulse(Vector3::Front() * force);
+            if (KeyHeld(input::KeyCode::S))
+                body.AddImpulse(Vector3::Back() * force);
+            if (KeyHeld(input::KeyCode::A))
+                body.AddImpulse(Vector3::Left() * force);
+            if (KeyHeld(input::KeyCode::D))
+                body.AddImpulse(Vector3::Right() * force);
+            if (KeyHeld(input::KeyCode::Q))
+                body.AddTorque(Vector3::Down() * torqueForce);
+            if (KeyHeld(input::KeyCode::E))
+                body.AddTorque(Vector3::Up() * torqueForce);
         }
 
     private:
@@ -304,35 +306,18 @@ class WormController : public FreeComponent
 
 auto BuildWorm(ecs::Ecs world) -> Entity
 {
-    auto makeNode = [&world](std::string tag,
-                             float zOffset,
-                             float scale,
-                             Entity::layer_type layer = Entity::layer_type{},
-                             float friction = 0.2f,
-                             RigidBodyFlags::Type flags = RigidBodyFlags::None) -> RigidBody& {
-        const auto entity = world.Emplace<Entity>({
-            .position = Vector3{0.0f, 2.0f, zOffset},
-            .scale = Vector3::Splat(scale),
-            .tag = std::move(tag),
-            .layer = layer
-        });
+    auto makeNode = [&world](std::string tag, float zOffset, float scale, Entity::layer_type layer = Entity::layer_type{}, float friction = 0.2f, RigidBodyFlags::Type flags = RigidBodyFlags::None) -> RigidBody& {
+        const auto entity = world.Emplace<Entity>({.position = Vector3{0.0f, 2.0f, zOffset}, .scale = Vector3::Splat(scale), .tag = std::move(tag), .layer = layer});
 
         world.Emplace<StaticMesh>(entity, mesh::default_cube, material::green);
-        return world.Emplace<RigidBody>(
-            entity,
-            Shape::MakeBox(),
-            RigidBodyInfo{
-                .friction = friction,
-                .flags = flags
-            }
-        );
+        return world.Emplace<RigidBody>(entity, Shape::MakeBox(), RigidBodyInfo{.friction = friction, .flags = flags});
     };
 
     constexpr auto headScale = 1.0f;
     constexpr auto segment1Scale = 0.8f;
     constexpr auto segment2Scale = 0.6f;
     constexpr auto segment3Scale = 0.4f;
-    auto& bodyHead     = makeNode("Worm Head",       1.0f, headScale, PlayerLayer, 0.5f, RigidBodyFlags::DisableSleeping);
+    auto& bodyHead = makeNode("Worm Head", 1.0f, headScale, PlayerLayer, 0.5f, RigidBodyFlags::DisableSleeping);
     auto& bodySegment1 = makeNode("Worm Segment 1", -0.9f, segment1Scale);
     auto& bodySegment2 = makeNode("Worm Segment 2", -1.6f, segment2Scale);
     auto& bodySegment3 = makeNode("Worm Segment 3", -2.1f, segment3Scale);
@@ -349,59 +334,37 @@ auto BuildWorm(ecs::Ecs world) -> Entity
     world.Emplace<WormController>(head, segment1, segment2, segment3);
     world.Emplace<FrameLogic>(head, InvokeFreeComponent<WormController>{});
 
-    bodyHead.AddConstraint(
-        PointConstraintInfo{
-            .ownerPosition = Vector3{0.0f, -0.1f, -0.6f},
-            .targetPosition = Vector3{0.0f, 0.0f, 0.5f}
-        },
-        bodySegment1
-    );
+    bodyHead.AddConstraint(PointConstraintInfo{.ownerPosition = Vector3{0.0f, -0.1f, -0.6f}, .targetPosition = Vector3{0.0f, 0.0f, 0.5f}}, bodySegment1);
 
-    bodySegment1.AddConstraint(
-        PointConstraintInfo{
-            .ownerPosition = Vector3{0.0f, -0.1f, -0.5f},
-            .targetPosition = Vector3{0.0f, 0.0f, 0.4f}
-        },
-        bodySegment2
-    );
+    bodySegment1.AddConstraint(PointConstraintInfo{.ownerPosition = Vector3{0.0f, -0.1f, -0.5f}, .targetPosition = Vector3{0.0f, 0.0f, 0.4f}}, bodySegment2);
 
-    bodySegment2.AddConstraint(
-        PointConstraintInfo{
-            .ownerPosition = Vector3{0.0f, -0.1f, -0.4f},
-            .targetPosition = Vector3{0.0f, 0.0f, 0.3f}
-        },
-        bodySegment3
-    );
+    bodySegment2.AddConstraint(PointConstraintInfo{.ownerPosition = Vector3{0.0f, -0.1f, -0.4f}, .targetPosition = Vector3{0.0f, 0.0f, 0.3f}}, bodySegment3);
 
-    static constexpr auto log = [](const char* eventType, Entity other, ecs::Ecs ecs)
-    {
+    static constexpr auto log = [](const char* eventType, Entity other, ecs::Ecs ecs) {
         static const auto deletedTag = std::string{"deleted"};
-        const auto& tag = ecs.Contains<Tag>(other)
-            ? ecs.Get<Tag>(other).value
-            : deletedTag;
+        const auto& tag = ecs.Contains<Tag>(other) ? ecs.Get<Tag>(other).value : deletedTag;
 
         GameLog::Log(fmt::format("Player {} with {} ({})", eventType, tag, other.Index()));
     };
 
     world.Emplace<CollisionListener>(
         head,
-        [](Entity, Entity other, const HitInfo&, ecs::Ecs ecs){
+        [](Entity, Entity other, const HitInfo&, ecs::Ecs ecs) {
             if (LogCollisionEvents)
                 log("collision enter", other, ecs);
         },
-        [](Entity, Entity other, ecs::Ecs ecs){
+        [](Entity, Entity other, ecs::Ecs ecs) {
             if (LogCollisionEvents)
                 log("collision exit", other, ecs);
         },
-        [](Entity, Entity other, ecs::Ecs ecs){
+        [](Entity, Entity other, ecs::Ecs ecs) {
             if (LogTriggerEvents)
                 log("trigger enter", other, ecs);
         },
-        [](Entity, Entity other, ecs::Ecs ecs){
+        [](Entity, Entity other, ecs::Ecs ecs) {
             if (LogTriggerEvents)
                 log("trigger exit", other, ecs);
-        }
-    );
+        });
 
     return head;
 }
@@ -417,12 +380,12 @@ auto BuildVehicle(ecs::Ecs world) -> Entity
     constexpr auto wheelScale = Vector3{width, diameter, diameter};
     constexpr auto offsetLR = (carScale.x + width) * 0.5f + 0.02f;
     constexpr auto offsetUD = carScale.y * 0.5f;
-    constexpr auto flPosition = Vector3{-offsetLR, -offsetUD,  1.0f};
-    constexpr auto frPosition = Vector3{ offsetLR, -offsetUD,  1.0f};
+    constexpr auto flPosition = Vector3{-offsetLR, -offsetUD, 1.0f};
+    constexpr auto frPosition = Vector3{offsetLR, -offsetUD, 1.0f};
     constexpr auto blPosition = Vector3{-offsetLR, -offsetUD, -1.0f};
-    constexpr auto brPosition = Vector3{ offsetLR, -offsetUD, -1.0f};
+    constexpr auto brPosition = Vector3{offsetLR, -offsetUD, -1.0f};
 
-    const auto car     = world.Emplace<Entity>({.position = Vector3{0.0f, 2.0f, 1.0f}, .tag = "Car", .layer = PlayerLayer});
+    const auto car = world.Emplace<Entity>({.position = Vector3{0.0f, 2.0f, 1.0f}, .tag = "Car", .layer = PlayerLayer});
     const auto wheelFL = world.Emplace<Entity>({.position = flPosition, .scale = wheelScale, .parent = car, .tag = "FL"});
     const auto wheelFR = world.Emplace<Entity>({.position = frPosition, .scale = wheelScale, .parent = car, .tag = "FR"});
     const auto wheelBL = world.Emplace<Entity>({.position = blPosition, .scale = wheelScale, .parent = car, .tag = "BL"});
@@ -433,73 +396,28 @@ auto BuildVehicle(ecs::Ecs world) -> Entity
     world.Emplace<StaticMesh>(wheelFR, mesh::default_wheel, material::orange);
     world.Emplace<StaticMesh>(wheelBL, mesh::default_wheel, material::orange);
     world.Emplace<StaticMesh>(wheelBR, mesh::default_wheel, material::orange);
-    world.Emplace<StaticMesh>(carMesh, mesh::default_cube,  material::green);
+    world.Emplace<StaticMesh>(carMesh, mesh::default_cube, material::green);
 
     CharacterEntities.push_back(car);
     world.Emplace<VehicleController>(car);
     world.Emplace<FrameLogic>(car, InvokeFreeComponent<VehicleController>{});
-    auto& body = world.Emplace<RigidBody>(
-        car,
-        Shape::MakeBox(carScale),
-        RigidBodyInfo{.flags = RigidBodyFlags::DisableSleeping}
-    );
+    auto& body = world.Emplace<RigidBody>(car, Shape::MakeBox(carScale), RigidBodyInfo{.flags = RigidBodyFlags::DisableSleeping});
 
-    body.AddVehicle(VehicleInfo{
-        .orientation = VehicleOrientation{
-            .maxRollAngle = 0.3f,
-        },
-        .engine = VehicleEngine{
-            .maxTorque = 1500.0f,
-            .minRPM = 100.0f,
-            .maxRPM = 800.0f
-        },
-        .transmission = VehicleTransmission{
-            .gears = {3.0f, 2.5f, 1.8f, 1.0f},
-            .shiftTime = 0.1f,
-            .shiftLatency = 0.2f,
-            .shiftUpRPM = 400.0f,
-            .shiftDownRPM = 200.0f,
-            .clutchRelease = 0.1f,
-            .clutchStrength = 50.0f
-        },
-        .wheelAssemblies = {
-            WheelAssembly{
-                .leftWheel  = WheelMount{.position = flPosition, .target = wheelFL},
-                .rightWheel = WheelMount{.position = frPosition, .target = wheelFR},
-                .wheelSpec = WheelSpec{
-                    .radius = radius,
-                    .width = width,
-                    .maxSteerAngle = 0.8f
-                },
-                .suspension = Suspension{
-                    .minLength = suspensionMinLength,
-                    .maxLength = suspensionMaxLength,
-                    .spring = SpringSettings{
-                        .frequency = 1.5f,
-                        .damping = 0.5f
-                    }
-                }
-            },
-            WheelAssembly{
-                .leftWheel  = WheelMount{.position = blPosition, .target = wheelBL},
-                .rightWheel = WheelMount{.position = brPosition, .target = wheelBR},
-                .wheelSpec = WheelSpec{
-                    .radius = radius,
-                    .width = width,
-                    .maxSteerAngle = 0.0
-                },
-                .suspension = Suspension{
-                    .minLength = suspensionMinLength,
-                    .maxLength = suspensionMaxLength,
-                    .spring = SpringSettings{
-                        .frequency = 2.0f,
-                        .damping = 0.5f
-                    }
-                },
-                .differential = Differential::MakeDisabled()
-            }
-        }
-    });
+    body.AddVehicle(VehicleInfo{.orientation =
+                                    VehicleOrientation{
+                                        .maxRollAngle = 0.3f,
+                                    },
+                                .engine = VehicleEngine{.maxTorque = 1500.0f, .minRPM = 100.0f, .maxRPM = 800.0f},
+                                .transmission = VehicleTransmission{.gears = {3.0f, 2.5f, 1.8f, 1.0f}, .shiftTime = 0.1f, .shiftLatency = 0.2f, .shiftUpRPM = 400.0f, .shiftDownRPM = 200.0f, .clutchRelease = 0.1f, .clutchStrength = 50.0f},
+                                .wheelAssemblies = {WheelAssembly{.leftWheel = WheelMount{.position = flPosition, .target = wheelFL},
+                                                                  .rightWheel = WheelMount{.position = frPosition, .target = wheelFR},
+                                                                  .wheelSpec = WheelSpec{.radius = radius, .width = width, .maxSteerAngle = 0.8f},
+                                                                  .suspension = Suspension{.minLength = suspensionMinLength, .maxLength = suspensionMaxLength, .spring = SpringSettings{.frequency = 1.5f, .damping = 0.5f}}},
+                                                    WheelAssembly{.leftWheel = WheelMount{.position = blPosition, .target = wheelBL},
+                                                                  .rightWheel = WheelMount{.position = brPosition, .target = wheelBR},
+                                                                  .wheelSpec = WheelSpec{.radius = radius, .width = width, .maxSteerAngle = 0.0},
+                                                                  .suspension = Suspension{.minLength = suspensionMinLength, .maxLength = suspensionMaxLength, .spring = SpringSettings{.frequency = 2.0f, .damping = 0.5f}},
+                                                                  .differential = Differential::MakeDisabled()}}});
 
     return car;
 }
@@ -509,56 +427,22 @@ void BuildGround(ecs::Ecs world)
     constexpr auto extent = 150.0f;
     constexpr auto halfExtent = extent * 0.5f;
 
-    auto borders = world.Emplace<Entity>({
-        .tag = "Borders"
-    });
+    auto borders = world.Emplace<Entity>({.tag = "Borders"});
 
-    auto ground = world.Emplace<Entity>({
-        .position = Vector3{0.0f, -1.0f, 0.0f},
-        .scale = Vector3{extent, 1.0f, extent},
-        .parent = borders,
-        .tag = "Ground",
-        .flags = Entity::Flags::Static
-    });
+    auto ground = world.Emplace<Entity>({.position = Vector3{0.0f, -1.0f, 0.0f}, .scale = Vector3{extent, 1.0f, extent}, .parent = borders, .tag = "Ground", .flags = Entity::Flags::Static});
 
-    auto backWall = world.Emplace<Entity>({
-        .position = Vector3{0.0f, 0.0f, halfExtent},
-        .scale = Vector3{extent, 3.0f, 2.0f},
-        .parent = borders,
-        .tag = "Wall",
-        .flags = Entity::Flags::Static
-    });
+    auto backWall = world.Emplace<Entity>({.position = Vector3{0.0f, 0.0f, halfExtent}, .scale = Vector3{extent, 3.0f, 2.0f}, .parent = borders, .tag = "Wall", .flags = Entity::Flags::Static});
 
-    auto frontWall = world.Emplace<Entity>({
-        .position = Vector3{0.0f, 0.0f, -halfExtent},
-        .scale = Vector3{extent, 3.0f, 2.0f},
-        .parent = borders,
-        .tag = "Wall",
-        .flags = Entity::Flags::Static
-    });
+    auto frontWall = world.Emplace<Entity>({.position = Vector3{0.0f, 0.0f, -halfExtent}, .scale = Vector3{extent, 3.0f, 2.0f}, .parent = borders, .tag = "Wall", .flags = Entity::Flags::Static});
 
-    auto leftWall = world.Emplace<Entity>({
-        .position = Vector3{-halfExtent, 0.0f, 0.0f},
-        .scale = Vector3{2.0f, 3.0f, extent},
-        .parent = borders,
-        .tag = "Wall",
-        .flags = Entity::Flags::Static
-    });
+    auto leftWall = world.Emplace<Entity>({.position = Vector3{-halfExtent, 0.0f, 0.0f}, .scale = Vector3{2.0f, 3.0f, extent}, .parent = borders, .tag = "Wall", .flags = Entity::Flags::Static});
 
-    auto rightWall = world.Emplace<Entity>({
-        .position = Vector3{halfExtent, 0.0f, 0.0f},
-        .scale = Vector3{2.0f, 3.0f, extent},
-        .parent = borders,
-        .tag = "Wall",
-        .flags = Entity::Flags::Static
-    });
+    auto rightWall = world.Emplace<Entity>({.position = Vector3{halfExtent, 0.0f, 0.0f}, .scale = Vector3{2.0f, 3.0f, extent}, .parent = borders, .tag = "Wall", .flags = Entity::Flags::Static});
 
-
-
-    world.Emplace<StaticMesh>(ground,    mesh::default_cube, material::white);
-    world.Emplace<StaticMesh>(backWall,  mesh::default_cube, material::white);
+    world.Emplace<StaticMesh>(ground, mesh::default_cube, material::white);
+    world.Emplace<StaticMesh>(backWall, mesh::default_cube, material::white);
     world.Emplace<StaticMesh>(frontWall, mesh::default_cube, material::white);
-    world.Emplace<StaticMesh>(leftWall,  mesh::default_cube, material::white);
+    world.Emplace<StaticMesh>(leftWall, mesh::default_cube, material::white);
     world.Emplace<StaticMesh>(rightWall, mesh::default_cube, material::white);
 
     world.Emplace<RigidBody>(ground, Shape::MakeBox());
@@ -570,58 +454,26 @@ void BuildGround(ecs::Ecs world)
 
 void BuildBridge(ecs::Ecs world, NcPhysics& ncPhysics)
 {
-    const auto platform1Info = EntityInfo{
-        .position = Vector3{0.0f, 5.0f, 40.0f},
-        .scale = Vector3{10.0f, 1.0f, 10.0f},
-        .tag = "Platform",
-        .flags = Entity::Flags::Static
-    };
+    const auto platform1Info = EntityInfo{.position = Vector3{0.0f, 5.0f, 40.0f}, .scale = Vector3{10.0f, 1.0f, 10.0f}, .tag = "Platform", .flags = Entity::Flags::Static};
 
-    const auto platform2Info = EntityInfo{
-        .position = Vector3{0.0f, 5.0f, 60.0f},
-        .scale = Vector3{10.0f, 1.0f, 10.0f},
-        .tag = "Platform",
-        .flags = Entity::Flags::Static
-    };
+    const auto platform2Info = EntityInfo{.position = Vector3{0.0f, 5.0f, 60.0f}, .scale = Vector3{10.0f, 1.0f, 10.0f}, .tag = "Platform", .flags = Entity::Flags::Static};
 
-    const auto ramp1Info = EntityInfo{
-        .position = Vector3{0.0f, 1.15f, 25.99f},
-        .rotation = Quaternion::FromEulerAngles(-0.4f, 0.0f, 0.0f),
-        .scale = Vector3{8.0f, 1.0f, 20.0f},
-        .tag = "Ramp",
-        .flags = Entity::Flags::Static
-    };
+    const auto ramp1Info = EntityInfo{.position = Vector3{0.0f, 1.15f, 25.99f}, .rotation = Quaternion::FromEulerAngles(-0.4f, 0.0f, 0.0f), .scale = Vector3{8.0f, 1.0f, 20.0f}, .tag = "Ramp", .flags = Entity::Flags::Static};
 
-    const auto ramp2Info = EntityInfo{
-        .position = Vector3{7.2f, 1.25f, 60.0f},
-        .rotation = Quaternion::FromAxisAngle(Vector3::Up(), -1.571f),
-        .scale = Vector3::Splat(3.2f),
-        .tag = "Ramp"
-    };
+    const auto ramp2Info = EntityInfo{.position = Vector3{7.2f, 1.25f, 60.0f}, .rotation = Quaternion::FromAxisAngle(Vector3::Up(), -1.571f), .scale = Vector3::Splat(3.2f), .tag = "Ramp"};
 
-    const auto subShapes = std::array{
-        SubShapeInfo{Shape::MakeBox(platform1Info.scale), platform1Info.position},
-        SubShapeInfo{Shape::MakeBox(platform2Info.scale), platform2Info.position},
-        SubShapeInfo{Shape::MakeBox(ramp1Info.scale), ramp1Info.position, ramp1Info.rotation},
-        SubShapeInfo{Shape::MakeConvexHull(convex_hull::ramp, ramp2Info.scale), ramp2Info.position, ramp2Info.rotation}
-    };
+    const auto subShapes = std::array{SubShapeInfo{Shape::MakeBox(platform1Info.scale), platform1Info.position},
+                                      SubShapeInfo{Shape::MakeBox(platform2Info.scale), platform2Info.position},
+                                      SubShapeInfo{Shape::MakeBox(ramp1Info.scale), ramp1Info.position, ramp1Info.rotation},
+                                      SubShapeInfo{Shape::MakeConvexHull(convex_hull::ramp, ramp2Info.scale), ramp2Info.position, ramp2Info.rotation}};
 
     auto cookedShape = CreateStaticCompoundShape(subShapes);
     ncPhysics.RemoveRuntimeCompoundShape(g_compoundShapeId);
     ncPhysics.AddRuntimeCompoundShape(std::move(cookedShape), g_compoundShapeId);
 
-    const auto container = world.Emplace<Entity>({
-        .tag = "PlatformBody",
-        .flags = Entity::Flags::Static
-    });
+    const auto container = world.Emplace<Entity>({.tag = "PlatformBody", .flags = Entity::Flags::Static});
 
-    world.Emplace<RigidBody>(
-        container,
-        nc::Shape::MakeCompound(g_compoundShapeId),
-        nc::RigidBodyInfo{
-            .type = BodyType::Static
-        }
-    );
+    world.Emplace<RigidBody>(container, nc::Shape::MakeCompound(g_compoundShapeId), nc::RigidBodyInfo{.type = BodyType::Static});
 
     const auto platform1 = world.Emplace<Entity>(platform1Info);
     const auto platform2 = world.Emplace<Entity>(platform2Info);
@@ -630,19 +482,13 @@ void BuildBridge(ecs::Ecs world, NcPhysics& ncPhysics)
 
     world.Emplace<StaticMesh>(platform1, mesh::default_cube, material::white);
     world.Emplace<StaticMesh>(platform2, mesh::default_cube, material::white);
-    world.Emplace<StaticMesh>(ramp1,     mesh::default_cube, material::white);
-    world.Emplace<StaticMesh>(ramp2,     mesh::ramp,         material::white);
+    world.Emplace<StaticMesh>(ramp1, mesh::default_cube, material::white);
+    world.Emplace<StaticMesh>(ramp2, mesh::ramp, material::white);
 
     // Bridge
     const auto bridgeParent = world.Emplace<Entity>({.tag = "Suspension Bridge"});
-    auto makePlank = [&world, bridgeParent](const Vector3& pos, const Vector3& scale) -> decltype(auto)
-    {
-        const auto plank = world.Emplace<Entity>({
-            .position = pos,
-            .scale = scale,
-            .parent = bridgeParent,
-            .tag = "Plank"}
-        );
+    auto makePlank = [&world, bridgeParent](const Vector3& pos, const Vector3& scale) -> decltype(auto) {
+        const auto plank = world.Emplace<Entity>({.position = pos, .scale = scale, .parent = bridgeParent, .tag = "Plank"});
 
         world.Emplace<StaticMesh>(plank, mesh::default_cube, material::orange);
         return world.Emplace<RigidBody>(plank);
@@ -661,24 +507,14 @@ void BuildBridge(ecs::Ecs world, NcPhysics& ncPhysics)
     nextPos += offset;
     auto& plank5 = makePlank(nextPos, scale);
 
-    plank1.AddConstraint(
-        nc::HingeConstraintInfo{
-            .ownerPosition = Vector3{0.0f, 0.0f, -1.0f},
-            .targetPosition = Vector3{0.0f, 5.0f, 45.1f},
-        }
-    );
+    plank1.AddConstraint(nc::HingeConstraintInfo{
+        .ownerPosition = Vector3{0.0f, 0.0f, -1.0f},
+        .targetPosition = Vector3{0.0f, 5.0f, 45.1f},
+    });
 
-    plank5.AddConstraint(
-        nc::HingeConstraintInfo{
-            .ownerPosition = Vector3{0.0f, 0.0f, 1.0f},
-            .targetPosition = Vector3{0.0f, 5.0f, 54.9f}
-        }
-    );
+    plank5.AddConstraint(nc::HingeConstraintInfo{.ownerPosition = Vector3{0.0f, 0.0f, 1.0f}, .targetPosition = Vector3{0.0f, 5.0f, 54.9f}});
 
-    const auto plankToPlank = nc::HingeConstraintInfo{
-        .ownerPosition = Vector3{0.0f, 0.0f, 1.0f},
-        .targetPosition = Vector3{0.0f, 0.0f, -1.0f}
-    };
+    const auto plankToPlank = nc::HingeConstraintInfo{.ownerPosition = Vector3{0.0f, 0.0f, 1.0f}, .targetPosition = Vector3{0.0f, 0.0f, -1.0f}};
 
     plank1.AddConstraint(plankToPlank, plank2);
     plank2.AddConstraint(plankToPlank, plank3);
@@ -689,21 +525,11 @@ void BuildBridge(ecs::Ecs world, NcPhysics& ncPhysics)
 void BuildSteps(ecs::Ecs world)
 {
     const auto stepParent = world.Emplace<Entity>({.tag = "Steps"});
-    auto buildStep = [&world, stepParent](const Vector3& position, const Vector3& scale, const nc::MaterialDesc& mat, uint32_t = 8u)
-    {
-        const auto step = world.Emplace<Entity>({
-            .position = position,
-            .scale = scale,
-            .parent = stepParent,
-            .tag = "Step"
-        });
+    auto buildStep = [&world, stepParent](const Vector3& position, const Vector3& scale, const nc::MaterialDesc& mat, uint32_t = 8u) {
+        const auto step = world.Emplace<Entity>({.position = position, .scale = scale, .parent = stepParent, .tag = "Step"});
 
         world.Emplace<StaticMesh>(step, mesh::default_cube, mat);
-        world.Emplace<RigidBody>(step)
-            .AddConstraint(PointConstraintInfo{
-                .ownerPosition = Vector3{},
-                .targetPosition = position
-            });
+        world.Emplace<RigidBody>(step).AddConstraint(PointConstraintInfo{.ownerPosition = Vector3{}, .targetPosition = position});
     };
 
     buildStep(Vector3{-29.1f, 2.0f, 40.0f}, Vector3{10.0f, 1.0f, 10.0f}, material::purple);
@@ -716,54 +542,26 @@ void BuildSteps(ecs::Ecs world)
         {
             const auto x = -1.01f * static_cast<float>(i);
             const auto y = -0.3f * static_cast<float>(i);
-            const auto z = 1.01f* static_cast<float>(j);
+            const auto z = 1.01f * static_cast<float>(j);
             buildStep(smallStepBasePosition + Vector3{x, y, z}, smallStepScale, material::blue, 2);
         }
     }
 
-    const auto rotatingBridge = world.Emplace<Entity>({
-        .position = Vector3{-19.1f, 2.0f, 40.0f},
-        .rotation = Quaternion::FromAxisAngle(Vector3::Up(), 1.57f),
-        .scale = Vector3{9.9f, 1.0f, 4.0f},
-        .tag = "Rotating Bridge"
-    });
+    const auto rotatingBridge = world.Emplace<Entity>({.position = Vector3{-19.1f, 2.0f, 40.0f}, .rotation = Quaternion::FromAxisAngle(Vector3::Up(), 1.57f), .scale = Vector3{9.9f, 1.0f, 4.0f}, .tag = "Rotating Bridge"});
 
     world.Emplace<StaticMesh>(rotatingBridge, mesh::default_cube, material::red);
-    world.Emplace<RigidBody>(rotatingBridge)
-        .AddConstraint(
-            HingeConstraintInfo{
-                .targetPosition = Vector3{-19.1f, 2.0f, 40.0f},
-                .minLimit = -0.25f,
-                .maxLimit = 0.25f
-            }
-        );
+    world.Emplace<RigidBody>(rotatingBridge).AddConstraint(HingeConstraintInfo{.targetPosition = Vector3{-19.1f, 2.0f, 40.0f}, .minLimit = -0.25f, .maxLimit = 0.25f});
 }
 
 void BuildRotatingSteps(ecs::Ecs world)
 {
-    auto root = world.Emplace<Entity>({
-        .tag = "Rotating Steps"
-    });
+    auto root = world.Emplace<Entity>({.tag = "Rotating Steps"});
 
-    auto build = [world, root](const Vector3& position) mutable
-    {
-        auto step = world.Emplace<Entity>({
-            .position = position,
-            .scale = Vector3{7.0f, 1.0f, 7.0f},
-            .parent = root,
-            .tag = "Step"
-        });
+    auto build = [world, root](const Vector3& position) mutable {
+        auto step = world.Emplace<Entity>({.position = position, .scale = Vector3{7.0f, 1.0f, 7.0f}, .parent = root, .tag = "Step"});
 
         world.Emplace<StaticMesh>(step, mesh::default_cube, material::purple);
-        world.Emplace<RigidBody>(step)
-            .AddConstraint(
-                SwingTwistConstraintInfo{
-                    .ownerTwistAxis = Vector3::Up(),
-                    .targetPosition = position,
-                    .targetTwistAxis = Vector3::Up(),
-                    .swingLimit = 0.5f
-                }
-        );
+        world.Emplace<RigidBody>(step).AddConstraint(SwingTwistConstraintInfo{.ownerTwistAxis = Vector3::Up(), .targetPosition = position, .targetTwistAxis = Vector3::Up(), .swingLimit = 0.5f});
     };
 
     build(Vector3{-29.0f, 2.5f, 50.0f});
@@ -773,13 +571,8 @@ void BuildRotatingSteps(ecs::Ecs world)
 
 void BuildHalfPipes(ecs::Ecs world)
 {
-    const auto halfPipe = world.Emplace<Entity>({
-        .position = Vector3{15.0f, 3.7f, 40.5f},
-        .rotation = Quaternion::FromEulerAngles(0.0f, 0.0f, -0.173f),
-        .scale = Vector3{10.0f, 3.0f, 5.0f},
-        .tag = "Half Pipe",
-        .flags = Entity::Flags::Static
-    });
+    const auto halfPipe =
+        world.Emplace<Entity>({.position = Vector3{15.0f, 3.7f, 40.5f}, .rotation = Quaternion::FromEulerAngles(0.0f, 0.0f, -0.173f), .scale = Vector3{10.0f, 3.0f, 5.0f}, .tag = "Half Pipe", .flags = Entity::Flags::Static});
 
     world.Emplace<StaticMesh>(halfPipe, mesh::halfpipe, material::blue);
     world.Emplace<RigidBody>(halfPipe, Shape::MakeMesh(mesh_collider::halfpipe));
@@ -792,87 +585,40 @@ void BuildHinge(ecs::Ecs world)
     constexpr auto panelPosition = Vector3{-15.0f, 1.5f, 15.0f};
     constexpr auto panelScale = Vector3{3.0f, 3.0f, 0.1f};
 
-    const auto root = world.Emplace<Entity>({
-        .tag = "Hinge"
-    });
+    const auto root = world.Emplace<Entity>({.tag = "Hinge"});
 
-    const auto anchor = world.Emplace<Entity>({
-        .position = anchorPosition,
-        .scale = anchorScale,
-        .parent = root
-    });
+    const auto anchor = world.Emplace<Entity>({.position = anchorPosition, .scale = anchorScale, .parent = root});
 
-    const auto panel = world.Emplace<Entity>({
-        .position = panelPosition,
-        .scale = panelScale,
-        .parent = root
-    });
+    const auto panel = world.Emplace<Entity>({.position = panelPosition, .scale = panelScale, .parent = root});
 
     world.Emplace<StaticMesh>(anchor, mesh::default_cube, material::white);
-    world.Emplace<StaticMesh>(panel,  mesh::default_cube, material::purple);
+    world.Emplace<StaticMesh>(panel, mesh::default_cube, material::purple);
 
-    world.Emplace<RigidBody>(panel)
-        .AddConstraint(
-            HingeConstraintInfo{
-                .ownerPosition = Vector3{0.0f, panelScale.y * 0.5f, 0.0f},
-                .targetPosition = anchorPosition,
-                .minLimit = -1.0f,
-                .maxLimit = 1.0f
-            }
-        );
+    world.Emplace<RigidBody>(panel).AddConstraint(HingeConstraintInfo{.ownerPosition = Vector3{0.0f, panelScale.y * 0.5f, 0.0f}, .targetPosition = anchorPosition, .minLimit = -1.0f, .maxLimit = 1.0f});
 }
 
 void BuildPunchingBag(ecs::Ecs world)
 {
-    const auto root = world.Emplace<Entity>({
-        .tag = "Punching Bag"
-    });
+    const auto root = world.Emplace<Entity>({.tag = "Punching Bag"});
 
-    const auto top = world.Emplace<Entity>({
-        .position = Vector3{15.0f, 3.0f, 15.0f},
-        .scale = Vector3{2.0f, 0.5f, 2.0f},
-        .parent = root,
-        .tag = "Top",
-        .flags = Entity::Flags::Static
-    });
+    const auto top = world.Emplace<Entity>({.position = Vector3{15.0f, 3.0f, 15.0f}, .scale = Vector3{2.0f, 0.5f, 2.0f}, .parent = root, .tag = "Top", .flags = Entity::Flags::Static});
 
-    const auto bag = world.Emplace<Entity>({
-        .position = Vector3{15.0f, 2.0f, 15.0f},
-        .scale = Vector3{1.0f, 1.0f, 1.0f},
-        .parent = root,
-        .tag = "Bag"
-    });
+    const auto bag = world.Emplace<Entity>({.position = Vector3{15.0f, 2.0f, 15.0f}, .scale = Vector3{1.0f, 1.0f, 1.0f}, .parent = root, .tag = "Bag"});
 
-    world.Emplace<StaticMesh>(top, mesh::default_cube,    material::purple);
+    world.Emplace<StaticMesh>(top, mesh::default_cube, material::purple);
     world.Emplace<StaticMesh>(bag, mesh::default_capsule, material::orange);
 
     auto& topBody = world.Emplace<RigidBody>(top);
     auto& bagBody = world.Emplace<RigidBody>(bag, Shape::MakeCapsule());
 
-    bagBody.AddConstraint(
-        SwingTwistConstraintInfo{
-            .ownerPosition = Vector3{0.0f, 1.0f, 0.0f},
-            .ownerTwistAxis = Vector3::Up(),
-            .targetPosition = Vector3{0.0f, -1.0f, 0.0f},
-            .targetTwistAxis = Vector3::Up()
-        },
-        topBody
-    );
+    bagBody.AddConstraint(SwingTwistConstraintInfo{.ownerPosition = Vector3{0.0f, 1.0f, 0.0f}, .ownerTwistAxis = Vector3::Up(), .targetPosition = Vector3{0.0f, -1.0f, 0.0f}, .targetTwistAxis = Vector3::Up()}, topBody);
 }
 
 void BuildChain(ecs::Ecs world)
 {
-    const auto root = world.Emplace<Entity>({
-        .tag = "Chain"
-    });
+    const auto root = world.Emplace<Entity>({.tag = "Chain"});
 
-    auto nodeInfo = EntityInfo{
-        .position = Vector3{0.0f, 1.0f, -20.0f},
-        .rotation = Quaternion::FromEulerAngles(0.0f, 0.0f, 1.57f),
-        .scale = Vector3::Splat(0.5f),
-        .parent = root,
-        .tag = "End"
-    };
+    auto nodeInfo = EntityInfo{.position = Vector3{0.0f, 1.0f, -20.0f}, .rotation = Quaternion::FromEulerAngles(0.0f, 0.0f, 1.57f), .scale = Vector3::Splat(0.5f), .parent = root, .tag = "End"};
 
     nodeInfo.position.x = -3.0f;
     const auto node1 = world.Emplace<Entity>(nodeInfo);
@@ -894,12 +640,7 @@ void BuildChain(ecs::Ecs world)
     auto& node3Body = world.Emplace<RigidBody>(node3, capsule);
     auto& node4Body = world.Emplace<RigidBody>(node4, capsule);
 
-    auto distanceInfo = DistanceConstraintInfo{
-        .ownerPosition = Vector3::Up() * 0.5f,
-        .targetPosition = Vector3::Down() * 0.5f,
-        .minLimit = 0.1f,
-        .maxLimit = 0.2f
-    };
+    auto distanceInfo = DistanceConstraintInfo{.ownerPosition = Vector3::Up() * 0.5f, .targetPosition = Vector3::Down() * 0.5f, .minLimit = 0.1f, .maxLimit = 0.2f};
 
     node1Body.AddConstraint(distanceInfo, node2Body);
     node2Body.AddConstraint(distanceInfo, node3Body);
@@ -914,33 +655,15 @@ void BuildSliders(ecs::Ecs world)
     constexpr auto slider2Pos = Vector3{14.0f, 0.5f, -10.0f};
     constexpr auto sliderScale = Vector3::One();
 
-    const auto sliderRoot = world.Emplace<Entity>({
-        .tag = "Sliders"
-    });
+    const auto sliderRoot = world.Emplace<Entity>({.tag = "Sliders"});
 
-    const auto base = world.Emplace<Entity>({
-        .position = basePos,
-        .scale = baseScale,
-        .parent = sliderRoot,
-        .tag = "Slider Base",
-        .flags = Entity::Flags::Static
-    });
+    const auto base = world.Emplace<Entity>({.position = basePos, .scale = baseScale, .parent = sliderRoot, .tag = "Slider Base", .flags = Entity::Flags::Static});
 
-    const auto slider1 = world.Emplace<Entity>({
-        .position = slider1Pos,
-        .scale = sliderScale,
-        .parent = sliderRoot,
-        .tag = "Slider1"
-    });
+    const auto slider1 = world.Emplace<Entity>({.position = slider1Pos, .scale = sliderScale, .parent = sliderRoot, .tag = "Slider1"});
 
-    const auto slider2 = world.Emplace<Entity>({
-        .position = slider2Pos,
-        .scale = sliderScale,
-        .parent = sliderRoot,
-        .tag = "Slider2"
-    });
+    const auto slider2 = world.Emplace<Entity>({.position = slider2Pos, .scale = sliderScale, .parent = sliderRoot, .tag = "Slider2"});
 
-    world.Emplace<StaticMesh>(base,    mesh::default_cube,    material::red);
+    world.Emplace<StaticMesh>(base, mesh::default_cube, material::red);
     world.Emplace<StaticMesh>(slider1, mesh::default_capsule, material::orange);
     world.Emplace<StaticMesh>(slider2, mesh::default_capsule, material::orange);
 
@@ -949,15 +672,7 @@ void BuildSliders(ecs::Ecs world)
     auto& slider2Body = world.Emplace<RigidBody>(slider2, Shape::MakeCapsule());
 
     auto sliderInfo = nc::SliderConstraintInfo{
-        .ownerPosition = Vector3::Down() * sliderScale.y,
-        .targetPosition = Vector3::Up() * baseScale.y * 0.5f,
-        .minLimit = -4.5f,
-        .maxLimit = 4.5f,
-        .springSettings = SpringSettings{
-            .frequency = 2.0f,
-            .damping = 0.1f
-        }
-    };
+        .ownerPosition = Vector3::Down() * sliderScale.y, .targetPosition = Vector3::Up() * baseScale.y * 0.5f, .minLimit = -4.5f, .maxLimit = 4.5f, .springSettings = SpringSettings{.frequency = 2.0f, .damping = 0.1f}};
 
     sliderInfo.ownerSliderAxis = sliderInfo.targetSliderAxis = Vector3::Right();
     slider1Body.AddConstraint(sliderInfo, baseBody);
@@ -970,24 +685,11 @@ void BuildSwingingBars(ecs::Ecs world)
 {
     const auto root = world.Emplace<Entity>({.tag = "Swing Bars"});
 
-    const auto pole = world.Emplace<Entity>({
-        .position = Vector3{-15.0f, 1.0f, -15.0f},
-        .scale = Vector3{0.05f, 4.0f, 0.05f},
-        .parent = root,
-        .flags = Entity::Flags::Static
-    });
+    const auto pole = world.Emplace<Entity>({.position = Vector3{-15.0f, 1.0f, -15.0f}, .scale = Vector3{0.05f, 4.0f, 0.05f}, .parent = root, .flags = Entity::Flags::Static});
 
-    const auto bar1 = world.Emplace<Entity>({
-        .position = Vector3{-15.0f, -0.5f, -15.0f},
-        .scale = Vector3{3.0f, 1.0f, 0.1f},
-        .parent = root
-    });
+    const auto bar1 = world.Emplace<Entity>({.position = Vector3{-15.0f, -0.5f, -15.0f}, .scale = Vector3{3.0f, 1.0f, 0.1f}, .parent = root});
 
-    const auto bar2 = world.Emplace<Entity>({
-        .position = Vector3{-15.0f, 1.0f, -15.0f},
-        .scale = Vector3{3.0f, 1.0f, 0.1f},
-        .parent = root
-    });
+    const auto bar2 = world.Emplace<Entity>({.position = Vector3{-15.0f, 1.0f, -15.0f}, .scale = Vector3{3.0f, 1.0f, 0.1f}, .parent = root});
 
     world.Emplace<StaticMesh>(pole, mesh::default_cube, material::purple);
     world.Emplace<StaticMesh>(bar1, mesh::default_cube, material::yellow);
@@ -997,12 +699,7 @@ void BuildSwingingBars(ecs::Ecs world)
     auto& bar1Body = world.Emplace<RigidBody>(bar1);
     auto& bar2Body = world.Emplace<RigidBody>(bar2);
 
-    auto hingeInfo = HingeConstraintInfo{
-        .ownerHingeAxis = Vector3::Up(),
-        .ownerNormalAxis = Vector3::Right(),
-        .targetHingeAxis = Vector3::Up(),
-        .targetNormalAxis = Vector3::Right()
-    };
+    auto hingeInfo = HingeConstraintInfo{.ownerHingeAxis = Vector3::Up(), .ownerNormalAxis = Vector3::Right(), .targetHingeAxis = Vector3::Up(), .targetNormalAxis = Vector3::Right()};
 
     hingeInfo.targetPosition = Vector3{0.0f, -0.5f, 0.0f};
     bar1Body.AddConstraint(hingeInfo, poleBody);
@@ -1013,31 +710,13 @@ void BuildSwingingBars(ecs::Ecs world)
 
 void BuildTriggers(ecs::Ecs world)
 {
-    const auto root = world.Emplace<Entity>({
-        .tag = "Triggers"
-    });
+    const auto root = world.Emplace<Entity>({.tag = "Triggers"});
 
-    const auto sphere = world.Emplace<Entity>({
-        .position = Vector3{-30.0f, 1.0f, 15.0f},
-        .scale = Vector3::Splat(3.0f),
-        .parent = root,
-        .tag = "Sphere"
-    });
+    const auto sphere = world.Emplace<Entity>({.position = Vector3{-30.0f, 1.0f, 15.0f}, .scale = Vector3::Splat(3.0f), .parent = root, .tag = "Sphere"});
 
-    const auto box = world.Emplace<Entity>({
-        .position = Vector3{-25.0f, 1.0f, 20.0f},
-        .rotation = Quaternion::FromEulerAngles(0.0f, 1.57f, 0.0f),
-        .scale = Vector3::Splat(3.0f),
-        .parent = root,
-        .tag = "Box"
-    });
+    const auto box = world.Emplace<Entity>({.position = Vector3{-25.0f, 1.0f, 20.0f}, .rotation = Quaternion::FromEulerAngles(0.0f, 1.57f, 0.0f), .scale = Vector3::Splat(3.0f), .parent = root, .tag = "Box"});
 
-    const auto capsule = world.Emplace<Entity>({
-        .position = Vector3{-20.0f, 1.0f, 25.0f},
-        .scale = Vector3::Splat(2.0f),
-        .parent = root,
-        .tag = "Capsule"
-    });
+    const auto capsule = world.Emplace<Entity>({.position = Vector3{-20.0f, 1.0f, 25.0f}, .scale = Vector3::Splat(2.0f), .parent = root, .tag = "Capsule"});
 
     static constexpr auto teal = Vector4{0.2f, 0.4f, 1.0f, 1.0f};
     static constexpr auto pink = Vector4{0.8f, 0.2f, 0.6f, 1.0f};
@@ -1046,23 +725,18 @@ void BuildTriggers(ecs::Ecs world)
     world.Emplace<WireframeRenderer>(sphere, source, sphere, teal);
     world.Emplace<WireframeRenderer>(capsule, source, capsule, teal);
 
-    const auto info = RigidBodyInfo{
-        .type = BodyType::Static,
-        .flags = RigidBodyFlags::Trigger
-    };
+    const auto info = RigidBodyInfo{.type = BodyType::Static, .flags = RigidBodyFlags::Trigger};
 
     world.Emplace<RigidBody>(box, Shape::MakeBox(), info);
     world.Emplace<RigidBody>(sphere, Shape::MakeSphere(), info);
     world.Emplace<RigidBody>(capsule, Shape::MakeCapsule(), info);
 
-    auto setPink = [](Entity self, Entity other, ecs::Ecs ecs)
-    {
+    auto setPink = [](Entity self, Entity other, ecs::Ecs ecs) {
         if (other.Layer() == PlayerLayer)
             ecs.Get<WireframeRenderer>(self).color = pink;
     };
 
-    auto setTeal = [](Entity self, Entity other, ecs::Ecs ecs)
-    {
+    auto setTeal = [](Entity self, Entity other, ecs::Ecs ecs) {
         if (other.Layer() == PlayerLayer)
             ecs.Get<WireframeRenderer>(self).color = teal;
     };
@@ -1074,19 +748,12 @@ void BuildTriggers(ecs::Ecs world)
 
 void BuildSpawner(ecs::Ecs world, Random* ncRandom, NcPhysics* ncPhysics)
 {
-    const auto spawnerHandle = world.Emplace<Entity>({
-        .tag = "Spawner"
-    });
+    const auto spawnerHandle = world.Emplace<Entity>({.tag = "Spawner"});
 
     auto& spawner = world.Emplace<Spawner>(
         spawnerHandle,
         ncRandom,
-        SpawnBehavior{
-            .minPosition = Vector3{-70.0f, 20.0f, -70.0f},
-            .maxPosition = Vector3{70.0f, 30.0f, 70.0f},
-            .minRotation = Vector3::Zero(),
-            .maxRotation = Vector3::Splat(std::numbers::pi_v<float> * 2.0f)
-        },
+        SpawnBehavior{.minPosition = Vector3{-70.0f, 20.0f, -70.0f}, .maxPosition = Vector3{70.0f, 30.0f, 70.0f}, .minRotation = Vector3::Zero(), .maxRotation = Vector3::Splat(std::numbers::pi_v<float> * 2.0f)},
         [world](Entity handle) mutable {
             world.Emplace<StaticMesh>(handle, mesh::default_cube, material::white);
             world.Emplace<RigidBody>(handle, Shape::MakeBox());
@@ -1096,8 +763,7 @@ void BuildSpawner(ecs::Ecs world, Random* ncRandom, NcPhysics* ncPhysics)
                 ncPhysics->BeginRigidBodyBatch(count);
             else
                 ncPhysics->EndRigidBodyBatch();
-        }
-    );
+        });
 
     world.Emplace<FrameLogic>(spawnerHandle, InvokeFreeComponent<Spawner>{});
     SpawnFunc = std::bind_front(&Spawner::StageSpawn, &spawner);
@@ -1187,24 +853,11 @@ class RayCaster : public FreeComponent
         void MakeShapeIndicator(ecs::Ecs world, const Shape& shape, const Vector3& position)
         {
             // make a visual indicator to show the sphere test volume
-            m_shapeParent = world.Emplace<Entity>({
-                .position = position
-            });
+            m_shapeParent = world.Emplace<Entity>({.position = position});
 
-            world.Emplace<RigidBody>(
-                m_shapeParent,
-                shape,
-                RigidBodyInfo{
-                    .type = BodyType::Static,
-                    .flags = RigidBodyFlags::Trigger
-                }
-            );
+            world.Emplace<RigidBody>(m_shapeParent, shape, RigidBodyInfo{.type = BodyType::Static, .flags = RigidBodyFlags::Trigger});
 
-            world.Emplace<WireframeRenderer>(
-                m_shapeParent,
-                WireframeSource::Collider,
-                m_shapeParent
-            );
+            world.Emplace<WireframeRenderer>(m_shapeParent, WireframeSource::Collider, m_shapeParent);
         }
 };
 
@@ -1229,30 +882,24 @@ void PhysicsTest::Load(ecs::Ecs world, ModuleProvider modules)
     SCOPE_EXIT(ncPhysics->EndRigidBodyBatch(););
 
     // Camera
-    auto cameraHandle = world.Emplace<Entity>({
-        .position = Vector3{0.0f, 12.0f, -12.0f},
-        .rotation = Quaternion::FromEulerAngles(0.7f, 0.0f, 0.0f),
-        .tag = "Main Camera"
-    });
+    auto cameraHandle = world.Emplace<Entity>({.position = Vector3{0.0f, 12.0f, -12.0f}, .rotation = Quaternion::FromEulerAngles(0.7f, 0.0f, 0.0f), .tag = "Main Camera"});
 
     auto& camera = world.Emplace<FollowCamera>(cameraHandle, Entity::Null());
     world.Emplace<FrameLogic>(cameraHandle, InvokeFreeComponent<FollowCamera>{});
     ncGraphics->SetCamera(&camera);
     ncGraphics->SetPostProcessEffectEnabled(nc::OutlinedToonEffectId, true);
-    ncGraphics->SetPostProcessEffectProperties(nc::OutlinedToonEffectId, PostProcessPassFlag::Outline, PostProcessPassProperties{OutlinePassProperties{.width = 2.0f, .depthThreshold = 2.66f, .viewDirDepthThreshold = 0.93f, .normalThreshold = 0.180f}});
+    ncGraphics->SetPostProcessEffectProperties(
+        nc::OutlinedToonEffectId, PostProcessPassFlag::Outline, PostProcessPassProperties{OutlinePassProperties{.width = 2.0f, .depthThreshold = 2.66f, .viewDirDepthThreshold = 0.93f, .normalThreshold = 0.180f}});
     ncGraphics->SetPostProcessEffectProperties(nc::OutlinedToonEffectId, PostProcessPassFlag::Noise, post_process::noise);
 
     // Character
-    SpawnCharacterFunc = [world, cameraHandle]() mutable
-    {
+    SpawnCharacterFunc = [world, cameraHandle]() mutable {
         for (const auto entity : CharacterEntities)
         {
             world.Remove<Entity>(entity);
         }
 
-        const auto newCharacter = SelectedCharacterType == CharacterType::Worm
-            ? BuildWorm(world)
-            : BuildVehicle(world);
+        const auto newCharacter = SelectedCharacterType == CharacterType::Worm ? BuildWorm(world) : BuildVehicle(world);
 
         world.Get<FollowCamera>(cameraHandle).target = newCharacter;
     };
@@ -1281,28 +928,10 @@ void PhysicsTest::Load(ecs::Ecs world, ModuleProvider modules)
     BuildTriggers(world);
 
     world.Emplace<PointLight>(
-        world.Emplace<Entity>({
-            .position = Vector3{5.0f, 7.5f, 0.0f},
-            .rotation = nc::Quaternion::FromEulerAngles(0.2f, 0.0f, 0.0f),
-            .tag = "Point Light"
-        }),
-        Vector3{1.0f, 1.0f, 1.0f},
-        Vector3{1.0f, 1.0f, 1.0f},
-        1.0f,
-        600.0f,
-        true
-    );
+        world.Emplace<Entity>({.position = Vector3{5.0f, 7.5f, 0.0f}, .rotation = nc::Quaternion::FromEulerAngles(0.2f, 0.0f, 0.0f), .tag = "Point Light"}), Vector3{1.0f, 1.0f, 1.0f}, Vector3{1.0f, 1.0f, 1.0f}, 1.0f, 600.0f, true);
 
     world.Emplace<DirectionalLight>(
-        world.Emplace<Entity>({
-            .position = Vector3{0.0f, 0.0f, 0.0f},
-            .rotation = nc::Quaternion::FromEulerAngles(1.2f, 0.0f, 0.0f),
-            .tag = "Directional Light"
-        }),
-        Vector3{1.0f, 1.0f, 1.0f},
-        Vector3{1.0f, 1.0f, 1.0f},
-        1.5f
-    );
+        world.Emplace<Entity>({.position = Vector3{0.0f, 0.0f, 0.0f}, .rotation = nc::Quaternion::FromEulerAngles(1.2f, 0.0f, 0.0f), .tag = "Directional Light"}), Vector3{1.0f, 1.0f, 1.0f}, Vector3{1.0f, 1.0f, 1.0f}, 1.5f);
 }
 
 void PhysicsTest::Unload()

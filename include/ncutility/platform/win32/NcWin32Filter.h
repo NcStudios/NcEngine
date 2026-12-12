@@ -9,9 +9,9 @@
 #ifndef NOGDICAPMASKS
 #define NOGDICAPMASKS
 #endif
-//#ifndef NOSYSMETRICS // used by window to get native resolution
-//#define NOSYSMETRICS
-//#endif
+// #ifndef NOSYSMETRICS // used by window to get native resolution
+// #define NOSYSMETRICS
+// #endif
 #ifndef NOMENUS
 #define NOMENUS
 #endif
@@ -30,24 +30,24 @@
 #ifndef NOATOM
 #define NOATOM
 #endif
-//#ifndef NOCLIPBOARD //used by imgui
-//#define NOCLIPBOARD
-//#endif
-//#ifndef NOCOLOR //used by imgui docking branch
-//#define NOCOLOR
-//#endif
-//#ifndef NOCTLMGR // used by RtAudio
-//#define NOCTLMGR
-//#endif
+// #ifndef NOCLIPBOARD //used by imgui
+// #define NOCLIPBOARD
+// #endif
+// #ifndef NOCOLOR //used by imgui docking branch
+// #define NOCOLOR
+// #endif
+// #ifndef NOCTLMGR // used by RtAudio
+// #define NOCTLMGR
+// #endif
 #ifndef NODRAWTEXT
 #define NODRAWTEXT
 #endif
 #ifndef NOKERNEL
 #define NOKERNEL
 #endif
-//#ifndef NONLS //used by imgui docking branch
-//#define NONLS
-//#endif
+// #ifndef NONLS //used by imgui docking branch
+// #define NONLS
+// #endif
 #ifndef NOMEMMGR
 #define NOMEMMGR
 #endif
@@ -63,9 +63,9 @@
 #ifndef NOSERVICE
 #define NOSERVICE
 #endif
-//#ifndef NOSOUND // used by SoundboardUIElement
-//#define NOSOUND
-//#endif
+// #ifndef NOSOUND // used by SoundboardUIElement
+// #define NOSOUND
+// #endif
 #ifndef NOTEXTMETRIC
 #define NOTEXTMETRIC
 #endif

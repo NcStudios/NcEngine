@@ -8,16 +8,16 @@ namespace nc
 /** @brief Movement settings for SceneNavigationCamera. */
 struct SceneCameraConfig
 {
-    float truckPedestalFine = 0.8f;
-    float truckPedestalCoarse = 3.0f;
-    float panTiltFine = 0.006f;
-    float panTiltCoarse = 0.018f;
-    float dollyFine = 0.0025f;
-    float dollyCoarse = 0.025f;
+        float truckPedestalFine = 0.8f;
+        float truckPedestalCoarse = 3.0f;
+        float panTiltFine = 0.006f;
+        float panTiltCoarse = 0.018f;
+        float dollyFine = 0.0025f;
+        float dollyCoarse = 0.025f;
 };
 
 /** @brief Camera for the editor's scene view.
- * 
+ *
  * Pan:  Hold middle mouse button
  * Look: Hold right mouse button
  * Zoom: Mouse wheel
@@ -30,9 +30,7 @@ class SceneNavigationCamera : public Camera
          * @param self The owning entity
          * @param config Camera movement settings
          */
-        SceneNavigationCamera(Entity self,
-                              const CameraProperties& cameraProperties = {},
-                              const SceneCameraConfig& config = {});
+        SceneNavigationCamera(Entity self, const CameraProperties& cameraProperties = {}, const SceneCameraConfig& config = {});
 
         /**
          * @brief Handle input and update transform. (for use with FrameLogic/InvokeFreeComponent)
@@ -42,8 +40,14 @@ class SceneNavigationCamera : public Camera
          */
         void Run(Entity self, ecs::Ecs world, float dt);
 
-        void EnableUpdate() noexcept override { m_enabled = true; }
-        void DisableUpdate() noexcept override { m_enabled = false; }
+        void EnableUpdate() noexcept override
+        {
+            m_enabled = true;
+        }
+        void DisableUpdate() noexcept override
+        {
+            m_enabled = false;
+        }
 
     private:
         Vector3 m_fineSpeed;

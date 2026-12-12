@@ -1,6 +1,6 @@
 /**
  * @file Ecs.h
- * @copyright Jaremie Romer and McCallister Romer 2023
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -13,7 +13,7 @@ namespace nc::ecs
  * @tparam Base A FilterBase describing the baseline set of types accessible through the interface.
  * @tparam Includes A list of types accessible through the interface in addition to the Base.
  */
-template<FilterBase Base, class... Includes>
+template <FilterBase Base, class... Includes>
 class EcsInterface
 {
     public:
@@ -22,20 +22,22 @@ class EcsInterface
 
         /** @brief Construct an EcsInterface instance. */
         explicit EcsInterface(AccessPolicy<Base, Includes...> policy) noexcept
-            : m_policy{policy} {}
+            : m_policy{policy}
+        {
+        }
 
         /** @brief Implicit conversion operator to a more restricted interface. */
-        template<FilterBase TargetBase, class... TargetIncludes>
-            requires PolicyType::template ConvertibleTo<TargetBase, TargetIncludes...>
-        operator EcsInterface<TargetBase, TargetIncludes...>() const noexcept
+        template <FilterBase TargetBase, class... TargetIncludes>
+            requires PolicyType::template
+        ConvertibleTo<TargetBase, TargetIncludes...> operator EcsInterface<TargetBase, TargetIncludes...>() const noexcept
         {
             return EcsInterface<TargetBase, TargetIncludes...>(m_policy);
         }
 
         /** @brief Emplace an entity. */
-        template<std::same_as<Entity> T>
-            requires PolicyType::template HasAccess<Entity, Transform, Tag, Hierarchy>
-        auto Emplace(EntityInfo info = {}) -> Entity
+        template <std::same_as<Entity> T>
+            requires PolicyType::template
+        HasAccess<Entity, Transform, Tag, Hierarchy> auto Emplace(EntityInfo info = {}) -> Entity
         {
             const auto handle = m_policy.template GetPool<Entity>().Add(info.layer, info.flags, info.userData);
             if (info.parent.Valid())
@@ -55,9 +57,9 @@ class EcsInterface
         }
 
         /** @brief Emplace a component. */
-        template<Component T, class... Args>
-            requires PolicyType::template HasAccess<T>
-        auto Emplace(Entity entity, Args&&... args) -> T&
+        template <Component T, class... Args>
+            requires PolicyType::template
+        HasAccess<T> auto Emplace(Entity entity, Args&&... args) -> T&
         {
             NC_ASSERT(Contains<Entity>(entity), "Bad entity");
             if constexpr (std::derived_from<T, FreeComponent>)
@@ -71,17 +73,17 @@ class EcsInterface
         }
 
         /** @brief Remove an entity. */
-        template<std::same_as<Entity> T>
-            requires PolicyType::template HasAccess<Entity, Transform>
-        auto Remove(Entity entity) -> bool
+        template <std::same_as<Entity> T>
+            requires PolicyType::template
+        HasAccess<Entity, Transform> auto Remove(Entity entity) -> bool
         {
             return Contains<Entity>(entity) ? RemoveNode<true>(entity) : false;
         }
 
         /** @brief Remove a component. */
-        template<Component T>
-            requires PolicyType::template HasAccess<T>
-        auto Remove(Entity entity) -> bool
+        template <Component T>
+            requires PolicyType::template
+        HasAccess<T> auto Remove(Entity entity) -> bool
         {
             if (!Contains<Entity>(entity))
                 return false;
@@ -97,9 +99,9 @@ class EcsInterface
         }
 
         /** @brief Get a component. */
-        template<Component T>
-            requires PolicyType::template HasAccess<T>
-        auto Get(Entity entity) -> T&
+        template <Component T>
+            requires PolicyType::template
+        HasAccess<T> auto Get(Entity entity) -> T&
         {
             if constexpr (std::derived_from<T, FreeComponent>)
             {
@@ -112,9 +114,9 @@ class EcsInterface
         }
 
         /** @brief Get a component. */
-        template<Component T>
-            requires PolicyType::template HasAccess<T>
-        auto Get(Entity entity) const -> const T&
+        template <Component T>
+            requires PolicyType::template
+        HasAccess<T> auto Get(Entity entity) const -> const T&
         {
             if constexpr (std::derived_from<T, FreeComponent>)
             {
@@ -133,8 +135,8 @@ class EcsInterface
          *       from game logic). It is safe to commit changes inside of Scene::Load().
          */
         auto GetEntityByTag(std::string_view tagValue) -> Entity
-            requires PolicyType::template HasAccess<Entity>
-                  && PolicyType::template HasAccess<Tag>
+            requires PolicyType::template
+        HasAccess<Entity>&& PolicyType::template HasAccess<Tag>
         {
             const auto tags = GetAll<Tag>();
             const auto pos = std::ranges::find(tags, tagValue, [](const auto& tag) { return tag.value; });
@@ -143,51 +145,49 @@ class EcsInterface
         }
 
         /** @brief Get a contiguous view of all instances of a type. */
-        template<class T>
-            requires PolicyType::template HasAccess<T>
-                 && (PooledComponent<T> || std::same_as<Entity, T>)
-        auto GetAll() -> std::span<T>
+        template <class T>
+            requires PolicyType::template
+        HasAccess<T> && (PooledComponent<T> || std::same_as<Entity, T>)auto GetAll() -> std::span<T>
         {
             return std::span<T>{GetPool<T>()};
         }
 
         /** @brief Get a contiguous view of all instances of a type. */
-        template<class T>
-            requires PolicyType::template HasAccess<T>
-                 && (PooledComponent<T> || std::same_as<Entity, T>)
-        auto GetAll() const -> std::span<const T>
+        template <class T>
+            requires PolicyType::template
+        HasAccess<T> && (PooledComponent<T> || std::same_as<Entity, T>)auto GetAll() const -> std::span<const T>
         {
             return std::span<const T>{GetPool<T>()};
         }
 
         /** @brief Get the pool for a given type. */
-        template<class T>
-            requires PolicyType::template HasAccess<T>
-                && (PooledComponent<T> || std::same_as<Entity, T>)
-        auto GetPool() -> decltype(auto)
+        template <class T>
+            requires PolicyType::template
+        HasAccess<T> && (PooledComponent<T> || std::same_as<Entity, T>)auto GetPool() -> decltype(auto)
         {
             return m_policy.template GetPool<T>();
         }
 
         /** @brief Get the pool for a given type. */
-        template<class T>
-            requires PolicyType::template HasAccess<T>
-                && (PooledComponent<T> || std::same_as<Entity, T>)
-        auto GetPool() const -> decltype(auto)
+        template <class T>
+            requires PolicyType::template
+        HasAccess<T> && (PooledComponent<T> || std::same_as<Entity, T>)auto GetPool() const -> decltype(auto)
         {
             return m_policy.template GetPool<T>();
         }
 
         /** @brief Get a range of pointers to all ComponentPoolBase instances. */
         auto GetComponentPools()
-            requires PolicyType::template BaseContains<FilterBase::All>
+            requires PolicyType::template
+        BaseContains<FilterBase::All>
         {
             return m_policy.GetComponentPools();
         }
 
         /** @brief Child an Entity to another, or pass Entity::Null() to detach from an existing parent. */
         void SetParent(Entity entity, Entity parent)
-            requires PolicyType::template HasAccess<Hierarchy>
+            requires PolicyType::template
+        HasAccess<Hierarchy>
         {
             auto& hierarchy = Get<Hierarchy>(entity);
             const auto oldParent = std::exchange(hierarchy.parent, parent);
@@ -204,24 +204,25 @@ class EcsInterface
 
         /** @brief Get the root Entity in a hierarchy. */
         auto GetRoot(Entity entity) -> Entity
-            requires PolicyType::template HasAccess<Hierarchy>
+            requires PolicyType::template
+        HasAccess<Hierarchy>
         {
             const auto& hierarchy = Get<Hierarchy>(entity);
             return !hierarchy.parent.Valid() ? entity : GetRoot(hierarchy.parent);
         }
 
         /** @brief Get the parent entity a component is attached to or Entity::Null(). */
-        template<PooledComponent T>
-            requires PolicyType::template HasAccess<T>
-        auto GetParent(const T* component) const -> Entity
+        template <PooledComponent T>
+            requires PolicyType::template
+        HasAccess<T> auto GetParent(const T* component) const -> Entity
         {
             return m_policy.template GetPool<T>().GetParent(component);
         }
 
         /** @brief Check if an entity or component exists. */
-        template<RegistryType T>
-            requires PolicyType::template HasAccess<T>
-        auto Contains(Entity entity) const -> bool
+        template <RegistryType T>
+            requires PolicyType::template
+        HasAccess<T> auto Contains(Entity entity) const -> bool
         {
             if constexpr (std::derived_from<T, FreeComponent>)
             {
@@ -236,11 +237,11 @@ class EcsInterface
     private:
         PolicyType m_policy;
 
-        template<bool IsRoot>
+        template <bool IsRoot>
         auto RemoveNode(Entity entity) -> bool
         {
             auto& hierarchy = Get<Hierarchy>(entity);
-            if constexpr(IsRoot)
+            if constexpr (IsRoot)
             {
                 if (hierarchy.parent.Valid())
                 {
@@ -260,10 +261,10 @@ class EcsInterface
 using Ecs = EcsInterface<FilterBase::All>;
 
 /** @brief Helper alias for an EcsInterface with access to common ecs types in addition to any explicitly approved types. */
-template<class... Includes>
+template <class... Includes>
 using BasicEcs = EcsInterface<FilterBase::Basic, Includes...>;
 
 /** @brief Helper alias for an EcsInterface with access to only explicitly approved types and those derived from FreeComponent. */
-template<class... Includes>
+template <class... Includes>
 using ExplicitEcs = EcsInterface<FilterBase::None, Includes...>;
 } // namespace nc::ecs

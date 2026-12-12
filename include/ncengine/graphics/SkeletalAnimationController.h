@@ -1,6 +1,6 @@
 /**
  * @file SkeletalAnimationController.h
- * @copyright Jaremie Romer and McCallister Romer 2024
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -21,36 +21,39 @@ constexpr auto MaxAnimationStates = 32ull;
 
 /** @name Animation Transition Types */
 using TransitionCondition = std::move_only_function<bool()>;
-constexpr bool ConditionNever() { return false; }
+constexpr bool ConditionNever()
+{
+    return false;
+}
 constexpr auto UseDefaultTransitionDuration = -1.0f;
 
 /** @brief Animation state that loops until the exit condition is met. */
 struct LoopAnimation
 {
-    asset::AssetId animId = asset::NullAssetId;
-    TransitionCondition enterWhen = ConditionNever;
-    AnimationStateId enterFrom = RootAnimationState;
-    TransitionCondition exitWhen = ConditionNever;
-    AnimationStateId exitTo = RootAnimationState;
-    float transitionDuration = UseDefaultTransitionDuration;
+        asset::AssetId animId = asset::NullAssetId;
+        TransitionCondition enterWhen = ConditionNever;
+        AnimationStateId enterFrom = RootAnimationState;
+        TransitionCondition exitWhen = ConditionNever;
+        AnimationStateId exitTo = RootAnimationState;
+        float transitionDuration = UseDefaultTransitionDuration;
 };
 
 /** @brief Animation state that plays once before transitioning to the exitTo state. */
 struct PlayOnceAnimation
 {
-    asset::AssetId animId = asset::NullAssetId;
-    TransitionCondition enterWhen = ConditionNever;
-    AnimationStateId enterFrom = RootAnimationState;
-    AnimationStateId exitTo = RootAnimationState;
-    float transitionDuration = UseDefaultTransitionDuration;
+        asset::AssetId animId = asset::NullAssetId;
+        TransitionCondition enterWhen = ConditionNever;
+        AnimationStateId enterFrom = RootAnimationState;
+        AnimationStateId exitTo = RootAnimationState;
+        float transitionDuration = UseDefaultTransitionDuration;
 };
 
 /** @brief Animation state that stops the state machine.. */
 struct StopAnimation
 {
-    TransitionCondition enterWhen = ConditionNever;
-    AnimationStateId enterFrom = RootAnimationState;
-    float transitionDuration = UseDefaultTransitionDuration;
+        TransitionCondition enterWhen = ConditionNever;
+        AnimationStateId enterFrom = RootAnimationState;
+        float transitionDuration = UseDefaultTransitionDuration;
 };
 
 /** @cond internal */
@@ -64,22 +67,22 @@ enum class AnimationTransitionType : uint8_t
 
 struct AnimationState
 {
-    asset::AssetId animId = asset::NullAssetId;
-    TransitionCondition enterWhen = ConditionNever;
-    TransitionCondition exitWhen = ConditionNever;
-    AnimationStateId enterFrom = NullAnimationState;
-    AnimationStateId exitTo = NullAnimationState;
-    float transitionDuration = UseDefaultTransitionDuration;
-    AnimationTransitionType action = AnimationTransitionType::Loop;
-    std::vector<AnimationStateId> successors = {};
+        asset::AssetId animId = asset::NullAssetId;
+        TransitionCondition enterWhen = ConditionNever;
+        TransitionCondition exitWhen = ConditionNever;
+        AnimationStateId enterFrom = NullAnimationState;
+        AnimationStateId exitTo = NullAnimationState;
+        float transitionDuration = UseDefaultTransitionDuration;
+        AnimationTransitionType action = AnimationTransitionType::Loop;
+        std::vector<AnimationStateId> successors = {};
 };
 
 struct AnimationTransition
 {
-    asset::AssetId toAnimId = asset::NullAssetId;
-    asset::AssetId fromAnimId = asset::NullAssetId;
-    float transitionDuration = 0.0f;
-    AnimationTransitionType type = AnimationTransitionType::Continue;
+        asset::AssetId toAnimId = asset::NullAssetId;
+        asset::AssetId fromAnimId = asset::NullAssetId;
+        float transitionDuration = 0.0f;
+        AnimationTransitionType type = AnimationTransitionType::Continue;
 };
 /** @endcond internal */
 
@@ -89,46 +92,47 @@ class SkeletalAnimationController
     public:
         /**
          * @brief Construct a SkeletalAnimationController.
-         * 
+         *
          * The controller is initialized with a default state that loops the animation asset specified by animationId.
          * This state is set with the id 'RootState' and cannot not be removed.
          */
-        explicit SkeletalAnimationController(asset::AssetId animationId = asset::NullAssetId,
-                                             float defaultTransitionDuration = 0.3f);
+        explicit SkeletalAnimationController(asset::AssetId animationId = asset::NullAssetId, float defaultTransitionDuration = 0.3f);
 
         /**
          * @name State Machine Functions
-         * 
+         *
          * Animation transitions are managed automatically based on the properties of current animation states.
          */
-        auto GetActiveState() const -> AnimationStateId { return m_activeState; }
+        auto GetActiveState() const -> AnimationStateId
+        {
+            return m_activeState;
+        }
         auto GetCurrentAnimationId() const -> uint64_t;
         auto AddState(LoopAnimation&& properties) -> AnimationStateId;
         auto AddState(PlayOnceAnimation&& properties) -> AnimationStateId;
         auto AddState(StopAnimation&& properties) -> AnimationStateId;
         auto GetAnimation(AnimationStateId stateId) const -> asset::AssetId;
         void SetAnimation(AnimationStateId stateId, asset::AssetId animationId);
-        auto GetDefaultTransitionDuration() const -> float { return m_defaultTransitionDuration; }
-        void SetDefaultTransitionDuration(float dur) { m_defaultTransitionDuration = dur; }
+        auto GetDefaultTransitionDuration() const -> float
+        {
+            return m_defaultTransitionDuration;
+        }
+        void SetDefaultTransitionDuration(float dur)
+        {
+            m_defaultTransitionDuration = dur;
+        }
 
         /**
          * @name Immediate Transition Functions
-         * 
+         *
          * Immediate transitions interrupt the state machine and move to the specified state. Control is returned to
          * the state machine upon the exit condition being met, or the immediate animation finishing, for PlayOnce.
          */
-        void LoopImmediate(asset::AssetId animId,
-                           TransitionCondition&& exitWhen,
-                           AnimationStateId exitTo = RootAnimationState,
-                           float transitionDuration = UseDefaultTransitionDuration);
+        void LoopImmediate(asset::AssetId animId, TransitionCondition&& exitWhen, AnimationStateId exitTo = RootAnimationState, float transitionDuration = UseDefaultTransitionDuration);
 
-        void PlayOnceImmediate(asset::AssetId animId,
-                               AnimationStateId exitTo = RootAnimationState,
-                               float transitionDuration = UseDefaultTransitionDuration);
+        void PlayOnceImmediate(asset::AssetId animId, AnimationStateId exitTo = RootAnimationState, float transitionDuration = UseDefaultTransitionDuration);
 
-        void StopImmediate(TransitionCondition&& exitWhen,
-                           AnimationStateId exitTo = RootAnimationState,
-                           float transitionDuration = UseDefaultTransitionDuration);
+        void StopImmediate(TransitionCondition&& exitWhen, AnimationStateId exitTo = RootAnimationState, float transitionDuration = UseDefaultTransitionDuration);
 
         /** @cond internal */
         void RefreshAnimation();

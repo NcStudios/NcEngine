@@ -1,6 +1,6 @@
 /**
  * @file SceneSerialization.h
- * @copyright Jaremie Romer and McCallister Romer 2024
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -21,8 +21,8 @@ constexpr auto g_currentSceneFragmentVersion = 3u;
 /** @brief Header for a binary scene fragment blob. */
 struct SceneFragmentHeader
 {
-    uint32_t magicNumber = g_sceneFragmentMagicNumber;
-    uint32_t version = g_currentSceneFragmentVersion;
+        uint32_t magicNumber = g_sceneFragmentMagicNumber;
+        uint32_t version = g_currentSceneFragmentVersion;
 };
 
 /** @brief A map of entities to their fragment ids. */
@@ -34,25 +34,20 @@ using FragmentIdToEntityMap = std::unordered_map<uint32_t, Entity>;
 /** @brief Context object passed to serialization functions. */
 struct SerializationContext
 {
-    EntityToFragmentIdMap entityMap;
-    ecs::Ecs ecs;
+        EntityToFragmentIdMap entityMap;
+        ecs::Ecs ecs;
 };
 
 /** @brief Context object passed to deserialization functions. */
 struct DeserializationContext
 {
-    FragmentIdToEntityMap entityMap;
-    ecs::Ecs ecs;
+        FragmentIdToEntityMap entityMap;
+        ecs::Ecs ecs;
 };
 
 /** @brief Save current game state to a binary stream. */
-void SaveSceneFragment(std::ostream& stream,
-                       ecs::Ecs ecs,
-                       const asset::AssetMap& assets,
-                       std::move_only_function<bool(Entity)> entityFilter = nullptr);
+void SaveSceneFragment(std::ostream& stream, ecs::Ecs ecs, const asset::AssetMap& assets, std::move_only_function<bool(Entity)> entityFilter = nullptr);
 
 /** @brief Load game state from a binary stream. */
-void LoadSceneFragment(std::istream& stream,
-                       ecs::Ecs ecs,
-                       ModuleProvider modules);
+void LoadSceneFragment(std::istream& stream, ecs::Ecs ecs, ModuleProvider modules);
 } // namespace nc

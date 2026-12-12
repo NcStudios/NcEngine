@@ -17,22 +17,24 @@ class AnyImplStorage;
 
 struct AnyImplBase
 {
-    virtual ~AnyImplBase() = default;
-    virtual auto Clone(AnyImplStorage& dest) const noexcept -> AnyImplBase* = 0;
-    virtual auto MoveTo(AnyImplStorage& dest) noexcept -> AnyImplBase* = 0;
-    virtual auto Id() const noexcept -> size_t = 0;
-    virtual auto Name() const noexcept -> std::string_view = 0;
-    virtual auto HasDrawUI() const noexcept -> bool = 0;
-    virtual void DrawUI(ui::editor::EditorContext& ctx) = 0;
-
+        virtual ~AnyImplBase() = default;
+        virtual auto Clone(AnyImplStorage& dest) const noexcept -> AnyImplBase* = 0;
+        virtual auto MoveTo(AnyImplStorage& dest) noexcept -> AnyImplBase* = 0;
+        virtual auto Id() const noexcept -> size_t = 0;
+        virtual auto Name() const noexcept -> std::string_view = 0;
+        virtual auto HasDrawUI() const noexcept -> bool = 0;
+        virtual void DrawUI(ui::editor::EditorContext& ctx) = 0;
 };
 
-template<PooledComponent T>
+template <PooledComponent T>
 class AnyImplConcrete : public AnyImplBase
 {
     public:
         explicit AnyImplConcrete(T* instance, ComponentHandler<T>* handler) noexcept
-            : m_instance{instance}, m_handler{handler} {}
+            : m_instance{instance},
+              m_handler{handler}
+        {
+        }
 
         auto Clone(AnyImplStorage& dest) const noexcept -> AnyImplBase* override;
         auto MoveTo(AnyImplStorage& dest) noexcept -> AnyImplBase* override;
@@ -50,9 +52,11 @@ class AnyImplStorage
 {
     public:
         constexpr AnyImplStorage() noexcept
-            : buffer{} {}
+            : buffer{}
+        {
+        }
 
-        template<PooledComponent T>
+        template <PooledComponent T>
         AnyImplStorage(T* instance, ComponentHandler<T>* handler);
 
         ~AnyImplStorage() noexcept;
@@ -87,7 +91,9 @@ class AnyImplStorage
         }
 
     private:
-        struct Any{};
+        struct Any
+        {
+        };
         using Placeholder = detail::AnyImplConcrete<Any>;
         static constexpr auto align = alignof(Placeholder);
         static constexpr auto size = sizeof(Placeholder);
@@ -97,57 +103,51 @@ class AnyImplStorage
         void Clear() noexcept;
 };
 
-template<PooledComponent T>
+template <PooledComponent T>
 auto AnyImplConcrete<T>::Clone(AnyImplStorage& dest) const noexcept -> AnyImplBase*
 {
     return new (dest.AsStorage()) AnyImplConcrete<T>{*this};
 }
 
-template<PooledComponent T>
+template <PooledComponent T>
 auto AnyImplConcrete<T>::MoveTo(AnyImplStorage& dest) noexcept -> AnyImplBase*
 {
     return new (dest.AsStorage()) AnyImplConcrete<T>{std::move(*this)};
 }
 
-template<PooledComponent T>
+template <PooledComponent T>
 auto AnyImplConcrete<T>::Id() const noexcept -> size_t
 {
     return m_handler->id;
 }
 
-template<PooledComponent T>
+template <PooledComponent T>
 auto AnyImplConcrete<T>::Name() const noexcept -> std::string_view
 {
     return m_handler->name;
 }
 
-template<PooledComponent T>
+template <PooledComponent T>
 auto AnyImplConcrete<T>::HasDrawUI() const noexcept -> bool
 {
     return m_handler->drawUI != nullptr;
 }
 
-template<PooledComponent T>
+template <PooledComponent T>
 void AnyImplConcrete<T>::DrawUI(ui::editor::EditorContext& ctx)
 {
     m_handler->drawUI(*m_instance, ctx, m_handler->userData);
 }
 
-template<PooledComponent T>
+template <PooledComponent T>
 AnyImplStorage::AnyImplStorage(T* instance, ComponentHandler<T>* handler)
 {
     NC_ASSERT(instance && handler, "AnyComponent params must not be null, use AnyComponent() instead.")
     using Impl = detail::AnyImplConcrete<T>;
 
     // Only place we know the derived Impl type - validate all of our assumptions.
-    static_assert(sizeof(Impl) == size &&
-                  alignof(Impl) == align &&
-                  std::has_virtual_destructor_v<Impl> &&
-                  std::is_nothrow_destructible_v<Impl> &&
-                  std::is_nothrow_copy_constructible_v<Impl> &&
-                  std::is_nothrow_move_constructible_v<Impl> &&
-                  std::is_nothrow_copy_assignable_v<Impl> &&
-                  std::is_nothrow_move_assignable_v<Impl>);
+    static_assert(sizeof(Impl) == size && alignof(Impl) == align && std::has_virtual_destructor_v<Impl> && std::is_nothrow_destructible_v<Impl> && std::is_nothrow_copy_constructible_v<Impl> && std::is_nothrow_move_constructible_v<Impl> &&
+                  std::is_nothrow_copy_assignable_v<Impl> && std::is_nothrow_move_assignable_v<Impl>);
 
     new (buffer) Impl{instance, handler};
 }

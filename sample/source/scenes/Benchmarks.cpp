@@ -5,9 +5,9 @@
 #include "ncengine/NcEngine.h"
 #include "ncengine/config/Config.h"
 #include "ncengine/ecs/InvokeFreeComponent.h"
-#include "ncengine/graphics/ParticleEmitter.h"
-#include "ncengine/graphics/NcGraphics.h"
 #include "ncengine/graphics/Mesh.h"
+#include "ncengine/graphics/NcGraphics.h"
+#include "ncengine/graphics/ParticleEmitter.h"
 #include "ncengine/graphics/SceneNavigationCamera.h"
 #include "ncengine/input/Input.h"
 #include "ncengine/physics/NcPhysics.h"
@@ -39,33 +39,20 @@ auto g_currentSpotLights = 0u;
 auto g_currentDirLights = 0u;
 auto g_currentHierarchies = 0u;
 
-constexpr auto g_assets = std::array{
-    std::string_view{nc::asset::CubeMesh},
-    std::string_view{nc::asset::SphereMesh},
-    std::string_view{nc::asset::CapsuleMesh},
-    std::string_view{nc::sample::mesh::path::ramp},
-    std::string_view{nc::sample::mesh::path::halfpipe}
-};
+constexpr auto g_assets =
+    std::array{std::string_view{nc::asset::CubeMesh}, std::string_view{nc::asset::SphereMesh}, std::string_view{nc::asset::CapsuleMesh}, std::string_view{nc::sample::mesh::path::ramp}, std::string_view{nc::sample::mesh::path::halfpipe}};
 
-const auto g_meshViews = std::array{
-    &nc::sample::mesh::default_cube,
-    &nc::sample::mesh::default_sphere,
-    &nc::sample::mesh::default_capsule,
-    &nc::sample::mesh::ramp,
-    &nc::sample::mesh::halfpipe
-};
+const auto g_meshViews = std::array{&nc::sample::mesh::default_cube, &nc::sample::mesh::default_sphere, &nc::sample::mesh::default_capsule, &nc::sample::mesh::ramp, &nc::sample::mesh::halfpipe};
 
 // Need to store ptrs b/c deferred initialization
-const auto g_materials = std::array{
-    &nc::sample::material::white,
-    &nc::sample::material::red,
-    &nc::sample::material::green,
-    &nc::sample::material::blue,
-    &nc::sample::material::orange,
-    &nc::sample::material::purple,
-    &nc::sample::material::teal,
-    &nc::sample::material::yellow
-};
+const auto g_materials = std::array{&nc::sample::material::white,
+                                    &nc::sample::material::red,
+                                    &nc::sample::material::green,
+                                    &nc::sample::material::blue,
+                                    &nc::sample::material::orange,
+                                    &nc::sample::material::purple,
+                                    &nc::sample::material::teal,
+                                    &nc::sample::material::yellow};
 
 auto MeshFromPath(std::string_view path) -> const nc::asset::MeshView&
 {
@@ -90,14 +77,13 @@ auto AssetCombo(std::string& selection) -> bool
 
 auto AssetComboExcludeMeshCollider(std::string& selection) -> bool
 {
-    const auto disableMeshCollider = [](const auto& entry){ return entry == nc::sample::mesh::path::halfpipe; };
+    const auto disableMeshCollider = [](const auto& entry) { return entry == nc::sample::mesh::path::halfpipe; };
     return nc::ui::FilteredCombobox(selection, "##assetcombo", g_assets, disableMeshCollider);
 }
 
 auto AddRigidBodyForMesh(nc::ecs::Ecs world, nc::Entity entity, std::string_view mesh, nc::BodyType type = nc::BodyType::Dynamic) -> nc::RigidBody&
 {
-    auto shape = [&]()
-    {
+    auto shape = [&]() {
         if (mesh == nc::asset::CubeMesh)
             return nc::Shape::MakeBox();
         else if (mesh == nc::asset::SphereMesh)
@@ -112,253 +98,237 @@ auto AddRigidBodyForMesh(nc::ecs::Ecs world, nc::Entity entity, std::string_view
             throw nc::NcError(fmt::format("Unexpected mesh '{}'", mesh));
     }();
 
-    return world.Emplace<nc::RigidBody>(
-        entity,
-        shape,
-        nc::RigidBodyInfo{
-            .type = type
-        }
-    );
+    return world.Emplace<nc::RigidBody>(entity, shape, nc::RigidBodyInfo{.type = type});
 }
 
 struct static_mesh
 {
-    static constexpr auto name = "Static Mesh";
-    static inline const auto& maxCount = g_maxMeshes;
-    static inline auto& currentCount = g_currentStaticMeshes;
-    static inline std::function<int()> GetObjectCountCallback = nullptr;
-    static inline std::function<void(unsigned)> SpawnCallback = nullptr;
-    static inline std::function<void(unsigned)> DestroyCallback = nullptr;
-    static inline unsigned SpawnCount = 1000;
-    static inline unsigned DestroyCount = 1000;
-    static inline std::string Mesh = std::string{nc::asset::CubeMesh};
+        static constexpr auto name = "Static Mesh";
+        static inline const auto& maxCount = g_maxMeshes;
+        static inline auto& currentCount = g_currentStaticMeshes;
+        static inline std::function<int()> GetObjectCountCallback = nullptr;
+        static inline std::function<void(unsigned)> SpawnCallback = nullptr;
+        static inline std::function<void(unsigned)> DestroyCallback = nullptr;
+        static inline unsigned SpawnCount = 1000;
+        static inline unsigned DestroyCount = 1000;
+        static inline std::string Mesh = std::string{nc::asset::CubeMesh};
 };
 
 struct skinned_mesh
 {
-    static constexpr auto name = "Skinned Mesh";
-    static inline const auto& maxCount = g_maxMeshes;
-    static inline auto& currentCount = g_currentSkinnedMeshes;
-    static inline std::function<int()> GetObjectCountCallback = nullptr;
-    static inline std::function<void(unsigned)> SpawnCallback = nullptr;
-    static inline std::function<void(unsigned)> DestroyCallback = nullptr;
-    static inline unsigned SpawnCount = 1000;
-    static inline unsigned DestroyCount = 1000;
+        static constexpr auto name = "Skinned Mesh";
+        static inline const auto& maxCount = g_maxMeshes;
+        static inline auto& currentCount = g_currentSkinnedMeshes;
+        static inline std::function<int()> GetObjectCountCallback = nullptr;
+        static inline std::function<void(unsigned)> SpawnCallback = nullptr;
+        static inline std::function<void(unsigned)> DestroyCallback = nullptr;
+        static inline unsigned SpawnCount = 1000;
+        static inline unsigned DestroyCount = 1000;
 };
 
 struct static_body
 {
-    static constexpr auto name = "Static Body";
-    static inline const auto& maxCount = g_maxRigidBodies;
-    static inline auto& currentCount = g_currentRigidBodies;
-    static inline std::function<int()> GetObjectCountCallback = nullptr;
-    static inline std::function<void(unsigned)> SpawnCallback = nullptr;
-    static inline std::function<void(unsigned)> DestroyCallback = nullptr;
-    static inline unsigned SpawnCount = 1000;
-    static inline unsigned DestroyCount = 1000;
-    static inline std::string Mesh = std::string{nc::asset::CubeMesh};
+        static constexpr auto name = "Static Body";
+        static inline const auto& maxCount = g_maxRigidBodies;
+        static inline auto& currentCount = g_currentRigidBodies;
+        static inline std::function<int()> GetObjectCountCallback = nullptr;
+        static inline std::function<void(unsigned)> SpawnCallback = nullptr;
+        static inline std::function<void(unsigned)> DestroyCallback = nullptr;
+        static inline unsigned SpawnCount = 1000;
+        static inline unsigned DestroyCount = 1000;
+        static inline std::string Mesh = std::string{nc::asset::CubeMesh};
 };
 
 struct rigid_body
 {
-    static constexpr auto name = "Rigid Body";
-    static inline const auto& maxCount = g_maxRigidBodies;
-    static inline auto& currentCount = g_currentRigidBodies;
-    static inline std::function<int()> GetObjectCountCallback = nullptr;
-    static inline std::function<void(unsigned)> SpawnCallback = nullptr;
-    static inline std::function<void(unsigned)> DestroyCallback = nullptr;
-    static inline unsigned SpawnCount = 1000;
-    static inline unsigned DestroyCount = 1000;
-    static inline std::string Mesh = std::string{nc::asset::CubeMesh};
+        static constexpr auto name = "Rigid Body";
+        static inline const auto& maxCount = g_maxRigidBodies;
+        static inline auto& currentCount = g_currentRigidBodies;
+        static inline std::function<int()> GetObjectCountCallback = nullptr;
+        static inline std::function<void(unsigned)> SpawnCallback = nullptr;
+        static inline std::function<void(unsigned)> DestroyCallback = nullptr;
+        static inline unsigned SpawnCount = 1000;
+        static inline unsigned DestroyCount = 1000;
+        static inline std::string Mesh = std::string{nc::asset::CubeMesh};
 };
 
 struct point_light
 {
-    static constexpr auto name = "Point Light";
-    static inline const auto& maxCount = g_maxPointLights;
-    static inline auto& currentCount = g_currentPointLights;
-    static inline std::function<int()> GetObjectCountCallback = nullptr;
-    static inline std::function<void(unsigned)> SpawnCallback = nullptr;
-    static inline std::function<void(unsigned)> DestroyCallback = nullptr;
-    static inline unsigned SpawnCount = 1;
-    static inline unsigned DestroyCount = 1;
+        static constexpr auto name = "Point Light";
+        static inline const auto& maxCount = g_maxPointLights;
+        static inline auto& currentCount = g_currentPointLights;
+        static inline std::function<int()> GetObjectCountCallback = nullptr;
+        static inline std::function<void(unsigned)> SpawnCallback = nullptr;
+        static inline std::function<void(unsigned)> DestroyCallback = nullptr;
+        static inline unsigned SpawnCount = 1;
+        static inline unsigned DestroyCount = 1;
 };
 
 struct spot_light
 {
-    static constexpr auto name = "Spot Light";
-    static inline const auto& maxCount = g_maxSpotLights;
-    static inline auto& currentCount = g_currentSpotLights;
-    static inline std::function<int()> GetObjectCountCallback = nullptr;
-    static inline std::function<void(unsigned)> SpawnCallback = nullptr;
-    static inline std::function<void(unsigned)> DestroyCallback = nullptr;
-    static inline unsigned SpawnCount = 1;
-    static inline unsigned DestroyCount = 1;
+        static constexpr auto name = "Spot Light";
+        static inline const auto& maxCount = g_maxSpotLights;
+        static inline auto& currentCount = g_currentSpotLights;
+        static inline std::function<int()> GetObjectCountCallback = nullptr;
+        static inline std::function<void(unsigned)> SpawnCallback = nullptr;
+        static inline std::function<void(unsigned)> DestroyCallback = nullptr;
+        static inline unsigned SpawnCount = 1;
+        static inline unsigned DestroyCount = 1;
 };
 
 struct directional_light
 {
-    static constexpr auto name = "Directional Light";
-    static inline const auto& maxCount = g_maxDirLights;
-    static inline auto& currentCount = g_currentDirLights;
-    static inline std::function<int()> GetObjectCountCallback = nullptr;
-    static inline std::function<void(unsigned)> SpawnCallback = nullptr;
-    static inline std::function<void(unsigned)> DestroyCallback = nullptr;
-    static inline unsigned SpawnCount = 1;
-    static inline unsigned DestroyCount = 1;
+        static constexpr auto name = "Directional Light";
+        static inline const auto& maxCount = g_maxDirLights;
+        static inline auto& currentCount = g_currentDirLights;
+        static inline std::function<int()> GetObjectCountCallback = nullptr;
+        static inline std::function<void(unsigned)> SpawnCallback = nullptr;
+        static inline std::function<void(unsigned)> DestroyCallback = nullptr;
+        static inline unsigned SpawnCount = 1;
+        static inline unsigned DestroyCount = 1;
 };
 
 struct particle_emitter
 {
-    static constexpr auto name = "Particle Emitter";
-    static inline const auto& maxCount = g_maxParticleEmitters;
-    static inline auto& currentCount = g_currentParticleEmitters;
-    static inline std::function<int()> GetObjectCountCallback = nullptr;
-    static inline std::function<void(unsigned)> SpawnCallback = nullptr;
-    static inline std::function<void(unsigned)> DestroyCallback = nullptr;
-    static inline unsigned SpawnCount = 1;
-    static inline unsigned DestroyCount = 1;
+        static constexpr auto name = "Particle Emitter";
+        static inline const auto& maxCount = g_maxParticleEmitters;
+        static inline auto& currentCount = g_currentParticleEmitters;
+        static inline std::function<int()> GetObjectCountCallback = nullptr;
+        static inline std::function<void(unsigned)> SpawnCallback = nullptr;
+        static inline std::function<void(unsigned)> DestroyCallback = nullptr;
+        static inline unsigned SpawnCount = 1;
+        static inline unsigned DestroyCount = 1;
 };
 
 struct entity_hierarchy
 {
-    static constexpr auto name = "Entity Hierarchy";
-    static inline const auto& maxCount = g_maxHierarchies;
-    static inline auto& currentCount = g_currentHierarchies;
-    static inline std::function<int()> GetObjectCountCallback = nullptr;
-    static inline std::function<void(unsigned)> SpawnCallback = nullptr;
-    static inline std::function<void(unsigned)> DestroyCallback = nullptr;
-    static inline unsigned SpawnCount = 1;
-    static inline unsigned DestroyCount = 1;
-    static inline unsigned HierarchySize = 200;
+        static constexpr auto name = "Entity Hierarchy";
+        static inline const auto& maxCount = g_maxHierarchies;
+        static inline auto& currentCount = g_currentHierarchies;
+        static inline std::function<int()> GetObjectCountCallback = nullptr;
+        static inline std::function<void(unsigned)> SpawnCallback = nullptr;
+        static inline std::function<void(unsigned)> DestroyCallback = nullptr;
+        static inline unsigned SpawnCount = 1;
+        static inline unsigned DestroyCount = 1;
+        static inline unsigned HierarchySize = 200;
 
-    static void Rotate(nc::Entity self, nc::ecs::Ecs world, float dt)
-    {
-        auto& transform = world.Get<nc::Transform>(self);
-        transform.Rotate(nc::Vector3::Up(), 0.3f * dt);
-    }
-
-    static void AttachChildren(nc::ecs::Ecs world, nc::Entity root)
-    {
-        auto parent = root;
-        auto count = HierarchySize;
-        while (count-- > 0)
+        static void Rotate(nc::Entity self, nc::ecs::Ecs world, float dt)
         {
-            const auto child = world.Emplace<nc::Entity>({
-                .position = nc::Vector3::Up(),
-                .rotation = nc::Quaternion::FromAxisAngle(nc::Vector3::Up(), 0.05f),
-                .parent = parent
-            });
-
-            world.Emplace<nc::StaticMesh>(
-                child,
-                MeshFromPath(nc::asset::CubeMesh),
-                RandomMaterial()
-            );
-            parent = child;
+            auto& transform = world.Get<nc::Transform>(self);
+            transform.Rotate(nc::Vector3::Up(), 0.3f * dt);
         }
-    }
+
+        static void AttachChildren(nc::ecs::Ecs world, nc::Entity root)
+        {
+            auto parent = root;
+            auto count = HierarchySize;
+            while (count-- > 0)
+            {
+                const auto child = world.Emplace<nc::Entity>({.position = nc::Vector3::Up(), .rotation = nc::Quaternion::FromAxisAngle(nc::Vector3::Up(), 0.05f), .parent = parent});
+
+                world.Emplace<nc::StaticMesh>(child, MeshFromPath(nc::asset::CubeMesh), RandomMaterial());
+                parent = child;
+            }
+        }
 };
 
-template<class T>
+template <class T>
 struct InnerWidget
 {
-    void operator()(float buttonWidth, auto&& extension = [](){})
-    {
-        IMGUI_SCOPE(nc::ui::ImGuiId, T::name);
-        const auto& currentObjectCount = T::currentCount;
-        const auto remainingEntityCount = g_maxEntities - g_currentEntities;
-        const auto maxObjectCount = nc::Min(T::maxCount - currentObjectCount, remainingEntityCount);
-
-        ImGui::Spacing();
-        ImGui::Text("%s (%u)", T::name, currentObjectCount);
-
-        ImGui::SetNextItemWidth(buttonWidth);
-        nc::ui::InputU32(T::SpawnCount, "##spawncount");
-        T::SpawnCount = nc::Clamp(T::SpawnCount, 0u, maxObjectCount);
-
-        ImGui::SameLine();
-
-        ImGui::SetNextItemWidth(buttonWidth);
-        nc::ui::InputU32(T::DestroyCount, "##destroycount");
-
-        if(ImGui::Button("Spawn", {buttonWidth, 0}))
+        void operator()(float buttonWidth, auto&& extension = []() {})
         {
-            T::SpawnCallback(T::SpawnCount);
-            T::currentCount += T::SpawnCount;
-            g_currentEntities += T::SpawnCount;
+            IMGUI_SCOPE(nc::ui::ImGuiId, T::name);
+            const auto& currentObjectCount = T::currentCount;
+            const auto remainingEntityCount = g_maxEntities - g_currentEntities;
+            const auto maxObjectCount = nc::Min(T::maxCount - currentObjectCount, remainingEntityCount);
+
+            ImGui::Spacing();
+            ImGui::Text("%s (%u)", T::name, currentObjectCount);
+
+            ImGui::SetNextItemWidth(buttonWidth);
+            nc::ui::InputU32(T::SpawnCount, "##spawncount");
+            T::SpawnCount = nc::Clamp(T::SpawnCount, 0u, maxObjectCount);
+
+            ImGui::SameLine();
+
+            ImGui::SetNextItemWidth(buttonWidth);
+            nc::ui::InputU32(T::DestroyCount, "##destroycount");
+
+            if (ImGui::Button("Spawn", {buttonWidth, 0}))
+            {
+                T::SpawnCallback(T::SpawnCount);
+                T::currentCount += T::SpawnCount;
+                g_currentEntities += T::SpawnCount;
+            }
+
+            ImGui::SameLine();
+
+            if (ImGui::Button("Destroy", {buttonWidth, 0}))
+            {
+                T::DestroyCallback(T::DestroyCount);
+                const auto actualDestroyed = nc::Min(T::DestroyCount, currentObjectCount);
+                T::currentCount -= actualDestroyed;
+                g_currentEntities -= actualDestroyed;
+            }
+
+            extension();
+            ImGui::Spacing();
         }
-
-        ImGui::SameLine();
-
-        if(ImGui::Button("Destroy", {buttonWidth, 0}))
-        {
-            T::DestroyCallback(T::DestroyCount);
-            const auto actualDestroyed = nc::Min(T::DestroyCount, currentObjectCount);
-            T::currentCount -= actualDestroyed;
-            g_currentEntities -= actualDestroyed;
-        }
-
-        extension();
-        ImGui::Spacing();
-    }
 };
 
-template<>
+template <>
 struct InnerWidget<entity_hierarchy>
 {
-    void operator()(float buttonWidth, auto&& extension = [](){})
-    {
-        using T = entity_hierarchy;
-        IMGUI_SCOPE(nc::ui::ImGuiId, T::name);
-
-        const auto objectsPerSpawn = 1 + entity_hierarchy::HierarchySize;
-        g_maxHierarchies = g_maxEntities == 0 ? 0 : g_maxEntities / objectsPerSpawn;
-        const auto& currentObjectCount = T::currentCount;
-        const auto remainingEntityCount = g_maxEntities - g_currentEntities;
-        const auto maxObjectCount = nc::Min(g_maxHierarchies - currentObjectCount, remainingEntityCount / objectsPerSpawn);
-
-        ImGui::Spacing();
-        ImGui::Text("%s (%u)", T::name, currentObjectCount);
-
-        ImGui::SetNextItemWidth(buttonWidth);
-        nc::ui::InputU32(T::SpawnCount, "##spawncount");
-        T::SpawnCount = nc::Clamp(T::SpawnCount, 0u, maxObjectCount);
-
-        ImGui::SameLine();
-
-        ImGui::SetNextItemWidth(buttonWidth);
-        nc::ui::InputU32(T::DestroyCount, "##destroycount");
-
-        if(ImGui::Button("Spawn", {buttonWidth, 0}))
+        void operator()(float buttonWidth, auto&& extension = []() {})
         {
-            T::SpawnCallback(T::SpawnCount);
-            T::currentCount += T::SpawnCount;
-            g_currentEntities += objectsPerSpawn * T::SpawnCount;
+            using T = entity_hierarchy;
+            IMGUI_SCOPE(nc::ui::ImGuiId, T::name);
+
+            const auto objectsPerSpawn = 1 + entity_hierarchy::HierarchySize;
+            g_maxHierarchies = g_maxEntities == 0 ? 0 : g_maxEntities / objectsPerSpawn;
+            const auto& currentObjectCount = T::currentCount;
+            const auto remainingEntityCount = g_maxEntities - g_currentEntities;
+            const auto maxObjectCount = nc::Min(g_maxHierarchies - currentObjectCount, remainingEntityCount / objectsPerSpawn);
+
+            ImGui::Spacing();
+            ImGui::Text("%s (%u)", T::name, currentObjectCount);
+
+            ImGui::SetNextItemWidth(buttonWidth);
+            nc::ui::InputU32(T::SpawnCount, "##spawncount");
+            T::SpawnCount = nc::Clamp(T::SpawnCount, 0u, maxObjectCount);
+
+            ImGui::SameLine();
+
+            ImGui::SetNextItemWidth(buttonWidth);
+            nc::ui::InputU32(T::DestroyCount, "##destroycount");
+
+            if (ImGui::Button("Spawn", {buttonWidth, 0}))
+            {
+                T::SpawnCallback(T::SpawnCount);
+                T::currentCount += T::SpawnCount;
+                g_currentEntities += objectsPerSpawn * T::SpawnCount;
+            }
+
+            ImGui::SameLine();
+
+            if (ImGui::Button("Destroy", {buttonWidth, 0}))
+            {
+                T::DestroyCallback(T::DestroyCount);
+                const auto actualDestroyed = nc::Min(T::DestroyCount, currentObjectCount);
+                T::currentCount -= actualDestroyed;
+                g_currentEntities -= (actualDestroyed * objectsPerSpawn);
+            }
+
+            extension();
+            ImGui::Spacing();
         }
-
-        ImGui::SameLine();
-
-        if(ImGui::Button("Destroy", {buttonWidth, 0}))
-        {
-            T::DestroyCallback(T::DestroyCount);
-            const auto actualDestroyed = nc::Min(T::DestroyCount, currentObjectCount);
-            T::currentCount -= actualDestroyed;
-            g_currentEntities -= (actualDestroyed * objectsPerSpawn);
-        }
-
-        extension();
-        ImGui::Spacing();
-    }
 };
 
 void Widget()
 {
     ImGui::Text("Objects: %u (max: %u)", g_currentEntities, g_maxEntities);
-    nc::ui::ChildWindow("Benchmarks", []()
-    {
-        const auto [cellWidth, halfCellWidth] = []()
-        {
+    nc::ui::ChildWindow("Benchmarks", []() {
+        const auto [cellWidth, halfCellWidth] = []() {
             const auto columnWidth = (ImGui::GetColumnWidth() * 0.5f);
             return ImVec2{columnWidth - 10.0f, (columnWidth * 0.5f) - 10.0f};
         }();
@@ -368,47 +338,47 @@ void Widget()
         {
             ImGui::TableNextRow();
             ImGui::TableNextColumn();
-            InnerWidget<static_mesh>{}(halfCellWidth, [cellWidth](){
+            InnerWidget<static_mesh>{}(halfCellWidth, [cellWidth]() {
                 ImGui::SetNextItemWidth(cellWidth);
                 AssetCombo(static_mesh::Mesh);
             });
 
             ImGui::TableNextColumn();
-            InnerWidget<skinned_mesh>{}(halfCellWidth, [](){});
+            InnerWidget<skinned_mesh>{}(halfCellWidth, []() {});
 
             ImGui::TableNextRow();
             ImGui::TableNextColumn();
-            InnerWidget<static_body>{}(halfCellWidth, [cellWidth](){
+            InnerWidget<static_body>{}(halfCellWidth, [cellWidth]() {
                 ImGui::SetNextItemWidth(cellWidth);
                 AssetCombo(static_body::Mesh);
             });
 
             ImGui::TableNextColumn();
-            InnerWidget<rigid_body>{}(halfCellWidth, [cellWidth](){
+            InnerWidget<rigid_body>{}(halfCellWidth, [cellWidth]() {
                 ImGui::SetNextItemWidth(cellWidth);
                 AssetComboExcludeMeshCollider(rigid_body::Mesh);
             });
 
             ImGui::TableNextRow();
             ImGui::TableNextColumn();
-            InnerWidget<point_light>{}(halfCellWidth, [](){});
+            InnerWidget<point_light>{}(halfCellWidth, []() {});
 
             ImGui::TableNextColumn();
-            InnerWidget<spot_light>{}(halfCellWidth, [](){});
+            InnerWidget<spot_light>{}(halfCellWidth, []() {});
 
             ImGui::TableNextRow();
             ImGui::TableNextColumn();
 
-            InnerWidget<directional_light>{}(halfCellWidth, [](){});
+            InnerWidget<directional_light>{}(halfCellWidth, []() {});
             ImGui::TableNextColumn();
 
-            InnerWidget<entity_hierarchy>{}(halfCellWidth, [halfCellWidth](){
+            InnerWidget<entity_hierarchy>{}(halfCellWidth, [halfCellWidth]() {
                 ImGui::SetNextItemWidth(halfCellWidth);
                 nc::ui::InputU32(entity_hierarchy::HierarchySize, "Hierarchy Size");
             });
 
             ImGui::TableNextColumn();
-            InnerWidget<particle_emitter>{}(halfCellWidth, [](){});
+            InnerWidget<particle_emitter>{}(halfCellWidth, []() {});
 
             ImGui::EndTable();
         }
@@ -446,59 +416,28 @@ void Benchmarks::Load(ecs::Ecs world, ModuleProvider modules)
 
     ncGraphics->SetSkybox(asset::DefaultSkyboxCubeMap);
 
-    world.Emplace<PointLight>(
-        world.Emplace<Entity>({
-            .position = Vector3{0.0f, 41.0f, -12.0f},
-            .tag = "Point Light"
-        }),
-        Vector3{1.0f, 0.871f, 0.6f},
-        Vector3{1.0f, 0.871f, 0.6f},
-        10.0f,
-        500.0f
-    );
+    world.Emplace<PointLight>(world.Emplace<Entity>({.position = Vector3{0.0f, 41.0f, -12.0f}, .tag = "Point Light"}), Vector3{1.0f, 0.871f, 0.6f}, Vector3{1.0f, 0.871f, 0.6f}, 10.0f, 500.0f);
 
-    const auto cameraHandle = world.Emplace<Entity>({
-        .position = Vector3{0.0f, 35.0f, -g_mapExtent * 0.8f},
-        .rotation = Quaternion::FromEulerAngles(0.4f, 0.0f, 0.0f),
-        .tag = "Main Camera"
-    });
+    const auto cameraHandle = world.Emplace<Entity>({.position = Vector3{0.0f, 35.0f, -g_mapExtent * 0.8f}, .rotation = Quaternion::FromEulerAngles(0.4f, 0.0f, 0.0f), .tag = "Main Camera"});
 
     auto& camera = world.Emplace<SceneNavigationCamera>(cameraHandle);
     world.Emplace<FrameLogic>(cameraHandle, InvokeFreeComponent<SceneNavigationCamera>{});
     ncGraphics->SetCamera(&camera);
 
-    auto ground = world.Emplace<Entity>({
-        .position = Vector3{0.0f, -1.0f, 0.0f},
-        .scale = Vector3{g_mapExtent, 1.0f, g_mapExtent},
-        .tag = "Ground",
-        .flags = Entity::Flags::Static
-    });
+    auto ground = world.Emplace<Entity>({.position = Vector3{0.0f, -1.0f, 0.0f}, .scale = Vector3{g_mapExtent, 1.0f, g_mapExtent}, .tag = "Ground", .flags = Entity::Flags::Static});
 
     world.Emplace<StaticMesh>(ground, mesh::default_cube, material::blue);
     world.Emplace<RigidBody>(ground, Shape::MakeBox());
 
-    const auto spawnBehavior = SpawnBehavior{
-        .minPosition = Vector3{g_mapExtent * -0.4f, 1.0f, g_mapExtent * -0.4f},
-        .maxPosition = Vector3{g_mapExtent * 0.4f, 30.0f, g_mapExtent * 0.4f},
-        .minRotation = Vector3::Zero(),
-        .maxRotation = Vector3::Splat(std::numbers::pi_v<float> * 2.0f)
-    };
+    const auto spawnBehavior = SpawnBehavior{.minPosition = Vector3{g_mapExtent * -0.4f, 1.0f, g_mapExtent * -0.4f},
+                                             .maxPosition = Vector3{g_mapExtent * 0.4f, 30.0f, g_mapExtent * 0.4f},
+                                             .minRotation = Vector3::Zero(),
+                                             .maxRotation = Vector3::Splat(std::numbers::pi_v<float> * 2.0f)};
 
     // Static Mesh
     {
         const auto handle = world.Emplace<Entity>({.tag = "StaticMesh Spawner"});
-        auto& spawner = world.Emplace<Spawner>(
-            handle,
-            ncRandom,
-            spawnBehavior,
-            [world](Entity entity) mutable{
-                world.Emplace<StaticMesh>(
-                    entity,
-                    MeshFromPath(::static_mesh::Mesh),
-                    ::RandomMaterial()
-                );
-            }
-        );
+        auto& spawner = world.Emplace<Spawner>(handle, ncRandom, spawnBehavior, [world](Entity entity) mutable { world.Emplace<StaticMesh>(entity, MeshFromPath(::static_mesh::Mesh), ::RandomMaterial()); });
 
         world.Emplace<FrameLogic>(handle, InvokeFreeComponent<Spawner>{});
         ::static_mesh::GetObjectCountCallback = std::bind_front(&Spawner::GetObjectCount, &spawner);
@@ -509,19 +448,7 @@ void Benchmarks::Load(ecs::Ecs world, ModuleProvider modules)
     // Skinned Mesh
     {
         const auto handle = world.Emplace<Entity>({.tag = "SkinnedMesh Spawner"});
-        auto& spawner = world.Emplace<Spawner>(
-            handle,
-            ncRandom,
-            spawnBehavior,
-            [world](Entity entity) mutable{
-                world.Emplace<SkinnedMesh>(
-                    entity,
-                    mesh::ogre,
-                    material::ogre,
-                    animation::ogre_idle
-                );
-            }
-        );
+        auto& spawner = world.Emplace<Spawner>(handle, ncRandom, spawnBehavior, [world](Entity entity) mutable { world.Emplace<SkinnedMesh>(entity, mesh::ogre, material::ogre, animation::ogre_idle); });
 
         world.Emplace<FrameLogic>(handle, InvokeFreeComponent<Spawner>{});
         ::skinned_mesh::GetObjectCountCallback = std::bind_front(&Spawner::GetObjectCount, &spawner);
@@ -532,20 +459,11 @@ void Benchmarks::Load(ecs::Ecs world, ModuleProvider modules)
     // Static Rigid Body
     {
         const auto handle = world.Emplace<Entity>({.tag = "Collider Spawner"});
-        auto& spawner = world.Emplace<Spawner>(
-            handle,
-            ncRandom,
-            spawnBehavior,
-            [world](Entity entity) mutable{
-                world.Emplace<StaticMesh>(
-                    entity,
-                    MeshFromPath(::static_body::Mesh),
-                    ::RandomMaterial()
-                );
+        auto& spawner = world.Emplace<Spawner>(handle, ncRandom, spawnBehavior, [world](Entity entity) mutable {
+            world.Emplace<StaticMesh>(entity, MeshFromPath(::static_body::Mesh), ::RandomMaterial());
 
-                ::AddRigidBodyForMesh(world, entity, ::static_body::Mesh, BodyType::Static);
-            }
-        );
+            ::AddRigidBodyForMesh(world, entity, ::static_body::Mesh, BodyType::Static);
+        });
 
         world.Emplace<FrameLogic>(handle, InvokeFreeComponent<Spawner>{});
         ::static_body::GetObjectCountCallback = std::bind_front(&Spawner::GetObjectCount, &spawner);
@@ -556,20 +474,11 @@ void Benchmarks::Load(ecs::Ecs world, ModuleProvider modules)
     // Rigid Body
     {
         const auto handle = world.Emplace<Entity>({.tag = "PhysicsBody Spawner"});
-        auto& spawner = world.Emplace<Spawner>(
-            handle,
-            ncRandom,
-            spawnBehavior,
-            [world](Entity entity) mutable {
-                world.Emplace<StaticMesh>(
-                    entity,
-                    MeshFromPath(::rigid_body::Mesh),
-                    ::RandomMaterial()
-                );
+        auto& spawner = world.Emplace<Spawner>(handle, ncRandom, spawnBehavior, [world](Entity entity) mutable {
+            world.Emplace<StaticMesh>(entity, MeshFromPath(::rigid_body::Mesh), ::RandomMaterial());
 
-                ::AddRigidBodyForMesh(world, entity, ::rigid_body::Mesh);
-            }
-        );
+            ::AddRigidBodyForMesh(world, entity, ::rigid_body::Mesh);
+        });
 
         world.Emplace<FrameLogic>(handle, InvokeFreeComponent<Spawner>{});
         ::rigid_body::GetObjectCountCallback = std::bind_front(&Spawner::GetObjectCount, &spawner);
@@ -580,14 +489,7 @@ void Benchmarks::Load(ecs::Ecs world, ModuleProvider modules)
     // Point Light
     {
         const auto handle = world.Emplace<Entity>({.tag = "PointLight Spawner"});
-        auto& spawner = world.Emplace<Spawner>(
-            handle,
-            ncRandom,
-            spawnBehavior,
-            [world](Entity entity) mutable {
-                world.Emplace<PointLight>(entity, Vector3{1.0f, 0.871f, 0.6f}, Vector3{1.0f, 0.871f, 0.6f}, 1.0f, 50.0f);
-            }
-        );
+        auto& spawner = world.Emplace<Spawner>(handle, ncRandom, spawnBehavior, [world](Entity entity) mutable { world.Emplace<PointLight>(entity, Vector3{1.0f, 0.871f, 0.6f}, Vector3{1.0f, 0.871f, 0.6f}, 1.0f, 50.0f); });
 
         world.Emplace<FrameLogic>(handle, InvokeFreeComponent<Spawner>{});
         ::point_light::GetObjectCountCallback = std::bind_front(&Spawner::GetObjectCount, &spawner);
@@ -598,14 +500,7 @@ void Benchmarks::Load(ecs::Ecs world, ModuleProvider modules)
     // Spot Light
     {
         const auto handle = world.Emplace<Entity>({.tag = "SpotLight Spawner"});
-        auto& spawner = world.Emplace<Spawner>(
-            handle,
-            ncRandom,
-            spawnBehavior,
-            [world](Entity entity) mutable {
-                world.Emplace<SpotLight>(entity);
-            }
-        );
+        auto& spawner = world.Emplace<Spawner>(handle, ncRandom, spawnBehavior, [world](Entity entity) mutable { world.Emplace<SpotLight>(entity); });
 
         world.Emplace<FrameLogic>(handle, InvokeFreeComponent<Spawner>{});
         ::spot_light::GetObjectCountCallback = std::bind_front(&Spawner::GetObjectCount, &spawner);
@@ -616,14 +511,7 @@ void Benchmarks::Load(ecs::Ecs world, ModuleProvider modules)
     // Directional Light
     {
         const auto handle = world.Emplace<Entity>({.tag = "DirectionalLight Spawner"});
-        auto& spawner = world.Emplace<Spawner>(
-            handle,
-            ncRandom,
-            spawnBehavior,
-            [world](Entity entity) mutable {
-                world.Emplace<DirectionalLight>(entity);
-            }
-        );
+        auto& spawner = world.Emplace<Spawner>(handle, ncRandom, spawnBehavior, [world](Entity entity) mutable { world.Emplace<DirectionalLight>(entity); });
 
         world.Emplace<FrameLogic>(handle, InvokeFreeComponent<Spawner>{});
         ::directional_light::GetObjectCountCallback = std::bind_front(&Spawner::GetObjectCount, &spawner);
@@ -634,28 +522,13 @@ void Benchmarks::Load(ecs::Ecs world, ModuleProvider modules)
     // Particle Emitter
     {
         const auto handle = world.Emplace<Entity>({.tag = "ParticleEmitter Spawner"});
-        auto& spawner = world.Emplace<Spawner>(
-            handle,
-            ncRandom,
-            spawnBehavior,
-            [world](Entity entity) mutable {
-                world.Emplace<ParticleEmitter>(
-                    entity,
-                    asset::AcquireTextureAsset(asset::DefaultParticle),
-                    ParticleInfo{
-                    .emission = {
-                        .periodicEmissionCount = 15u,
-                        .periodicEmissionFrequency = 0.1f
-                    },
-                    .init = {},
-                    .kinematic = {
-                        .velocityMin = Vector3::One() * -2.0f,
-                        .velocityMax = Vector3::One() * 2.0f,
-                        .scaleOverTimeFactor = -10.0f
-                    }
-                });
-            }
-        );
+        auto& spawner = world.Emplace<Spawner>(handle, ncRandom, spawnBehavior, [world](Entity entity) mutable {
+            world.Emplace<ParticleEmitter>(entity,
+                                           asset::AcquireTextureAsset(asset::DefaultParticle),
+                                           ParticleInfo{.emission = {.periodicEmissionCount = 15u, .periodicEmissionFrequency = 0.1f},
+                                                        .init = {},
+                                                        .kinematic = {.velocityMin = Vector3::One() * -2.0f, .velocityMax = Vector3::One() * 2.0f, .scaleOverTimeFactor = -10.0f}});
+        });
 
         world.Emplace<FrameLogic>(handle, InvokeFreeComponent<Spawner>{});
         ::particle_emitter::GetObjectCountCallback = std::bind_front(&Spawner::GetObjectCount, &spawner);
@@ -667,23 +540,12 @@ void Benchmarks::Load(ecs::Ecs world, ModuleProvider modules)
     {
         const auto handle = world.Emplace<Entity>({.tag = "Hierarchy Spawner"});
         auto& spawner = world.Emplace<Spawner>(
-            handle,
-            ncRandom,
-            SpawnBehavior{
-                .minPosition = Vector3{g_mapExtent * -0.4f, 0.0f, g_mapExtent * -0.4f},
-                .maxPosition = Vector3{g_mapExtent * 0.4f, 0.0f, g_mapExtent * 0.4f}
-            },
-            [world](Entity entity) mutable{
-                world.Emplace<StaticMesh>(
-                    entity,
-                    MeshFromPath(asset::CubeMesh),
-                    ::RandomMaterial()
-                );
+            handle, ncRandom, SpawnBehavior{.minPosition = Vector3{g_mapExtent * -0.4f, 0.0f, g_mapExtent * -0.4f}, .maxPosition = Vector3{g_mapExtent * 0.4f, 0.0f, g_mapExtent * 0.4f}}, [world](Entity entity) mutable {
+                world.Emplace<StaticMesh>(entity, MeshFromPath(asset::CubeMesh), ::RandomMaterial());
 
                 world.Emplace<FrameLogic>(entity, &::entity_hierarchy::Rotate);
                 ::entity_hierarchy::AttachChildren(world, entity);
-            }
-        );
+            });
 
         world.Emplace<FrameLogic>(handle, InvokeFreeComponent<Spawner>{});
         ::entity_hierarchy::GetObjectCountCallback = std::bind_front(&Spawner::GetObjectCount, &spawner);

@@ -22,4 +22,4 @@ class GameLog
         std::deque<std::string> m_items;
         unsigned m_itemCount = DefaultItemCount;
 };
-}
+} // namespace nc::sample

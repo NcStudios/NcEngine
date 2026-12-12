@@ -9,7 +9,7 @@
 namespace nc::algo
 {
 /** @brief Wrapper around std::transform that returns transformed data in a new vector. */
-template<class T, std::invocable<const T&> UnaryOperation>
+template <class T, std::invocable<const T&> UnaryOperation>
 auto Transform(const std::vector<T>& container, UnaryOperation op)
 {
     using transformed_t = std::remove_cvref_t<std::invoke_result_t<UnaryOperation, const T&>>;

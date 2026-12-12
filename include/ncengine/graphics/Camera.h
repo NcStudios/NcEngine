@@ -11,26 +11,26 @@ namespace nc
 /** @brief Properties for controlling a camera's frustum. */
 struct CameraProperties
 {
-    /** @name Default Properties */
-    static constexpr auto DefaultFOV = 1.0472f;
-    static constexpr auto DefaultNearClip = 0.1f;
-    static constexpr auto DefaultFarClip = 400.0f;
+        /** @name Default Properties */
+        static constexpr auto DefaultFOV = 1.0472f;
+        static constexpr auto DefaultNearClip = 0.1f;
+        static constexpr auto DefaultFarClip = 400.0f;
 
-    /** @brief Camera field of view in radians. */
-    float fov = DefaultFOV;
+        /** @brief Camera field of view in radians. */
+        float fov = DefaultFOV;
 
-    /** @brief Distance to near clipping plane. Must be greater than 0. */
-    float nearClip = DefaultNearClip;
+        /** @brief Distance to near clipping plane. Must be greater than 0. */
+        float nearClip = DefaultNearClip;
 
-    /** @brief Distance to far clipping plane. Must be greater than nearClip. */
-    float farClip = DefaultFarClip;
+        /** @brief Distance to far clipping plane. Must be greater than nearClip. */
+        float farClip = DefaultFarClip;
 };
 
 /** @brief Two points lying on a Camera's near and far planes. */
 struct NearFarPoints
 {
-    Vector3 nearPoint = Vector3::Zero();
-    Vector3 farPoint = Vector3::Zero();
+        Vector3 nearPoint = Vector3::Zero();
+        Vector3 farPoint = Vector3::Zero();
 };
 
 /** @brief Get a default view matrix. */
@@ -54,25 +54,37 @@ class Camera : public FreeComponent
          * @brief Get the camera's view matrix.
          * @return DirectX::FXMMATRIX
          */
-        auto ViewMatrix() const noexcept -> DirectX::FXMMATRIX { return m_view; }
+        auto ViewMatrix() const noexcept -> DirectX::FXMMATRIX
+        {
+            return m_view;
+        }
 
         /**
          * @brief Get the camera's projection matrix.
          * @return DirectX::FXMMATRIX
          */
-        auto ProjectionMatrix() const noexcept -> DirectX::FXMMATRIX { return m_projection; }
+        auto ProjectionMatrix() const noexcept -> DirectX::FXMMATRIX
+        {
+            return m_projection;
+        }
 
         /**
          * @brief Get the camera's inverse projection matrix.
          * @return DirectX::FXMMATRIX
          */
-        auto InverseProjectionMatrix() const noexcept -> DirectX::FXMMATRIX { return m_inverseProjection; }
+        auto InverseProjectionMatrix() const noexcept -> DirectX::FXMMATRIX
+        {
+            return m_inverseProjection;
+        }
 
         /** @brief Unproject 2D normalized device coordinates into 3D points on the near and far planes. */
         auto CastToNearAndFarPlanes(const Vector2& normalizedDeviceCoords) const -> NearFarPoints;
 
         /** @brief Get the camera properties. */
-        auto GetProperties() const -> const CameraProperties& { return m_properties; };
+        auto GetProperties() const -> const CameraProperties&
+        {
+            return m_properties;
+        };
 
         /**
          * @brief Calculate the camera's viewport.
@@ -94,13 +106,17 @@ class Camera : public FreeComponent
          * @brief Enable execution of the Run() method in thhe derived class.
          * @note It is only necessary to implement this if the derived class has update logic running in a FrameLogic.
          */
-        virtual void EnableUpdate() noexcept {}
+        virtual void EnableUpdate() noexcept
+        {
+        }
 
         /**
          * @brief Disable execution of the Run() method in the derived class.
          * @note It is only necessary to implement this if the derived class has update logic running in a FrameLogic.
          */
-        virtual void DisableUpdate() noexcept {}
+        virtual void DisableUpdate() noexcept
+        {
+        }
 
     private:
         DirectX::XMMATRIX m_view;

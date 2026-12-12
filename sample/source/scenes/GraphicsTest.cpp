@@ -1,6 +1,6 @@
 #include "GraphicsTest.h"
-#include "shared/Prefabs.h"
 #include "shared/GameLogic.h"
+#include "shared/Prefabs.h"
 
 #include "ncengine/NcEngine.h"
 #include "ncengine/asset/Assets.h"
@@ -42,54 +42,24 @@ void GraphicsTest::Load(ecs::Ecs world, ModuleProvider modules)
     auto lvHandle2 = world.Emplace<Entity>({.position = Vector3{0.0f, 0.0f, 0.0f}, .rotation = Quaternion::FromEulerAngles(1.0f, 0.0f, 0.0f), .tag = "Directional Light"});
     world.Emplace<DirectionalLight>(lvHandle2, Vector3(1.0f, 1.0f, 1.0f), Vector3(1.0f, 1.0f, 1.0f), 1.0f, true);
 
-    const auto guy2 = world.Emplace<Entity>({
-        .position = Vector3{6.0f, 1.8f, 4.0f},
-        .rotation = Quaternion::FromEulerAngles(1.579f, 1.322f, 0.091f),
-        .scale = Vector3{3.0f, 3.0f, 3.0f},
-        .tag = "guy2"
-    });
+    const auto guy2 = world.Emplace<Entity>({.position = Vector3{6.0f, 1.8f, 4.0f}, .rotation = Quaternion::FromEulerAngles(1.579f, 1.322f, 0.091f), .scale = Vector3{3.0f, 3.0f, 3.0f}, .tag = "guy2"});
 
     world.Emplace<StaticMesh>(guy2, mesh::guy2, material::guy2);
 
     // Ogre
     {
-        const auto ogre = world.Emplace<Entity>({
-            .position = Vector3{-5.0f, 0.0f, 12.0f},
-            .rotation = Quaternion::FromEulerAngles(0.0f, 1.0f, 0.0f),
-            .scale = Vector3{3.0f, 3.0f, 3.0f},
-            .tag = "ogre"
-        });
+        const auto ogre = world.Emplace<Entity>({.position = Vector3{-5.0f, 0.0f, 12.0f}, .rotation = Quaternion::FromEulerAngles(0.0f, 1.0f, 0.0f), .scale = Vector3{3.0f, 3.0f, 3.0f}, .tag = "ogre"});
 
-        world.Emplace<RigidBody>(
-            ogre,
-            Shape::MakeSphere(),
-            RigidBodyInfo{
-                .type = BodyType::Kinematic
-            }
-        );
+        world.Emplace<RigidBody>(ogre, Shape::MakeSphere(), RigidBodyInfo{.type = BodyType::Kinematic});
 
-        auto& animator = world.Emplace<SkinnedMesh>(
-            ogre,
-            mesh::ogre,
-            material::ogre,
-            animation::ogre_idle
-        ).GetAnimationController();
+        auto& animator = world.Emplace<SkinnedMesh>(ogre, mesh::ogre, material::ogre, animation::ogre_idle).GetAnimationController();
 
-        const auto stopState = animator.AddState(StopAnimation{
-            .enterWhen = [](){ return input::KeyDown(input::KeyCode::One);},
-            .enterFrom = RootAnimationState
-        });
+        const auto stopState = animator.AddState(StopAnimation{.enterWhen = []() { return input::KeyDown(input::KeyCode::One); }, .enterFrom = RootAnimationState});
 
-        animator.AddState(LoopAnimation{
-            .animId = animation::ogre_idle,
-            .enterWhen = [](){ return input::KeyDown(input::KeyCode::One);},
-            .enterFrom = stopState,
-            .exitWhen = [](){ return input::KeyDown(input::KeyCode::One);},
-            .exitTo = stopState
-        });
+        animator.AddState(
+            LoopAnimation{.animId = animation::ogre_idle, .enterWhen = []() { return input::KeyDown(input::KeyCode::One); }, .enterFrom = stopState, .exitWhen = []() { return input::KeyDown(input::KeyCode::One); }, .exitTo = stopState});
 
-        world.Emplace<FrameLogic>(ogre, [world](Entity ogreEntity, ecs::Ecs ecsWorld, float) mutable
-        {
+        world.Emplace<FrameLogic>(ogre, [world](Entity ogreEntity, ecs::Ecs ecsWorld, float) mutable {
             if (input::KeyDown(input::KeyCode::Two))
             {
                 auto& mesh = ecsWorld.Get<nc::SkinnedMesh>(ogreEntity);
@@ -113,151 +83,67 @@ void GraphicsTest::Load(ecs::Ecs world, ModuleProvider modules)
 
     // Skeleton
     {
-        const auto skeleton = world.Emplace<Entity>({
-            .position = Vector3{0.0f, 0.0f, 0.0f},
-            .rotation = Quaternion::FromEulerAngles(0.0f, 0.0f, 0.0f),
-            .scale = Vector3{2.0f, 2.0f, 2.0f},
-            .tag = "skeleton"
-        });
+        const auto skeleton = world.Emplace<Entity>({.position = Vector3{0.0f, 0.0f, 0.0f}, .rotation = Quaternion::FromEulerAngles(0.0f, 0.0f, 0.0f), .scale = Vector3{2.0f, 2.0f, 2.0f}, .tag = "skeleton"});
 
         world.Emplace<FrameLogic>(skeleton, WasdBasedSimulatedBodyMovement);
-        world.Emplace<RigidBody>(
-            skeleton,
-            Shape::MakeSphere(),
-            RigidBodyInfo{
-                .type = BodyType::Kinematic,
-                .flags = RigidBodyFlags::Trigger
-            }
-        );
+        world.Emplace<RigidBody>(skeleton, Shape::MakeSphere(), RigidBodyInfo{.type = BodyType::Kinematic, .flags = RigidBodyFlags::Trigger});
 
-        world.Emplace<CollisionListener>(skeleton)
-            .onTriggerEnter = [](Entity, Entity other, ecs::Ecs ecs){
-                auto& ogreAnim = ecs.Get<SkinnedMesh>(other).GetAnimationController();
-                ogreAnim.PlayOnceImmediate(animation::ogre_attack);
-                auto& tag = ecs.Get<Tag>(other);
-                GameLog::Log(fmt::format("Collision Enter: {}", tag.value));
-            };
+        world.Emplace<CollisionListener>(skeleton).onTriggerEnter = [](Entity, Entity other, ecs::Ecs ecs) {
+            auto& ogreAnim = ecs.Get<SkinnedMesh>(other).GetAnimationController();
+            ogreAnim.PlayOnceImmediate(animation::ogre_attack);
+            auto& tag = ecs.Get<Tag>(other);
+            GameLog::Log(fmt::format("Collision Enter: {}", tag.value));
+        };
 
-        auto& animator = world.Emplace<SkinnedMesh>(
-            skeleton,
-            mesh::skeleton,
-            material::skeleton,
-            animation::skeleton_idle
-        ).GetAnimationController();
+        auto& animator = world.Emplace<SkinnedMesh>(skeleton, mesh::skeleton, material::skeleton, animation::skeleton_idle).GetAnimationController();
 
-        animator.AddState(LoopAnimation{
-            .animId = animation::skeleton_walk_forward,
-            .enterWhen = [](){ return input::KeyHeld(input::KeyCode::W);},
-            .exitWhen = [](){ return input::KeyUp(input::KeyCode::W);}
-        });
+        animator.AddState(LoopAnimation{.animId = animation::skeleton_walk_forward, .enterWhen = []() { return input::KeyHeld(input::KeyCode::W); }, .exitWhen = []() { return input::KeyUp(input::KeyCode::W); }});
 
-        animator.AddState(LoopAnimation{
-            .animId = animation::skeleton_walk_left,
-            .enterWhen = [](){ return input::KeyHeld(input::KeyCode::A);},
-            .exitWhen = [](){ return input::KeyUp(input::KeyCode::A);}
-        });
+        animator.AddState(LoopAnimation{.animId = animation::skeleton_walk_left, .enterWhen = []() { return input::KeyHeld(input::KeyCode::A); }, .exitWhen = []() { return input::KeyUp(input::KeyCode::A); }});
 
-        animator.AddState(LoopAnimation{
-            .animId = animation::skeleton_walk_back,
-            .enterWhen = [](){ return input::KeyHeld(input::KeyCode::S);},
-            .exitWhen = [](){ return input::KeyUp(input::KeyCode::S);}
-        });
+        animator.AddState(LoopAnimation{.animId = animation::skeleton_walk_back, .enterWhen = []() { return input::KeyHeld(input::KeyCode::S); }, .exitWhen = []() { return input::KeyUp(input::KeyCode::S); }});
 
-        animator.AddState(LoopAnimation{
-            .animId = animation::skeleton_walk_right,
-            .enterWhen = [](){ return input::KeyHeld(input::KeyCode::D);},
-            .exitWhen = [](){ return input::KeyUp(input::KeyCode::D);}
-        });
+        animator.AddState(LoopAnimation{.animId = animation::skeleton_walk_right, .enterWhen = []() { return input::KeyHeld(input::KeyCode::D); }, .exitWhen = []() { return input::KeyUp(input::KeyCode::D); }});
 
-        animator.AddState(PlayOnceAnimation{
-            .animId = animation::skeleton_jump,
-            .enterWhen = [](){ return input::KeyDown(input::KeyCode::Space);}
-        });
+        animator.AddState(PlayOnceAnimation{.animId = animation::skeleton_jump, .enterWhen = []() { return input::KeyDown(input::KeyCode::Space); }});
 
-        auto swordParent = world.Emplace<Entity>(
-        {
-            .position = Vector3{0.0f, 0.0f, 0.0f},
-            .rotation = Quaternion::FromEulerAngles(0.0f, 0.0f, 0.0f),
-            .scale = Vector3{1.0f, 1.0f, 1.0f},
-            .parent = skeleton,
-            .tag = "swordParent"
-        });
+        auto swordParent = world.Emplace<Entity>({.position = Vector3{0.0f, 0.0f, 0.0f}, .rotation = Quaternion::FromEulerAngles(0.0f, 0.0f, 0.0f), .scale = Vector3{1.0f, 1.0f, 1.0f}, .parent = skeleton, .tag = "swordParent"});
 
-        auto sword = world.Emplace<Entity>(
-        {
-            .position = Vector3{0.0f, 0.0f, 0.0f},
-            .rotation = Quaternion::FromEulerAngles(1.0f, 1.0f, 1.0f),
-            .scale = Vector3{0.05f, 0.05f, 0.05f},
-            .parent = swordParent,
-            .tag = "sword"
-        });
+        auto sword = world.Emplace<Entity>({.position = Vector3{0.0f, 0.0f, 0.0f}, .rotation = Quaternion::FromEulerAngles(1.0f, 1.0f, 1.0f), .scale = Vector3{0.05f, 0.05f, 0.05f}, .parent = swordParent, .tag = "sword"});
 
         world.Emplace<StaticMesh>(sword, mesh::sword, material::sword);
-        world.Emplace<BoneSnapper>
-        (
-            swordParent,
-            "mixamorig:LeftHand",
-            skeleton
-        );
+        world.Emplace<BoneSnapper>(swordParent, "mixamorig:LeftHand", skeleton);
     }
 
     // floor
-    const auto floor = world.Emplace<Entity>({
-        .position = Vector3{0.0f, 0.0f, 0.0f},
-        .rotation = Quaternion::FromEulerAngles(0.0f, 0.0f, 0.0f),
-        .scale = Vector3{100.0f, 1.0f, 100.0f},
-        .tag = "floor"
-    });
+    const auto floor = world.Emplace<Entity>({.position = Vector3{0.0f, 0.0f, 0.0f}, .rotation = Quaternion::FromEulerAngles(0.0f, 0.0f, 0.0f), .scale = Vector3{100.0f, 1.0f, 100.0f}, .tag = "floor"});
 
     world.Emplace<StaticMesh>(floor, mesh::default_cube, material::red);
 
     // Camera
-    auto cameraHandle = world.Emplace<Entity>({
-        .position = Vector3{0.0f, 12.0f, -12.0f},
-        .rotation = Quaternion::FromEulerAngles(0.7f, 0.0f, 0.0f),
-        .tag = "Main Camera"
-    });
+    auto cameraHandle = world.Emplace<Entity>({.position = Vector3{0.0f, 12.0f, -12.0f}, .rotation = Quaternion::FromEulerAngles(0.7f, 0.0f, 0.0f), .tag = "Main Camera"});
 
     // Grandchildren test
-    auto emptyChild = world.Emplace<Entity>(
-    {
-        .position = Vector3::Zero(),
-        .rotation = Quaternion::Identity(),
-        .scale = Vector3::One(),
-        .parent = cameraHandle,
-        .tag = "Camera child"
-    });
+    auto emptyChild = world.Emplace<Entity>({.position = Vector3::Zero(), .rotation = Quaternion::Identity(), .scale = Vector3::One(), .parent = cameraHandle, .tag = "Camera child"});
 
-    world.Emplace<Entity>(
-    {
-        .position = Vector3::Zero(),
-        .rotation = Quaternion::Identity(),
-        .scale = Vector3::One(),
-        .parent = emptyChild,
-        .tag = "Camera grand child"
-    });
+    world.Emplace<Entity>({.position = Vector3::Zero(), .rotation = Quaternion::Identity(), .scale = Vector3::One(), .parent = emptyChild, .tag = "Camera grand child"});
 
     auto& camera = world.Emplace<SceneNavigationCamera>(cameraHandle);
     world.Emplace<FrameLogic>(cameraHandle, InvokeFreeComponent<SceneNavigationCamera>{});
     ncGraphics->SetCamera(&camera);
     ncGraphics->SetPostProcessEffectEnabled(nc::OutlinedToonEffectId, true);
-    ncGraphics->SetPostProcessEffectProperties(nc::OutlinedToonEffectId, PostProcessPassFlag::Outline, OutlinePassProperties
-    {
-        .width = 2.0f,
-        .depthThreshold = 3.69f,
-        .viewDirDepthThreshold = 0.04f,
-        .normalThreshold = 0.920f
-    });
+    ncGraphics->SetPostProcessEffectProperties(nc::OutlinedToonEffectId, PostProcessPassFlag::Outline, OutlinePassProperties{.width = 2.0f, .depthThreshold = 3.69f, .viewDirDepthThreshold = 0.04f, .normalThreshold = 0.920f});
 
-    ncGraphics->SetPostProcessEffectProperties(nc::OutlinedToonEffectId, PostProcessPassFlag::Noise, NoisePassProperties
-    {
-        .maskGradientStart = Vector3{1.0f, 1.0f, 1.0f},
-        .maskGradientAmount = 0.3f,
-        .maskGradientEnd = Vector3{0.0f, 0.0f, 0.0f},
-        .noiseTex = texture::effect_noise,
-        .noiseTexAmount = 0.01f,
-        .noiseTexTiling = 1.0f,
-    });
+    ncGraphics->SetPostProcessEffectProperties(nc::OutlinedToonEffectId,
+                                               PostProcessPassFlag::Noise,
+                                               NoisePassProperties{
+                                                   .maskGradientStart = Vector3{1.0f, 1.0f, 1.0f},
+                                                   .maskGradientAmount = 0.3f,
+                                                   .maskGradientEnd = Vector3{0.0f, 0.0f, 0.0f},
+                                                   .noiseTex = texture::effect_noise,
+                                                   .noiseTexAmount = 0.01f,
+                                                   .noiseTexTiling = 1.0f,
+                                               });
 }
 
 void GraphicsTest::Unload()

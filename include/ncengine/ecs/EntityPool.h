@@ -1,6 +1,6 @@
 /**
  * @file EntityPool.h
- * @copyright Jaremie Romer and McCallister Romer 2023
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -26,16 +26,16 @@ class EntityPool : public StableAddress
         using reverse_iterator = std::vector<Entity>::reverse_iterator;
 
         explicit EntityPool(size_t maxEntities)
-            : m_entities{maxEntities / 4u, maxEntities} {}
+            : m_entities{maxEntities / 4u, maxEntities}
+        {
+        }
 
         /** @brief Add an entity. */
-        auto Add(Entity::layer_type layer,
-                 Entity::flags_type flags,
-                 Entity::user_data_type userData) -> Entity
+        auto Add(Entity::layer_type layer, Entity::flags_type flags, Entity::user_data_type userData) -> Entity
         {
             const auto handle = m_handleManager.GenerateNewHandle(layer, flags, userData);
             m_entities.emplace(handle.Index(), handle);
-            if(handle.IsPersistent())
+            if (handle.IsPersistent())
                 m_persistent.push_back(handle);
 
             return handle;
@@ -57,12 +57,15 @@ class EntityPool : public StableAddress
         }
 
         /** @brief Get the number of entities in the pool. */
-        auto Size() const noexcept -> size_t { return m_entities.size(); }
+        auto Size() const noexcept -> size_t
+        {
+            return m_entities.size();
+        }
 
         /** @brief Add removed entity indices back to the pool of possible indices. */
         auto RecycleDeadEntities() -> std::vector<Entity>
         {
-            if(m_toRemove.empty())
+            if (m_toRemove.empty())
                 return {};
 
             m_handleManager.ReclaimHandles(m_toRemove);
@@ -95,28 +98,52 @@ class EntityPool : public StableAddress
         }
 
         /** @brief Get an iterator to the first entity in the pool. */
-        auto begin() noexcept { return std::ranges::begin(m_entities); }
+        auto begin() noexcept
+        {
+            return std::ranges::begin(m_entities);
+        }
 
         /** @brief Get a const_iterator to the first entity in the pool. */
-        auto begin() const noexcept { return std::ranges::begin(m_entities); }
+        auto begin() const noexcept
+        {
+            return std::ranges::begin(m_entities);
+        }
 
         /** @brief Get an iterator one past the last entity in the pool. */
-        auto end() noexcept { return std::ranges::end(m_entities); }
+        auto end() noexcept
+        {
+            return std::ranges::end(m_entities);
+        }
 
         /** @brief Get a const_iterator one past the last entity in the pool. */
-        auto end() const noexcept { return std::ranges::end(m_entities); }
+        auto end() const noexcept
+        {
+            return std::ranges::end(m_entities);
+        }
 
         /** @brief Get the number of entities in the pool. */
-        auto size() const noexcept { return m_entities.size(); }
+        auto size() const noexcept
+        {
+            return m_entities.size();
+        }
 
         /** @brief Check if there are no entities in the pool. */
-        [[nodiscard]] auto empty() const noexcept { return m_entities.empty(); }
+        [[nodiscard]] auto empty() const noexcept
+        {
+            return m_entities.empty();
+        }
 
         /** @brief Get a reference to the entity at the specified position. */
-        auto operator[](size_t pos) noexcept -> Entity& { return m_entities.values()[pos]; }
+        auto operator[](size_t pos) noexcept -> Entity&
+        {
+            return m_entities.values()[pos];
+        }
 
         /** @brief Get a const reference to the entity at the specified position. */
-        auto operator[](size_t pos) const noexcept -> const Entity& { return m_entities.values()[pos]; }
+        auto operator[](size_t pos) const noexcept -> const Entity&
+        {
+            return m_entities.values()[pos];
+        }
 
         /** @brief Get a reference to the entity at the specified position with bounds checking. */
         auto at(size_t pos) -> Entity&
@@ -141,10 +168,16 @@ class EntityPool : public StableAddress
         }
 
         /** @brief Get a pointer to the underlying entity array. */
-        auto data() noexcept { return m_entities.values().data(); }
+        auto data() noexcept
+        {
+            return m_entities.values().data();
+        }
 
         /** @brief Get a pointer to the underlying entity array. */
-        auto data() const noexcept { return m_entities.values().data(); }
+        auto data() const noexcept
+        {
+            return m_entities.values().data();
+        }
 
     private:
         sparse_map<Entity> m_entities;
