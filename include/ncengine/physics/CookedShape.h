@@ -1,6 +1,6 @@
 /**
  * @file CookedShape.h
- * @copyright Jaremie Romer and McCallister Romer 2025
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -12,19 +12,19 @@ namespace nc
 /** @brief Flags describing internal structure of a CookedShape. */
 struct ShapeDecorationFlags
 {
-    using type = uint8_t;
+        using type = uint8_t;
 
-    static constexpr type None                       = 0;      // shape matches ShapeType exactly
-    static constexpr type HasScalingTransformation   = 1 << 0; // shape has additional scaling; never set for primitives
-    static constexpr type HasIsometricTransformation = 1 << 1; // shape has position/rotation offsets
-    static constexpr type IsStaticCompound           = 1 << 2; // shape was cooked as a static compound
+        static constexpr type None = 0;                            // shape matches ShapeType exactly
+        static constexpr type HasScalingTransformation = 1 << 0;   // shape has additional scaling; never set for primitives
+        static constexpr type HasIsometricTransformation = 1 << 1; // shape has position/rotation offsets
+        static constexpr type IsStaticCompound = 1 << 2;           // shape was cooked as a static compound
 };
 
 /** @brief Properties of a CookedShape. */
 struct CookedShapeProperties
 {
-    ShapeType type = ShapeType::Box;
-    ShapeDecorationFlags::type decorations = ShapeDecorationFlags::None;
+        ShapeType type = ShapeType::Box;
+        ShapeDecorationFlags::type decorations = ShapeDecorationFlags::None;
 };
 
 /** @brief Handle to a processed Shape instance. */
@@ -33,7 +33,7 @@ class CookedShape
     public:
         struct ShapeStorage
         {
-            unsigned char buffer[8];
+                unsigned char buffer[8];
         };
 
         /** @brief Cook from a Shape. */
@@ -67,7 +67,10 @@ class CookedShape
         void SetPositionAndRotation(const Vector3& position, const Quaternion& rotation);
 
         /** @cond internal */
-        auto GetShapeData() const -> const ShapeStorage& { return m_storage; }
+        auto GetShapeData() const -> const ShapeStorage&
+        {
+            return m_storage;
+        }
         /** @endcond */
 
     private:

@@ -1,6 +1,6 @@
 /**
  * @file ModuleRegistry.h
- * @copyright Jaremie Romer and McCallister Romer 2024
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -19,7 +19,7 @@ class ModuleRegistry : public StableAddress
 {
     public:
         /** @brief Add a new module to the registry. Overwrites any existing module of the same type. */
-        template<std::derived_from<Module> T>
+        template <std::derived_from<Module> T>
         void Register(std::unique_ptr<T> module)
         {
             NC_ASSERT(module, "Attempt to register a null Module.");
@@ -34,20 +34,17 @@ class ModuleRegistry : public StableAddress
         }
 
         /** @brief Remove a module from the registry. Does nothing if no matching module is found. */
-        template<std::derived_from<Module> T>
+        template <std::derived_from<Module> T>
         void Unregister()
         {
             const auto* target = m_typedModulePointer<T>;
-            std::erase_if(m_modules, [target](const auto& module)
-            {
-                return module.get() == target;
-            });
+            std::erase_if(m_modules, [target](const auto& module) { return module.get() == target; });
 
             m_typedModulePointer<T> = nullptr;
         }
 
         /** @brief Check if a module matching a type is registered. */
-        template<std::derived_from<Module> T>
+        template <std::derived_from<Module> T>
         auto IsRegistered() const noexcept -> bool
         {
             return Get<T>() != nullptr;
@@ -60,7 +57,7 @@ class ModuleRegistry : public StableAddress
         }
 
         /** @brief Get a pointer to a module or nullptr if it is unregistered. */
-        template<std::derived_from<Module> T>
+        template <std::derived_from<Module> T>
         auto Get() const noexcept -> T*
         {
             return m_typedModulePointer<T>;
@@ -83,7 +80,7 @@ class ModuleRegistry : public StableAddress
         std::vector<std::unique_ptr<Module>> m_modules;
         size_t m_nextModuleId = std::numeric_limits<size_t>::max();
 
-        template<std::derived_from<Module> T>
+        template <std::derived_from<Module> T>
         inline static T* m_typedModulePointer = nullptr;
 
         void SetupId(Module& module)

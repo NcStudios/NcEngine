@@ -1,6 +1,6 @@
 /**
  * @file Geometry.h
- * @copyright Jaremie Romer and McCallister Romer 2024
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -12,49 +12,49 @@ namespace nc
 {
 struct Sphere
 {
-    Vector3 center;
-    float radius;
+        Vector3 center;
+        float radius;
 };
 
 struct Box
 {
-    Vector3 center;
-    Vector3 extents;
-    float maxExtent;
+        Vector3 center;
+        Vector3 extents;
+        float maxExtent;
 };
 
 struct Capsule
 {
-    Vector3 pointA, pointB;
-    float radius;
-    float maxExtent;
+        Vector3 pointA, pointB;
+        float radius;
+        float maxExtent;
 };
 
 struct ConvexHull
 {
-    std::span<const Vector3> vertices;
-    Vector3 extents;
-    float maxExtent;
+        std::span<const Vector3> vertices;
+        Vector3 extents;
+        float maxExtent;
 };
 
 struct Triangle
 {
-    Vector3 a, b, c;
+        Vector3 a, b, c;
 };
 
 struct Plane
 {
-    Vector3 normal;
-    float d;
+        Vector3 normal;
+        float d;
 };
 
 struct Frustum
 {
-    Plane left;
-    Plane right;
-    Plane bottom;
-    Plane top;
-    Plane front;
-    Plane back;
+        Plane left;
+        Plane right;
+        Plane bottom;
+        Plane top;
+        Plane front;
+        Plane back;
 };
 } // namespace nc

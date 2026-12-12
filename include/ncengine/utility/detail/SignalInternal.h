@@ -12,7 +12,7 @@ namespace nc::detail
  *  require guaranteeing pointer stability. To avoid the burden of non-moveable
  *  signals, each signal allocates one of these to use as a contact point. Removals
  *  are then accrued here, and written back to slot storage prior to calling Emit().
-*/
+ */
 class ConnectionBacklink
 {
     public:
@@ -48,7 +48,9 @@ class SharedConnectionState
 {
     public:
         SharedConnectionState(ConnectionBacklink* link, int id) noexcept
-            : m_link{link}, m_id{id}, m_connected{true}
+            : m_link{link},
+              m_id{id},
+              m_connected{true}
         {
         }
 
@@ -79,7 +81,7 @@ class SharedConnectionState
         bool m_connected;
 };
 
-template<class... Args>
+template <class... Args>
 class Slot
 {
     public:
@@ -117,4 +119,4 @@ class Slot
         size_t m_priority;
         int m_id;
 };
-} // namespace nc::internal
+} // namespace nc::detail

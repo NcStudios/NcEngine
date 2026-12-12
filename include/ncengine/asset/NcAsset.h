@@ -1,6 +1,6 @@
 /**
  * @file NcAsset.h
- * @copyright Jaremie Romer and McCallister Romer 2025
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -63,7 +63,7 @@ class NcAsset : public Module
 
         /** @brief Get the names of all loaded assets as an AssetMap.
          * @param serializableOnly If true, excludes runtime assets that are not from disk and cannot survive serialization.
-        */
+         */
         virtual auto GetLoadedAssets(bool serializableOnly = false) const noexcept -> AssetMap = 0;
 
         /** @brief Get the path to a loaded asset given its id. */
@@ -77,8 +77,6 @@ class NcAsset : public Module
  * @param defaults A collection of assets to be available by default.
  * @return An NcAsset instance.
  */
-auto BuildAssetModule(const config::AssetSettings& assetSettings,
-                      const config::MemorySettings& memorySettings,
-                      AssetMap defaults) -> std::unique_ptr<NcAsset>;
+auto BuildAssetModule(const config::AssetSettings& assetSettings, const config::MemorySettings& memorySettings, AssetMap defaults) -> std::unique_ptr<NcAsset>;
 } // namespace asset
 } // namespace nc

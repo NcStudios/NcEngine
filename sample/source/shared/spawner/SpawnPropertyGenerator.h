@@ -23,7 +23,7 @@ class SpawnPropertyGenerator
 
 inline SpawnPropertyGenerator::SpawnPropertyGenerator(SpawnBehavior behavior, Random* random)
     : m_behavior{behavior},
-        m_random{random}
+      m_random{random}
 {
 }
 
@@ -51,4 +51,4 @@ inline float SpawnPropertyGenerator::Theta()
 {
     return m_random->Between(0.0f, m_behavior.rotationTheta);
 }
-}
+} // namespace nc::sample

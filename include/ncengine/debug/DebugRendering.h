@@ -17,7 +17,7 @@ enum class WireframeType
 #include "ncengine/debug/detail/DebugRenderer.h"
 #define NC_DEBUG_DRAW_WIREFRAME(type, matrix) nc::debug::DebugRendererAddWireframe(type, matrix);
 #else
-#define NC_DEBUG_DRAW_WIREFRAME(type, matrix);
+#define NC_DEBUG_DRAW_WIREFRAME(type, matrix) ;
 #endif
 
 #undef NC_DEBUG_RENDERING_INCLUDE_TOKEN

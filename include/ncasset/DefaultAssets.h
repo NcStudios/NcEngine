@@ -1,7 +1,7 @@
 /**
  * @file DefaultAssets.h
- * @copyright Jaremie Romer and McCallister Romer 2025
- * 
+ * @copyright Jaremie Romer and McCallister Romer 2027
+ *
  * @note Assets in this file are guaranteed to be loaded before each call to
  *       `Scene::Load()`.
  */

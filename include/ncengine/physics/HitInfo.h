@@ -1,6 +1,6 @@
 /**
  * @file HitInfo.h
- * @copyright Jaremie Romer and McCallister Romer 2024
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -39,10 +39,10 @@ class Contacts
 /** @brief Collision event information. */
 struct HitInfo
 {
-    Vector3 offset = Vector3::Zero();
-    Vector3 normal = Vector3::Zero();
-    float depth = 0.0f;
-    Contacts contactsOnFirst;
-    Contacts contactsOnSecond;
+        Vector3 offset = Vector3::Zero();
+        Vector3 normal = Vector3::Zero();
+        float depth = 0.0f;
+        Contacts contactsOnFirst;
+        Contacts contactsOnSecond;
 };
 } // namespace nc

@@ -1,6 +1,6 @@
 /**
  * @file NcFwd.h
- * @copyright Jaremie Romer and McCallister Romer 2024
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -56,4 +56,4 @@ struct GraphicsSettings;
 struct PhysicsSettings;
 struct ProjectSettings;
 } // namespace config
-} // namespac nc
+} // namespace nc

@@ -1,6 +1,6 @@
 /**
  * @file SpscQueue.h
- * @copyright Jaremie Romer and McCallister Romer 2025
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -45,7 +45,7 @@ class spsc_queue
             return true;
         }
 
-        template<class... Args>
+        template <class... Args>
         [[nodiscard]] auto emplace(Args&&... args) -> bool
         {
             if (is_full(m_producer))
@@ -64,15 +64,14 @@ class spsc_queue
 
         [[nodiscard]] auto empty() const noexcept -> bool
         {
-            return m_head.load(std::memory_order_acquire) ==
-                   m_tail.load(std::memory_order_acquire);
+            return m_head.load(std::memory_order_acquire) == m_tail.load(std::memory_order_acquire);
         }
 
     private:
         struct Cache
         {
-            size_t head = 0;
-            size_t tail = 0;
+                size_t head = 0;
+                size_t tail = 0;
         };
 
         static_assert(N >= 1, "Queue capacity must be >= 1");
@@ -97,12 +96,30 @@ class spsc_queue
             }
         }
 
-        static auto is_full(const Cache& cache)  -> bool { return cache.tail - cache.head >= N; }
-        static auto is_empty(const Cache& cache) -> bool { return cache.head == cache.tail; }
-        void refresh_producer_cache()                    { m_producer.head = m_head.load(std::memory_order_acquire); }
-        void refresh_consumer_cache()                    { m_consumer.tail = m_tail.load(std::memory_order_acquire); }
-        void advance_producer()                          { m_tail.store(++m_producer.tail, std::memory_order_release); }
-        void advance_consumer()                          { m_head.store(++m_consumer.head, std::memory_order_release); }
+        static auto is_full(const Cache& cache) -> bool
+        {
+            return cache.tail - cache.head >= N;
+        }
+        static auto is_empty(const Cache& cache) -> bool
+        {
+            return cache.head == cache.tail;
+        }
+        void refresh_producer_cache()
+        {
+            m_producer.head = m_head.load(std::memory_order_acquire);
+        }
+        void refresh_consumer_cache()
+        {
+            m_consumer.tail = m_tail.load(std::memory_order_acquire);
+        }
+        void advance_producer()
+        {
+            m_tail.store(++m_producer.tail, std::memory_order_release);
+        }
+        void advance_consumer()
+        {
+            m_head.store(++m_consumer.head, std::memory_order_release);
+        }
 };
 
 NC_DISABLE_WARNING_POP

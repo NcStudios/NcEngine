@@ -6,16 +6,16 @@
 #include "ncengine/audio/NcAudio.h"
 #include "ncengine/ecs/FrameLogic.h"
 #include "ncengine/ecs/InvokeFreeComponent.h"
-#include "ncengine/graphics/Mesh.h"
-#include "ncengine/graphics/NcGraphics.h"
 #include "ncengine/graphics/Camera.h"
 #include "ncengine/graphics/Light.h"
+#include "ncengine/graphics/Mesh.h"
+#include "ncengine/graphics/NcGraphics.h"
 #include "ncengine/graphics/ParticleEmitter.h"
 #include "ncengine/graphics/WireframeRenderer.h"
 #include "ncengine/physics/CollisionListener.h"
+#include "ncengine/physics/CompoundShape.h"
 #include "ncengine/physics/Constraints.h"
 #include "ncengine/physics/NcPhysics.h"
-#include "ncengine/physics/CompoundShape.h"
 #include "ncengine/physics/RigidBody.h"
 #include "ncengine/scene/NcScene.h"
 #include "ncengine/serialize/SceneSerialization.h"
@@ -68,29 +68,25 @@ void SmokeTest::Load(ecs::Ecs world, ModuleProvider modules)
     ReloadPrefabs();
     world.GetPool<RigidBody>().Reserve(30ull);
     static auto isSecondPass = false;
-    world.Emplace<FrameLogic>(
-        world.Emplace<Entity>({}),
-        [world, modules, quit = m_quitEngine](Entity, ecs::Ecs, float) mutable
+    world.Emplace<FrameLogic>(world.Emplace<Entity>({}), [world, modules, quit = m_quitEngine](Entity, ecs::Ecs, float) mutable {
+        static auto framesRun = 0ull;
+        constexpr auto framesUntilSceneChange = 60ull;
+        constexpr auto framesUntilQuit = 120ull;
+        ++framesRun;
+        if (framesRun == framesUntilSceneChange)
         {
-            static auto framesRun = 0ull;
-            constexpr auto framesUntilSceneChange = 60ull;
-            constexpr auto framesUntilQuit = 120ull;
-            ++framesRun;
-            if (framesRun == framesUntilSceneChange)
-            {
-                isSecondPass = true;
-                auto ncAsset = modules.Get<asset::NcAsset>();
-                ::SaveScene(world, ncAsset->GetLoadedAssets(true));
-                auto ncScene = modules.Get<NcScene>();
-                ncScene->Queue(std::make_unique<SmokeTest>(quit));
-                ncScene->ScheduleTransition();
-            }
-            else if (framesRun == framesUntilQuit)
-            {
-                quit();
-            }
+            isSecondPass = true;
+            auto ncAsset = modules.Get<asset::NcAsset>();
+            ::SaveScene(world, ncAsset->GetLoadedAssets(true));
+            auto ncScene = modules.Get<NcScene>();
+            ncScene->Queue(std::make_unique<SmokeTest>(quit));
+            ncScene->ScheduleTransition();
         }
-    );
+        else if (framesRun == framesUntilQuit)
+        {
+            quit();
+        }
+    });
 
     auto& ncPhysics = *modules.Get<NcPhysics>();
 
@@ -108,61 +104,23 @@ void SmokeTest::Load(ecs::Ecs world, ModuleProvider modules)
     }
     else
     {
-        const auto ground = world.Emplace<Entity>({
-            .position = Vector3::Up() * -3.5f,
-            .scale = Vector3{10.0f, 1.0f, 10.0f}
-        });
+        const auto ground = world.Emplace<Entity>({.position = Vector3::Up() * -3.5f, .scale = Vector3{10.0f, 1.0f, 10.0f}});
 
         world.Emplace<StaticMesh>(ground, mesh::default_cube, material::white);
-        auto& groundBody = world.Emplace<RigidBody>(
-            ground,
-            Shape::MakeBox(),
-            RigidBodyInfo{
-                .freedom = DegreeOfFreedom::Rotation
-            }
-        );
+        auto& groundBody = world.Emplace<RigidBody>(ground, Shape::MakeBox(), RigidBodyInfo{.freedom = DegreeOfFreedom::Rotation});
 
-        groundBody.AddConstraint(
-            SwingTwistConstraintInfo{
-                .ownerTwistAxis = Vector3::Up(),
-                .targetTwistAxis = Vector3::Up(),
-                .swingLimit = 0.1f
-            }
-        );
+        groundBody.AddConstraint(SwingTwistConstraintInfo{.ownerTwistAxis = Vector3::Up(), .targetTwistAxis = Vector3::Up(), .swingLimit = 0.1f});
 
-        const auto trigger = world.Emplace<Entity>({
-            .position = Vector3::Down() * 3.0f,
-            .scale = Vector3{9.0f, 0.5f, 9.0f}
-        });
+        const auto trigger = world.Emplace<Entity>({.position = Vector3::Down() * 3.0f, .scale = Vector3{9.0f, 0.5f, 9.0f}});
 
-        world.Emplace<WireframeRenderer>(
-            trigger,
-            WireframeSource::Collider,
-            trigger,
-            Vector4{0.9f, 0.1f, 0.7f, 1.0f}
-        );
+        world.Emplace<WireframeRenderer>(trigger, WireframeSource::Collider, trigger, Vector4{0.9f, 0.1f, 0.7f, 1.0f});
 
-        auto& triggerBody = world.Emplace<RigidBody>(
-            trigger,
-            Shape::MakeBox(),
-            RigidBodyInfo{
-                .flags = RigidBodyFlags::Trigger
-            }
-        );
+        auto& triggerBody = world.Emplace<RigidBody>(trigger, Shape::MakeBox(), RigidBodyInfo{.flags = RigidBodyFlags::Trigger});
 
-        triggerBody.AddConstraint(
-            FixedConstraintInfo{
-                .ownerPosition = Vector3::Down() * 0.25f,
-                .targetPosition = Vector3::Up() * 0.5f
-            },
-            groundBody
-        );
+        triggerBody.AddConstraint(FixedConstraintInfo{.ownerPosition = Vector3::Down() * 0.25f, .targetPosition = Vector3::Up() * 0.5f}, groundBody);
 
-        const auto subShapes = std::array{
-            SubShapeInfo{Shape::MakeBox(),                         Vector3{-2.0f, -2.0f, 0.0f}},
-            SubShapeInfo{Shape::MakeBox(),                         Vector3{ 2.0f, -2.0f, 0.0f}},
-            SubShapeInfo{Shape::MakeConvexHull(convex_hull::ramp), Vector3{ 0.0f, -2.0f, 0.0f}}
-        };
+        const auto subShapes =
+            std::array{SubShapeInfo{Shape::MakeBox(), Vector3{-2.0f, -2.0f, 0.0f}}, SubShapeInfo{Shape::MakeBox(), Vector3{2.0f, -2.0f, 0.0f}}, SubShapeInfo{Shape::MakeConvexHull(convex_hull::ramp), Vector3{0.0f, -2.0f, 0.0f}}};
 
         auto cookedShape = CreateStaticCompoundShape(subShapes);
         ncPhysics.AddRuntimeCompoundShape(std::move(cookedShape), g_compoundShapeId);
@@ -176,139 +134,75 @@ void SmokeTest::Load(ecs::Ecs world, ModuleProvider modules)
     modules.Get<NcAudio>()->RegisterListener(cameraHandle);
 
     const auto particles = world.Emplace<Entity>({});
-    world.Emplace<ParticleEmitter>(
-        particles,
-        asset::AcquireTextureAsset(asset::DefaultParticle),
-        ParticleInfo{
-            .emission = {
-                .periodicEmissionCount = 3u,
-                .periodicEmissionFrequency = 0.05f
-            },
-            .init = {
-                .positionMin = Vector3::Splat(-15.0f),
-                .positionMax = Vector3::Splat(15.0f),
-                .scaleMin = 0.05f,
-                .scaleMax = 0.5f
-            },
-            .kinematic = {
-                .velocityMin = Vector3::Splat(-2.0f),
-                .velocityMax = Vector3::Splat(2.0f)
-            }
-        }
-    );
+    world.Emplace<ParticleEmitter>(particles,
+                                   asset::AcquireTextureAsset(asset::DefaultParticle),
+                                   ParticleInfo{.emission = {.periodicEmissionCount = 3u, .periodicEmissionFrequency = 0.05f},
+                                                .init = {.positionMin = Vector3::Splat(-15.0f), .positionMax = Vector3::Splat(15.0f), .scaleMin = 0.05f, .scaleMax = 0.5f},
+                                                .kinematic = {.velocityMin = Vector3::Splat(-2.0f), .velocityMax = Vector3::Splat(2.0f)}});
 
-    const auto animatedCube = world.Emplace<Entity>({
-        .position = Vector3::Up() * 4.0f
-    });
+    const auto animatedCube = world.Emplace<Entity>({.position = Vector3::Up() * 4.0f});
 
     world.Emplace<SkinnedMesh>(animatedCube, mesh::default_cube, material::white, animation::default_cube);
-    world.Emplace<AudioSource>(
-        animatedCube,
-        std::vector<asset::AudioClipView>{
-            audio_clip::default_silence
-        },
-        AudioSourceProperties{
-            .flags = AudioSourceFlags::Play |
-                     AudioSourceFlags::Loop
-        }
-    );
+    world.Emplace<AudioSource>(animatedCube, std::vector<asset::AudioClipView>{audio_clip::default_silence}, AudioSourceProperties{.flags = AudioSourceFlags::Play | AudioSourceFlags::Loop});
 
-    const auto pointLight = world.Emplace<Entity>({
-        .position = Vector3::Down(),
-        .parent = animatedCube
-    });
+    const auto pointLight = world.Emplace<Entity>({.position = Vector3::Down(), .parent = animatedCube});
 
     world.Emplace<PointLight>(pointLight);
 
-    const auto box1     = world.Emplace<Entity>({.position = Vector3{-1.0f,  0.0f, 0.0f}});
-    const auto box2     = world.Emplace<Entity>({.position = Vector3{ 1.0f,  0.0f, 0.0f}});
-    const auto sphere1  = world.Emplace<Entity>({.position = Vector3{-4.0f,  1.0f, 0.0f}});
-    const auto sphere2  = world.Emplace<Entity>({.position = Vector3{-3.0f,  0.0f, 0.0f}});
-    const auto capsule1 = world.Emplace<Entity>({.position = Vector3{ 3.5f,  0.0f, 0.0f}});
-    const auto capsule2 = world.Emplace<Entity>({.position = Vector3{ 3.5f,  3.0f, 0.0f}});
-    const auto hull     = world.Emplace<Entity>({.position = Vector3{ 1.0f,  1.0f, 1.0f}});
-    const auto halfpipe = world.Emplace<Entity>({.position = Vector3{ 0.0f, -7.0f, 0.0f}, .flags = Entity::Flags::Static});
+    const auto box1 = world.Emplace<Entity>({.position = Vector3{-1.0f, 0.0f, 0.0f}});
+    const auto box2 = world.Emplace<Entity>({.position = Vector3{1.0f, 0.0f, 0.0f}});
+    const auto sphere1 = world.Emplace<Entity>({.position = Vector3{-4.0f, 1.0f, 0.0f}});
+    const auto sphere2 = world.Emplace<Entity>({.position = Vector3{-3.0f, 0.0f, 0.0f}});
+    const auto capsule1 = world.Emplace<Entity>({.position = Vector3{3.5f, 0.0f, 0.0f}});
+    const auto capsule2 = world.Emplace<Entity>({.position = Vector3{3.5f, 3.0f, 0.0f}});
+    const auto hull = world.Emplace<Entity>({.position = Vector3{1.0f, 1.0f, 1.0f}});
+    const auto halfpipe = world.Emplace<Entity>({.position = Vector3{0.0f, -7.0f, 0.0f}, .flags = Entity::Flags::Static});
 
-    world.Emplace<StaticMesh>(box1,     mesh::default_cube,     material::white);
-    world.Emplace<StaticMesh>(box2,     mesh::default_cube,     material::white);
-    world.Emplace<StaticMesh>(sphere1,  mesh::default_sphere,   material::white);
-    world.Emplace<StaticMesh>(sphere2,  mesh::default_sphere,   material::white);
-    world.Emplace<StaticMesh>(capsule1, mesh::default_capsule,  material::white);
-    world.Emplace<StaticMesh>(capsule2, mesh::default_capsule,  material::white);
-    world.Emplace<StaticMesh>(hull,     mesh::ramp,             material::white);
-    world.Emplace<StaticMesh>(halfpipe, mesh::halfpipe,         material::white);
+    world.Emplace<StaticMesh>(box1, mesh::default_cube, material::white);
+    world.Emplace<StaticMesh>(box2, mesh::default_cube, material::white);
+    world.Emplace<StaticMesh>(sphere1, mesh::default_sphere, material::white);
+    world.Emplace<StaticMesh>(sphere2, mesh::default_sphere, material::white);
+    world.Emplace<StaticMesh>(capsule1, mesh::default_capsule, material::white);
+    world.Emplace<StaticMesh>(capsule2, mesh::default_capsule, material::white);
+    world.Emplace<StaticMesh>(hull, mesh::ramp, material::white);
+    world.Emplace<StaticMesh>(halfpipe, mesh::halfpipe, material::white);
 
-    auto& box1Body     = world.Emplace<RigidBody>(box1,     Shape::MakeBox());
-    auto& box2Body     = world.Emplace<RigidBody>(box2,     Shape::MakeBox());
-    auto& sphere1Body  = world.Emplace<RigidBody>(sphere1,  Shape::MakeSphere());
-    auto& sphere2Body  = world.Emplace<RigidBody>(sphere2,  Shape::MakeSphere());
+    auto& box1Body = world.Emplace<RigidBody>(box1, Shape::MakeBox());
+    auto& box2Body = world.Emplace<RigidBody>(box2, Shape::MakeBox());
+    auto& sphere1Body = world.Emplace<RigidBody>(sphere1, Shape::MakeSphere());
+    auto& sphere2Body = world.Emplace<RigidBody>(sphere2, Shape::MakeSphere());
     auto& capsule1Body = world.Emplace<RigidBody>(capsule1, Shape::MakeCapsule());
     auto& capsule2Body = world.Emplace<RigidBody>(capsule2, Shape::MakeCapsule());
-    auto& hullBody     = world.Emplace<RigidBody>(hull,     Shape::MakeConvexHull(convex_hull::ramp));
+    auto& hullBody = world.Emplace<RigidBody>(hull, Shape::MakeConvexHull(convex_hull::ramp));
     world.Emplace<RigidBody>(halfpipe, Shape::MakeMesh(mesh_collider::halfpipe));
 
-    world.Emplace<CollisionListener>(
-        box1,
-        [](Entity, Entity, const HitInfo&, ecs::Ecs) {},
-        [](Entity, Entity, ecs::Ecs) {},
-        [](Entity, Entity, ecs::Ecs) {},
-        [](Entity, Entity, ecs::Ecs) {}
-    );
+    world.Emplace<CollisionListener>(box1, [](Entity, Entity, const HitInfo&, ecs::Ecs) {}, [](Entity, Entity, ecs::Ecs) {}, [](Entity, Entity, ecs::Ecs) {}, [](Entity, Entity, ecs::Ecs) {});
 
     box1Body.AddImpulse(Vector3::Up() * 5000.0f);
     sphere1Body.AddImpulse(Vector3::Up() * 5000.0f);
     capsule1Body.AddImpulse(Vector3::Up() * 5000.0f);
     hullBody.AddImpulse(Vector3::Up() * 5000.0f);
 
-    box1Body.AddConstraint(
-        PointConstraintInfo{
-            .ownerPosition = Vector3::Right() * 0.6f,
-            .targetPosition = Vector3::Left() * 0.6f
-        },
-        box2Body
-    );
+    box1Body.AddConstraint(PointConstraintInfo{.ownerPosition = Vector3::Right() * 0.6f, .targetPosition = Vector3::Left() * 0.6f}, box2Body);
 
-    box2Body.AddConstraint(
-        SliderConstraintInfo{
-            .minLimit = -3.0f,
-            .maxLimit = 3.0f
-        },
-        sphere1Body
-    );
+    box2Body.AddConstraint(SliderConstraintInfo{.minLimit = -3.0f, .maxLimit = 3.0f}, sphere1Body);
 
-    sphere1Body.AddConstraint(
-        DistanceConstraintInfo{},
-        sphere2Body
-    );
+    sphere1Body.AddConstraint(DistanceConstraintInfo{}, sphere2Body);
 
-    capsule1Body.AddConstraint(
-        HingeConstraintInfo{
-            .ownerPosition = Vector3::Up(),
-            .targetPosition = Vector3::Down()
-        },
-        capsule2Body
-    );
+    capsule1Body.AddConstraint(HingeConstraintInfo{.ownerPosition = Vector3::Up(), .targetPosition = Vector3::Down()}, capsule2Body);
 
     world.Emplace<Entity>({.parent = box1});
 
-    const auto compoundShape = world.Emplace<Entity>({
-        .flags = Entity::Flags::Static
-    });
+    const auto compoundShape = world.Emplace<Entity>({.flags = Entity::Flags::Static});
 
-    world.Emplace<RigidBody>(
-        compoundShape,
-        nc::Shape::MakeCompound(g_compoundShapeId),
-        nc::RigidBodyInfo{
-            .type = BodyType::Static
-        }
-    );
+    world.Emplace<RigidBody>(compoundShape, nc::Shape::MakeCompound(g_compoundShapeId), nc::RigidBodyInfo{.type = BodyType::Static});
 
     const auto boxSubShape1 = world.Emplace<Entity>({.position = Vector3{-2.0f, -2.0f, 0.0f}, .parent = compoundShape});
-    const auto boxSubShape2 = world.Emplace<Entity>({.position = Vector3{ 2.0f, -2.0f, 0.0f}, .parent = compoundShape});
-    const auto rampSubShape = world.Emplace<Entity>({.position = Vector3{ 0.0f, -2.0f, 0.0f}, .parent = compoundShape});
+    const auto boxSubShape2 = world.Emplace<Entity>({.position = Vector3{2.0f, -2.0f, 0.0f}, .parent = compoundShape});
+    const auto rampSubShape = world.Emplace<Entity>({.position = Vector3{0.0f, -2.0f, 0.0f}, .parent = compoundShape});
 
     world.Emplace<StaticMesh>(boxSubShape1, mesh::default_cube, material::teal);
     world.Emplace<StaticMesh>(boxSubShape2, mesh::default_cube, material::teal);
-    world.Emplace<StaticMesh>(rampSubShape, mesh::ramp,         material::yellow);
+    world.Emplace<StaticMesh>(rampSubShape, mesh::ramp, material::yellow);
 }
 } // namespace nc::sample

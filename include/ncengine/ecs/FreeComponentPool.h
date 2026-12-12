@@ -1,6 +1,6 @@
 /**
  * @file FreeComponentPool.h
- * @copyright Jaremie Romer and McCallister Romer 2024
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -21,39 +21,33 @@ class FreeComponentPool
         }
 
         /** @brief Construct an instance of T and attach it to an Entity. */
-        template<std::derived_from<FreeComponent> T, class ... Args>
-        auto Emplace(Entity entity, Args&& ... args) -> T&
+        template <std::derived_from<FreeComponent> T, class... Args>
+        auto Emplace(Entity entity, Args&&... args) -> T&
         {
             const auto id = entity.Index();
-            auto& group = m_entityToGroup.contains(id)
-                ? m_entityToGroup.at(id)
-                : m_entityToGroup.emplace(id, detail::FreeComponentGroup{});
+            auto& group = m_entityToGroup.contains(id) ? m_entityToGroup.at(id) : m_entityToGroup.emplace(id, detail::FreeComponentGroup{});
 
             return group.Add<T>(entity, std::forward<Args>(args)...);
         }
 
         /** @brief Remove the instance of T from an Entity. */
-        template<std::derived_from<FreeComponent> T>
+        template <std::derived_from<FreeComponent> T>
         auto Remove(Entity entity) -> bool
         {
             const auto id = entity.Index();
-            return m_entityToGroup.contains(id)
-                ? m_entityToGroup.at(entity.Index()).Remove<T>()
-                : false;
+            return m_entityToGroup.contains(id) ? m_entityToGroup.at(entity.Index()).Remove<T>() : false;
         }
 
         /** @brief Check if there is an instance of T attached to an Entity. */
-        template<std::derived_from<FreeComponent> T>
+        template <std::derived_from<FreeComponent> T>
         bool Contains(Entity entity) const noexcept
         {
             const auto id = entity.Index();
-            return m_entityToGroup.contains(id)
-                ? m_entityToGroup.at(id).Contains<T>()
-                : false;
+            return m_entityToGroup.contains(id) ? m_entityToGroup.at(id).Contains<T>() : false;
         }
 
         /** @brief Get the instance of T attached to an Entity. */
-        template<std::derived_from<FreeComponent> T>
+        template <std::derived_from<FreeComponent> T>
         auto Get(Entity entity) const -> T&
         {
             NC_ASSERT(m_entityToGroup.contains(entity.Index()), "Component does not exist");

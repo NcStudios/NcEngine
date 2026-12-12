@@ -1,6 +1,6 @@
 /**
  * @file NcEcs.h
- * @copyright Jaremie Romer and McCallister Romer 2024
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -19,7 +19,7 @@ class ComponentRegistry;
 
 /**
  * @brief Module managing ComponentRegistry operations.
- * 
+ *
  * Tasks
  *   FrameLogicUpdate
  *     Depends On: DebugRendererNewFrame (only in dev builds)
@@ -32,7 +32,9 @@ class NcEcs : public Module
 {
     public:
         explicit NcEcs() noexcept
-            : Module{NcEcsId} {}
+            : Module{NcEcsId}
+        {
+        }
 };
 
 /** @brief Build an NcEcs module instance. */

@@ -19,11 +19,7 @@ class Spawner : public FreeComponent
         using SpawnExtension = std::function<void(Entity)>;
         using PrePostOp = std::function<void(bool isPreSpawn, unsigned count)>;
 
-        Spawner(Entity entity,
-                Random* random,
-                SpawnBehavior behavior,
-                SpawnExtension extension = nullptr,
-                PrePostOp prePostSpawn = nullptr);
+        Spawner(Entity entity, Random* random, SpawnBehavior behavior, SpawnExtension extension = nullptr, PrePostOp prePostSpawn = nullptr);
         void Run(Entity, ecs::Ecs world, float);
         void StageSpawn(unsigned count = 1u);
         void Spawn(ecs::Ecs world, unsigned count = 1u);
@@ -43,11 +39,7 @@ class Spawner : public FreeComponent
         unsigned m_stagedDeletions;
 };
 
-inline Spawner::Spawner(Entity entity,
-                        Random* random,
-                        SpawnBehavior behavior,
-                        SpawnExtension extension,
-                        PrePostOp prePostSpawn)
+inline Spawner::Spawner(Entity entity, Random* random, SpawnBehavior behavior, SpawnExtension extension, PrePostOp prePostSpawn)
     : FreeComponent{entity},
       m_extension{std::move(extension)},
       m_prePostSpawn{std::move(prePostSpawn)},
@@ -65,13 +57,13 @@ inline void Spawner::Run(Entity, ecs::Ecs world, float)
     // Additions/Deletions are delayed until FrameUpdate because Spawn/Destroy are
     // callbacks from ui events, and modifying state in the middle of rendering can
     // cause problems.
-    if(m_stagedAdditions)
+    if (m_stagedAdditions)
     {
         Spawn(world, m_stagedAdditions);
         m_stagedAdditions = 0u;
     }
 
-    if(m_stagedDeletions)
+    if (m_stagedDeletions)
     {
         Destroy(world, m_stagedDeletions);
         m_stagedDeletions = 0u;
@@ -88,14 +80,8 @@ inline void Spawner::Spawn(ecs::Ecs world, unsigned count)
     if (m_prePostSpawn)
         m_prePostSpawn(true, count);
 
-    std::generate_n(std::back_inserter(m_entities), count, [this, &world]()
-    {
-        const auto handle = world.Emplace<Entity>({
-            .position = m_generator.Position(),
-            .rotation = Quaternion::FromEulerAngles(m_generator.Rotation()),
-            .layer = m_layer,
-            .flags = m_flags
-        });
+    std::generate_n(std::back_inserter(m_entities), count, [this, &world]() {
+        const auto handle = world.Emplace<Entity>({.position = m_generator.Position(), .rotation = Quaternion::FromEulerAngles(m_generator.Rotation()), .layer = m_layer, .flags = m_flags});
 
         if (m_extension)
             m_extension(handle);
@@ -114,7 +100,7 @@ inline void Spawner::StageDestroy(unsigned count)
 
 inline void Spawner::Destroy(ecs::Ecs world, unsigned count)
 {
-    while(!m_entities.empty() && count--)
+    while (!m_entities.empty() && count--)
     {
         world.Remove<Entity>(m_entities.back());
         m_entities.pop_back();
@@ -130,4 +116,4 @@ inline int Spawner::GetObjectCount() const
 {
     return static_cast<int>(m_entities.size());
 }
-}
+} // namespace nc::sample

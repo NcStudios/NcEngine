@@ -1,6 +1,6 @@
 /**
  * @file AccessPolicy.h
- * @copyright Jaremie Romer and McCallister Romer 2024
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -16,11 +16,11 @@
 namespace nc::ecs
 {
 /** @brief Specifies a type satisfies the requirements to be managed by the ComponentRegistry. */
-template<class T>
+template <class T>
 concept RegistryType = Component<T> || std::same_as<Entity, T>;
 
 /** @brief Specifies a type is invocable with a data pool of type T. */
-template<class F, class T>
+template <class F, class T>
 concept PoolInvocable = std::invocable<F, decltype(std::declval<ComponentRegistry*>()->GetPool<T>())>;
 
 /**
@@ -28,7 +28,7 @@ concept PoolInvocable = std::invocable<F, decltype(std::declval<ComponentRegistr
  * @tparam Base A FilterBase value indicating a baseline set of types to be added to the policy.
  * @tparam Includes A list types to include in addition to the base set.
  */
-template<FilterBase Base, class... Includes>
+template <FilterBase Base, class... Includes>
 class AccessPolicy
 {
     public:
@@ -36,30 +36,28 @@ class AccessPolicy
         static constexpr auto base = Base;
 
         /** @brief The policy's filter type. */
-        using FilterType = std::conditional_t<Base == FilterBase::All,
-            detail::AllFilter,
-            std::conditional_t<Base == FilterBase::Basic,
-                detail::MatchFilter<Entity, Hierarchy, Tag, Transform, Includes...>,
-                detail::MatchFilter<Includes...>>>;
+        using FilterType = std::conditional_t<Base == FilterBase::All, detail::AllFilter, std::conditional_t<Base == FilterBase::Basic, detail::MatchFilter<Entity, Hierarchy, Tag, Transform, Includes...>, detail::MatchFilter<Includes...>>>;
 
         /** @brief Indicates whether all requested types are accessible by the policy. */
-        template<class... TargetIncludes>
+        template <class... TargetIncludes>
         static constexpr bool HasAccess = (FilterType::template included<TargetIncludes> && ...);
 
         /** @brief Indicates the policy's FilterBase is at least as permissive as the requested base. */
-        template<FilterBase TargetBase>
+        template <FilterBase TargetBase>
         static constexpr bool BaseContains = Base >= TargetBase;
 
         /** @brief Indicates whether the policy is convertible to another policy with the requested ruleset. */
-        template<FilterBase TargetBase, class... TargetIncludes>
+        template <FilterBase TargetBase, class... TargetIncludes>
         static constexpr bool ConvertibleTo = BaseContains<TargetBase> && HasAccess<TargetIncludes...>;
 
         /** @brief Construct an AccessPolicy object. */
         AccessPolicy(ComponentRegistry& registry) noexcept
-            : m_registry{&registry} {}
+            : m_registry{&registry}
+        {
+        }
 
         /** @brief Implicit conversion operator to a more restricted policy. */
-        template<FilterBase TargetBase, class... TargetIncludes>
+        template <FilterBase TargetBase, class... TargetIncludes>
             requires ConvertibleTo<TargetBase, TargetIncludes...>
         operator AccessPolicy<TargetBase, TargetIncludes...>() const noexcept
         {
@@ -67,7 +65,7 @@ class AccessPolicy
         }
 
         /** @brief Get the pool for a given type. */
-        template<RegistryType T>
+        template <RegistryType T>
             requires HasAccess<T>
         auto GetPool() const -> decltype(auto)
         {
@@ -75,7 +73,7 @@ class AccessPolicy
         }
 
         /** @brief Get the pool for a given type. */
-        template<RegistryType T>
+        template <RegistryType T>
             requires HasAccess<T>
         auto GetPool() -> decltype(auto)
         {

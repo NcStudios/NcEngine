@@ -1,6 +1,6 @@
 /**
  * @file Xoshiro256.h
- * @copyright Jaremie Romer and McCallister Romer 2024
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -37,8 +37,7 @@ class Xoshiro256ss
 
         constexpr friend bool operator==(const Xoshiro256ss& lhs, const Xoshiro256ss& rhs) noexcept
         {
-            return lhs.m_state[0] == rhs.m_state[0] && lhs.m_state[1] == rhs.m_state[1] &&
-                   lhs.m_state[2] == rhs.m_state[2] && lhs.m_state[3] == rhs.m_state[3];
+            return lhs.m_state[0] == rhs.m_state[0] && lhs.m_state[1] == rhs.m_state[1] && lhs.m_state[2] == rhs.m_state[2] && lhs.m_state[3] == rhs.m_state[3];
         }
 
         constexpr friend bool operator!=(const Xoshiro256ss& lhs, const Xoshiro256ss& rhs) noexcept
@@ -46,8 +45,14 @@ class Xoshiro256ss
             return !(lhs == rhs);
         }
 
-        static constexpr auto min() noexcept { return result_type(0);  }
-        static constexpr auto max() noexcept { return result_type(-1); }
+        static constexpr auto min() noexcept
+        {
+            return result_type(0);
+        }
+        static constexpr auto max() noexcept
+        {
+            return result_type(-1);
+        }
 
     private:
         result_type m_state[4];

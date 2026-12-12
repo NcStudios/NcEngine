@@ -12,7 +12,9 @@ class AnyComponent
     public:
         /** @brief Construct a null AnyComponent. */
         constexpr explicit AnyComponent() noexcept
-            : m_storage{} {}
+            : m_storage{}
+        {
+        }
 
         /**
          * @brief Construct an AnyComponent wrapper around a component.
@@ -21,9 +23,11 @@ class AnyComponent
          * @param handler A valid pointer to the handler for T.
          * @throw NcError if either the instance or handler are null.
          */
-        template<PooledComponent T>
+        template <PooledComponent T>
         explicit AnyComponent(T* instance, ComponentHandler<T>* handler)
-            : m_storage{instance, handler} {}
+            : m_storage{instance, handler}
+        {
+        }
 
         /** @brief Check if this refers to a valid component. */
         explicit operator bool() const noexcept
@@ -46,7 +50,7 @@ class AnyComponent
         /**
          * @brief Get the value of Componenthandler::id for the concrete component type.
          * @throw NcError if invoked on a null AnyComponent.
-        */
+         */
         auto Id() const -> size_t
         {
             EnsureIsEngaged();

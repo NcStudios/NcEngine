@@ -1,6 +1,6 @@
 /**
  * @file AssetType.h
- * @copyright Jaremie Romer and McCallister Romer 2025
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -24,12 +24,12 @@ enum class AssetType
 
 /**
  * @brief Texture formats
- * 
+ *
  * Formats:
  * - RGBA8: Uncompressed signed-normalized-integer format with 8 bit channels.
  * - BC1:   RGB data compressing 4x4 blocks in 8 bytes. Ideal for typical color images with full opacity.
  * - BC3:   RGBA data compressing 4x4 blocks into 16 bytes. Ideal for color images with alpha.
- * 
+ *
  * BCn formats require input image dimension to be powers of two and be at least 4x4. This is enforced at conversion
  * time by padding the image.
  */

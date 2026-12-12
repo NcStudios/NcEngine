@@ -1,6 +1,6 @@
 /**
  * @file AsyncDispatcher.h
- * @copyright Jaremie Romer and McCallister Romer 2025
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -15,14 +15,14 @@ class AsyncDispatcher
         explicit AsyncDispatcher(tf::Executor* executor);
 
         /** @brief Run a function asynchronously, returning the eventual result in a std::future. */
-        template<class F>
+        template <class F>
         auto Async(F&& f) const -> std::future<std::invoke_result_t<std::decay_t<F>>>
         {
             return m_executor->async(std::forward<F>(f));
         }
 
         /** @brief Run a function asynchronously without returning the result. */
-        template<class F>
+        template <class F>
         void SilentAsync(F&& f) const
         {
             m_executor->silent_async(std::forward<F>(f));

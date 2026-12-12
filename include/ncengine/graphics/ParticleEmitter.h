@@ -1,6 +1,6 @@
 /**
  * @file ParticleEmitter.h
- * @copyright Jaremie Romer and McCallister Romer 2024
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -21,61 +21,59 @@ class ParticleSubsystem;
 /** @brief Describes particle emission behavior for a ParticleEmitter. */
 struct ParticleEmissionInfo
 {
-    unsigned maxParticleCount = 100u;
-    unsigned initialEmissionCount = 0u;
-    unsigned periodicEmissionCount = 0u;
-    float periodicEmissionFrequency = 0.0f;
+        unsigned maxParticleCount = 100u;
+        unsigned initialEmissionCount = 0u;
+        unsigned periodicEmissionCount = 0u;
+        float periodicEmissionFrequency = 0.0f;
 };
 
 /** @brief Describes initial particle properties. */
 struct ParticleInitInfo
 {
-    float lifetime = 5.0f;
-    Vector3 positionMin = Vector3::Zero();
-    Vector3 positionMax = Vector3::Zero();
-    float rotationMin = 0.0f;
-    float rotationMax = 0.0f;
-    float scaleMin = 1.0f;
-    float scaleMax = 1.0f;
+        float lifetime = 5.0f;
+        Vector3 positionMin = Vector3::Zero();
+        Vector3 positionMax = Vector3::Zero();
+        float rotationMin = 0.0f;
+        float rotationMax = 0.0f;
+        float scaleMin = 1.0f;
+        float scaleMax = 1.0f;
 };
 
 /** @brief Describes particle motion over time. */
 struct ParticleKinematicInfo
 {
-    Vector3 velocityMin = Vector3::Zero();
-    Vector3 velocityMax = Vector3::Zero();
-    float velocityOverTimeFactor = 0.0f;
-    float rotationMin = 0.0f;
-    float rotationMax = 0.0f;
-    float rotationOverTimeFactor = 0.0f;
-    float scaleOverTimeFactor = 0.0f;
+        Vector3 velocityMin = Vector3::Zero();
+        Vector3 velocityMax = Vector3::Zero();
+        float velocityOverTimeFactor = 0.0f;
+        float rotationMin = 0.0f;
+        float rotationMax = 0.0f;
+        float rotationOverTimeFactor = 0.0f;
+        float scaleOverTimeFactor = 0.0f;
 };
 
 /** @brief Describes particle color properties. */
 struct ParticleColorInfo
 {
-    Gradient start = Gradient{Color::White()}; ///> gradient initial color is randomly selected from
-    Gradient end = Gradient{Color::White()};   ///> gradient final color is randomly selected from
-    CurveType colorCurve = CurveType::Linear;  ///> curve describing how RGB values change over time
-    CurveType alphaCurve = CurveType::Linear;  ///> curve describing how alpha values change over time
+        Gradient start = Gradient{Color::White()}; ///> gradient initial color is randomly selected from
+        Gradient end = Gradient{Color::White()};   ///> gradient final color is randomly selected from
+        CurveType colorCurve = CurveType::Linear;  ///> curve describing how RGB values change over time
+        CurveType alphaCurve = CurveType::Linear;  ///> curve describing how alpha values change over time
 };
 
 /** @brief Settings for a ParticleEmitter. */
 struct ParticleInfo
 {
-    ParticleEmissionInfo emission = ParticleEmissionInfo{};
-    ParticleInitInfo init = ParticleInitInfo{};
-    ParticleKinematicInfo kinematic = ParticleKinematicInfo{};
-    ParticleColorInfo color = ParticleColorInfo{};
+        ParticleEmissionInfo emission = ParticleEmissionInfo{};
+        ParticleInitInfo init = ParticleInitInfo{};
+        ParticleKinematicInfo kinematic = ParticleKinematicInfo{};
+        ParticleColorInfo color = ParticleColorInfo{};
 };
 
 /** @brief Component for creating particle effects. */
 class ParticleEmitter
 {
     public:
-        ParticleEmitter(Entity entity,
-                        const asset::TextureView& texture,
-                        const ParticleInfo& info = {});
+        ParticleEmitter(Entity entity, const asset::TextureView& texture, const ParticleInfo& info = {});
 
         ParticleEmitter(ParticleEmitter&& other) noexcept
             : m_self{std::exchange(other.m_self, Entity::Null())},
@@ -103,14 +101,23 @@ class ParticleEmitter
         }
 
         /** @name General Functions */
-        auto GetEntity() const -> Entity { return m_self; }
+        auto GetEntity() const -> Entity
+        {
+            return m_self;
+        }
 
         /** @name Texture Functions */
-        auto GetTexture() const noexcept -> const asset::TextureView& { return m_texture; }
+        auto GetTexture() const noexcept -> const asset::TextureView&
+        {
+            return m_texture;
+        }
         void SetTexture(const asset::TextureView& texture);
 
         /** @name ParticleInfo Functions */
-        auto GetInfo() const noexcept -> const ParticleInfo& { return m_info; }
+        auto GetInfo() const noexcept -> const ParticleInfo&
+        {
+            return m_info;
+        }
         void SetInfo(const ParticleInfo& info);
 
         /** @brief Emit count number of particles, saturating at maxParticleCount. */

@@ -1,12 +1,12 @@
 /**
  * @file ShapeBuilder.h
- * @copyright Jaremie Romer and McCallister Romer 2025
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
 #include "ncengine/asset/AssetViews.h"
-#include "ncengine/physics/Shape.h"
 #include "ncengine/physics/CookedShape.h"
+#include "ncengine/physics/Shape.h"
 #include "ncmath/Quaternion.h"
 
 #include <memory>
@@ -19,10 +19,10 @@ using SubShapeIndex = uint32_t;
 /** @brief Describes a SubShape to be added to a compound shape. */
 struct SubShapeInfo
 {
-    Shape shape = Shape::MakeBox();               ///< subshape info; supported types depend on mutable/static build option
-    Vector3 position = Vector3::Zero();           ///< local position of the subshape
-    Quaternion rotation = Quaternion::Identity(); ///< local rotation of the subshape
-    uint32_t userData = 0;                        ///< optional data for the subshape
+        Shape shape = Shape::MakeBox();               ///< subshape info; supported types depend on mutable/static build option
+        Vector3 position = Vector3::Zero();           ///< local position of the subshape
+        Quaternion rotation = Quaternion::Identity(); ///< local rotation of the subshape
+        uint32_t userData = 0;                        ///< optional data for the subshape
 };
 
 /**
@@ -39,7 +39,7 @@ auto CreateStaticCompoundShape(std::span<const SubShapeInfo> shapes) -> CookedSh
 
 /**
  * @brief Interface for modifying a mutable CompoundShape.
- * 
+ *
  * Mutable CompoundShapes trade some query performance for the ability to be modified after cooking. The builder
  * applies modifications directly to the provided CookedShape, holding a strong reference to it. Modification is
  * only supported for untransformed shapes (cooking must be done with identity position, rotation, and scale).
@@ -73,13 +73,10 @@ class CompoundShapeBuilder
         void RemoveSubShape(SubShapeIndex index);
 
         /** @brief Update the position and rotation of a SubShape. */
-        void ModifySubShape(SubShapeIndex index,
-                            const Vector3& position,
-                            const Quaternion& rotation);
+        void ModifySubShape(SubShapeIndex index, const Vector3& position, const Quaternion& rotation);
 
         /** @brief Replace the SubShape matching shapeId (user data will be unchanged). */
-        void ReplaceSubShape(SubShapeIndex index,
-                             const SubShapeInfo& info);
+        void ReplaceSubShape(SubShapeIndex index, const SubShapeInfo& info);
 
         /** @brief Update internal COM offsets, if the shape has been modified significantly. */
         void RecalculateCenterOfMass();

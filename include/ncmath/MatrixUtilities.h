@@ -1,20 +1,20 @@
 /**
  * @file MatrixUtilities.h
- * @copyright Jaremie Romer and McCallister Romer 2024
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
-#include "ncmath/Vector.h"
-#include "ncmath/Quaternion.h"
 #include "DirectXMath.h"
+#include "ncmath/Quaternion.h"
+#include "ncmath/Vector.h"
 
 namespace nc
 {
 struct DecomposedMatrixXM
 {
-    DirectX::XMVECTOR scale;
-    DirectX::XMVECTOR rotation;
-    DirectX::XMVECTOR position;
+        DirectX::XMVECTOR scale;
+        DirectX::XMVECTOR rotation;
+        DirectX::XMVECTOR position;
 };
 
 inline auto ToVector3(DirectX::FXMVECTOR in) noexcept -> Vector3
@@ -95,25 +95,16 @@ inline DirectX::XMMATRIX ToRotMatrix(const Vector3& a, float r)
     return DirectX::XMMatrixRotationAxis(ToXMVector(a), r);
 }
 
-inline auto ComposeMatrix(DirectX::FXMVECTOR scale,
-                          DirectX::FXMVECTOR rotation,
-                          DirectX::FXMVECTOR position) -> DirectX::XMMATRIX
+inline auto ComposeMatrix(DirectX::FXMVECTOR scale, DirectX::FXMVECTOR rotation, DirectX::FXMVECTOR position) -> DirectX::XMMATRIX
 {
-    auto matrix = DirectX::XMMatrixScalingFromVector(scale) *
-                  DirectX::XMMatrixRotationQuaternion(rotation);
+    auto matrix = DirectX::XMMatrixScalingFromVector(scale) * DirectX::XMMatrixRotationQuaternion(rotation);
     matrix.r[3] = position;
     return matrix;
 }
 
-inline auto ComposeMatrix(const Vector3& scale,
-                          const Quaternion& rotation,
-                          const Vector3& position) -> DirectX::XMMATRIX
+inline auto ComposeMatrix(const Vector3& scale, const Quaternion& rotation, const Vector3& position) -> DirectX::XMMATRIX
 {
-    return ComposeMatrix(
-        ToXMVector(scale),
-        ToXMVector(rotation),
-        ToXMVectorHomogeneous(position)
-    );
+    return ComposeMatrix(ToXMVector(scale), ToXMVector(rotation), ToXMVectorHomogeneous(position));
 }
 
 inline float GetMaxScaleExtent(DirectX::FXMMATRIX matrix)

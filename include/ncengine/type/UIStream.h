@@ -8,32 +8,32 @@ namespace nc::type
 {
 namespace uistream::detail
 {
-    struct Range
-    {
-        static constexpr auto Default     = Vector2{-500.0f, 500.0f};
+struct Range
+{
+        static constexpr auto Default = Vector2{-500.0f, 500.0f};
         static constexpr auto Nonnegative = Vector2{0.0f, 500.0f};
-        static constexpr auto Position    = Vector2{-2000.0f, 2000.0f};
-        static constexpr auto Scale       = Vector2{0.0f, 1000.0f};
-        static constexpr auto Angle       = Vector2{-2.0f, 2.0f} * std::numbers::pi_v<float>;
-    };
+        static constexpr auto Position = Vector2{-2000.0f, 2000.0f};
+        static constexpr auto Scale = Vector2{0.0f, 1000.0f};
+        static constexpr auto Angle = Vector2{-2.0f, 2.0f} * std::numbers::pi_v<float>;
+};
 
-    struct StreamState
-    {
+struct StreamState
+{
         PropertyBase currentPropertyBase = PropertyBase{};
         int calls = 0;
         bool hasWrittenValue = false;
-    };
 };
+}; // namespace uistream::detail
 
 /** Serializes types into ImGui controls. Inputs must be registered types (see type/Type.h). */
 class UIStream
 {
-    using StreamState = uistream::detail::StreamState;
-    using Range = uistream::detail::Range;
+        using StreamState = uistream::detail::StreamState;
+        using Range = uistream::detail::Range;
 
     public:
         /** Render UI control for a type. */
-        template<class T>
+        template <class T>
         static void Draw(T& obj);
 
         /** Reset stream state. */
@@ -58,18 +58,17 @@ class UIStream
         static void Draw(nc::Vector3& obj);
 };
 
-template<class T>
+template <class T>
 void UIStream::Draw(T& obj)
 {
     ++m_state.calls;
     ImGui::Text(Type<T>::name);
 
-    if constexpr(Type<T>::propertyCount != 0)
+    if constexpr (Type<T>::propertyCount != 0)
     {
         using editor::ImGuiId;
         IMGUI_SCOPE(ImGuiId, m_state.calls);
-        ForEachMember<T>([&state = m_state, &obj](auto&& property)
-        {
+        ForEachMember<T>([&state = m_state, &obj](auto&& property) {
             state.currentPropertyBase = property;
             Draw(obj.*(property.member));
         });
@@ -104,10 +103,14 @@ inline auto UIStream::CurrentPropertyName() noexcept
 inline auto UIStream::GetRange() noexcept -> Vector2
 {
     const auto flags = m_state.currentPropertyBase.flags;
-    if(flags & PropertyFlags::Position)    return Range::Position;
-    if(flags & PropertyFlags::Scale)       return Range::Scale;
-    if(flags & PropertyFlags::Angles)      return Range::Angle;
-    if(flags & PropertyFlags::Nonnegative) return Range::Nonnegative;
+    if (flags & PropertyFlags::Position)
+        return Range::Position;
+    if (flags & PropertyFlags::Scale)
+        return Range::Scale;
+    if (flags & PropertyFlags::Angles)
+        return Range::Angle;
+    if (flags & PropertyFlags::Nonnegative)
+        return Range::Nonnegative;
     return Range::Default;
 }
 

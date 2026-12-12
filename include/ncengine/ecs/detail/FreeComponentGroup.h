@@ -20,16 +20,16 @@ class FreeComponentGroup
         FreeComponentGroup(const FreeComponentGroup&) = delete;
         FreeComponentGroup& operator=(const FreeComponentGroup&) = delete;
 
-        template<std::derived_from<FreeComponent> T, class... Args>
-        auto Add(Args&& ... args) -> T&;
+        template <std::derived_from<FreeComponent> T, class... Args>
+        auto Add(Args&&... args) -> T&;
 
-        template<std::derived_from<FreeComponent> T>
+        template <std::derived_from<FreeComponent> T>
         auto Remove() -> bool;
 
-        template<std::derived_from<FreeComponent> T>
+        template <std::derived_from<FreeComponent> T>
         bool Contains() const noexcept;
 
-        template<std::derived_from<FreeComponent> T>
+        template <std::derived_from<FreeComponent> T>
         auto Get() const -> T&;
 
         void CommitStagedComponents();
@@ -41,8 +41,8 @@ class FreeComponentGroup
         std::set<size_t> m_toRemove;
 };
 
-template<std::derived_from<FreeComponent> T, class ... Args>
-auto FreeComponentGroup::Add(Args&& ... args) -> T&
+template <std::derived_from<FreeComponent> T, class... Args>
+auto FreeComponentGroup::Add(Args&&... args) -> T&
 {
     NC_ASSERT(!Contains<T>(), "Entity already has a component of this type");
     auto newComponent = std::make_unique<T>(std::forward<Args>(args)...);
@@ -51,12 +51,12 @@ auto FreeComponentGroup::Add(Args&& ... args) -> T&
     return out;
 }
 
-template<std::derived_from<FreeComponent> T>
+template <std::derived_from<FreeComponent> T>
 auto FreeComponentGroup::Remove() -> bool
 {
-    for(size_t i = 0; auto& component : m_components)
+    for (size_t i = 0; auto& component : m_components)
     {
-        if(dynamic_cast<T*>(component.get()))
+        if (dynamic_cast<T*>(component.get()))
         {
             m_toRemove.insert(i);
             return true;
@@ -68,40 +68,40 @@ auto FreeComponentGroup::Remove() -> bool
     return false;
 }
 
-template<std::derived_from<FreeComponent> T>
+template <std::derived_from<FreeComponent> T>
 bool FreeComponentGroup::Contains() const noexcept
 {
-    for(auto& item : m_components)
+    for (auto& item : m_components)
     {
         auto* ptr = dynamic_cast<T*>(item.get());
-        if(ptr)
+        if (ptr)
             return true;
     }
 
-    for(auto& item : m_toAdd)
+    for (auto& item : m_toAdd)
     {
         auto* ptr = dynamic_cast<T*>(item.get());
-        if(ptr)
+        if (ptr)
             return true;
     }
 
     return false;
 }
 
-template<std::derived_from<FreeComponent> T>
+template <std::derived_from<FreeComponent> T>
 auto FreeComponentGroup::Get() const -> T&
 {
-    for(auto& item : m_components)
+    for (auto& item : m_components)
     {
         auto* ptr = dynamic_cast<T*>(item.get());
-        if(ptr)
+        if (ptr)
             return *ptr;
     }
 
-    for(auto& item : m_toAdd)
+    for (auto& item : m_toAdd)
     {
         auto* ptr = dynamic_cast<T*>(item.get());
-        if(ptr)
+        if (ptr)
             return *ptr;
     }
 
@@ -110,7 +110,7 @@ auto FreeComponentGroup::Get() const -> T&
 
 inline void FreeComponentGroup::CommitStagedComponents()
 {
-    for(auto i : m_toRemove)
+    for (auto i : m_toRemove)
     {
         m_components.at(i) = std::move(m_components.back());
         m_components.pop_back();
@@ -118,7 +118,7 @@ inline void FreeComponentGroup::CommitStagedComponents()
 
     m_toRemove.clear();
 
-    for(auto& toAdd : m_toAdd)
+    for (auto& toAdd : m_toAdd)
     {
         m_components.push_back(std::move(toAdd));
     }
@@ -128,8 +128,6 @@ inline void FreeComponentGroup::CommitStagedComponents()
 
 inline auto FreeComponentGroup::IsPersistentGroup() -> bool
 {
-    return !m_components.empty()
-        ? m_components[0]->ParentEntity().IsPersistent()
-        : false;
+    return !m_components.empty() ? m_components[0]->ParentEntity().IsPersistent() : false;
 }
 } // namespace nc::ecs::detail

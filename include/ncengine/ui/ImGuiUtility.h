@@ -1,7 +1,7 @@
 /**
  * @file ImGuiUtility.h
- * @copyright Jaremie Romer and McCallister Romer 2025
- * 
+ * @copyright Jaremie Romer and McCallister Romer 2027
+ *
  * @note Unless otherwise noted, all functions in this file must only be called
  *       during UI rendering. Calls should be made only from within IUI::Draw()
  *       implementations or from ComponentHandler<T>::drawUI callbacks.
@@ -14,8 +14,8 @@
 
 #include "imgui.h"
 #include "ncmath/Color.h"
-#include "ncmath/Vector.h"
 #include "ncmath/Geometry.h"
+#include "ncmath/Vector.h"
 
 #include <algorithm>
 #include <functional>
@@ -25,7 +25,7 @@
 #include <string_view>
 
 /** @cond internal */
-#define IMGUI_SCOPE_UNIQUE_NAME_HELPER(name, lineNumber) name ## lineNumber
+#define IMGUI_SCOPE_UNIQUE_NAME_HELPER(name, lineNumber) name##lineNumber
 #define IMGUI_SCOPE_UNIQUE_NAME(name, lineNumber) IMGUI_SCOPE_UNIQUE_NAME_HELPER(name, lineNumber)
 /** @endcond */
 
@@ -43,19 +43,19 @@ constexpr auto g_minScale = 0.1f;
 constexpr auto g_maxScale = 1000.0f;
 
 /** @brief Create a top-level window. */
-template<class F>
+template <class F>
 void Window(const char* label, F&& drawContents);
 
 /** @brief Create a top-level window. */
-template<class F>
+template <class F>
 void Window(const char* label, ImGuiWindowFlags flags, F&& drawContents);
 
 /** @brief Create a child window. */
-template<class F>
+template <class F>
 void ChildWindow(const char* label, F&& drawContents);
 
 /** @brief Create a child window. */
-template<class F>
+template <class F>
 void ChildWindow(const char* label, ImGuiChildFlags flags, F&& drawContents);
 
 /** @brief Check if the current window background is clicked on. */
@@ -129,12 +129,12 @@ void SetTooltip(const char* text);
  * @tparam Get Callable compatible with `value_t (*)(object_t&)`.
  * @tparam Set Callable compatible with `void (*)(object_t&, value_t&).
  */
-template<class Getter, class Setter>
+template <class Getter, class Setter>
 struct Property
 {
-    Getter get;
-    Setter set;
-    const char* name = "";
+        Getter get;
+        Setter set;
+        const char* name = "";
 };
 
 /**
@@ -144,7 +144,7 @@ struct Property
  * @param widget The widget function to call.
  * @param args Arguments to `widget`, excluding initial value and name args.
  * @return A bool indicating whether values were modified through the widget.
- * 
+ *
  * Invoke a widget function with a Property instead of a direct value. `property`
  * supplies both a value and name for `widget`, so `args` should only contain
  * any additional arguments required by `widget`. On write, `property.set` is
@@ -153,11 +153,11 @@ struct Property
 auto PropertyWidget(const auto& property, auto& instance, auto&& widget, auto&&... args) -> bool;
 
 /** @brief Introduce a drag and drop source with item as its payload. */
-template<class T>
+template <class T>
 void DragAndDropSource(T* item);
 
 /** @brief Introduce a drag and drop target that can accept a payload of type T*. */
-template<class T, std::invocable<T*> F>
+template <class T, std::invocable<T*> F>
 void DragAndDropTarget(F&& func);
 
 /** @brief UI layout helper for spacing. */
@@ -172,53 +172,104 @@ void SeparatorSpaced();
 /** @brief RAII wrapper for scoped uids. */
 struct ImGuiId
 {
-    explicit ImGuiId(const char* id) { ImGui::PushID(id); }
-    explicit ImGuiId(int id)         { ImGui::PushID(id); }
-    ~ImGuiId() noexcept              { ImGui::PopID();    }
+        explicit ImGuiId(const char* id)
+        {
+            ImGui::PushID(id);
+        }
+        explicit ImGuiId(int id)
+        {
+            ImGui::PushID(id);
+        }
+        ~ImGuiId() noexcept
+        {
+            ImGui::PopID();
+        }
 };
 
 /** @brief RAII wrapper for scoped indentation. */
 struct Indent
 {
-    explicit Indent()  { ImGui::Indent(); }
-    ~Indent() noexcept { ImGui::Unindent(); }
+        explicit Indent()
+        {
+            ImGui::Indent();
+        }
+        ~Indent() noexcept
+        {
+            ImGui::Unindent();
+        }
 };
 
 /** @brief RAII wrapper for scoped style color. */
 struct StyleColor
 {
-    explicit StyleColor(ImGuiCol index, ImU32 col)          { ImGui::PushStyleColor(index, col); }
-    explicit StyleColor(ImGuiCol index, const ImVec4& col)  { ImGui::PushStyleColor(index, col); }
-    explicit StyleColor(ImGuiCol index, const Vector4& col) { ImGui::PushStyleColor(index, col); }
-    ~StyleColor() noexcept                                  { ImGui::PopStyleColor();            }
+        explicit StyleColor(ImGuiCol index, ImU32 col)
+        {
+            ImGui::PushStyleColor(index, col);
+        }
+        explicit StyleColor(ImGuiCol index, const ImVec4& col)
+        {
+            ImGui::PushStyleColor(index, col);
+        }
+        explicit StyleColor(ImGuiCol index, const Vector4& col)
+        {
+            ImGui::PushStyleColor(index, col);
+        }
+        ~StyleColor() noexcept
+        {
+            ImGui::PopStyleColor();
+        }
 };
 
 /** @brief RAII wrapper for scoped style var. */
 struct StyleVar
 {
-    explicit StyleVar(ImGuiStyleVar index, const ImVec2& value) { ImGui::PushStyleVar(index, value); }
-    ~StyleVar() noexcept                                        { ImGui::PopStyleVar();              }
+        explicit StyleVar(ImGuiStyleVar index, const ImVec2& value)
+        {
+            ImGui::PushStyleVar(index, value);
+        }
+        ~StyleVar() noexcept
+        {
+            ImGui::PopStyleVar();
+        }
 };
 
 /** @brief RAII wrapper for ui font. */
 struct StyleFont
 {
-    explicit StyleFont(ImFont* font) { ImGui::PushFont(font); }
-    ~StyleFont() noexcept            { ImGui::PopFont();      }
+        explicit StyleFont(ImFont* font)
+        {
+            ImGui::PushFont(font);
+        }
+        ~StyleFont() noexcept
+        {
+            ImGui::PopFont();
+        }
 };
 
 /** @brief RAII wrapper for scoped item width. */
 struct ItemWidth
 {
-    explicit ItemWidth(float itemWidth) { ImGui::PushItemWidth(itemWidth); }
-    ~ItemWidth() noexcept               { ImGui::PopItemWidth();           }
+        explicit ItemWidth(float itemWidth)
+        {
+            ImGui::PushItemWidth(itemWidth);
+        }
+        ~ItemWidth() noexcept
+        {
+            ImGui::PopItemWidth();
+        }
 };
 
 /** @brief RAII wrapper for conditionally disabling widgets within a scope. */
 struct DisableIf
 {
-    explicit DisableIf(bool condition) { ImGui::BeginDisabled(condition); }
-    ~DisableIf() noexcept              { ImGui::EndDisabled();            }
+        explicit DisableIf(bool condition)
+        {
+            ImGui::BeginDisabled(condition);
+        }
+        ~DisableIf() noexcept
+        {
+            ImGui::EndDisabled();
+        }
 };
 
 /** @brief Check if the UI is currently using keyboard events.
@@ -235,7 +286,7 @@ inline auto IsCapturingMouse() -> bool
     return ImGui::GetIO().WantCaptureMouse;
 }
 
-template<class F>
+template <class F>
 void Window(const char* label, ImGuiWindowFlags flags, F&& drawContents)
 {
     if (ImGui::Begin(label, nullptr, flags))
@@ -246,13 +297,13 @@ void Window(const char* label, ImGuiWindowFlags flags, F&& drawContents)
     ImGui::End();
 }
 
-template<class F>
+template <class F>
 void Window(const char* label, F&& drawContents)
 {
     Window(label, ImGuiWindowFlags_None, std::forward<F>(drawContents));
 }
 
-template<class F>
+template <class F>
 void ChildWindow(const char* label, ImGuiChildFlags flags, F&& drawContents)
 {
     if (ImGui::BeginChild(label, {0, 0}, flags))
@@ -263,7 +314,7 @@ void ChildWindow(const char* label, ImGuiChildFlags flags, F&& drawContents)
     ImGui::EndChild();
 }
 
-template<class F>
+template <class F>
 void ChildWindow(const char* label, F&& drawContents)
 {
     if (ImGui::BeginChild(label, {0, 0}, true))
@@ -289,7 +340,7 @@ inline void SameLineSpaced()
 inline void SameLineRightAligned(float itemWidth)
 {
     const auto availableWidth = ImGui::GetContentRegionAvail().x;
-    itemWidth += + ImGui::GetStyle().FramePadding.x * 2.0f;
+    itemWidth += +ImGui::GetStyle().FramePadding.x * 2.0f;
     ImGui::SameLine(ImGui::GetCursorPosX() + availableWidth - itemWidth);
 }
 
@@ -459,10 +510,7 @@ inline auto Combobox(std::string& value, const char* label, std::span<const std:
 {
     if (ImGui::BeginCombo(label, value.c_str()))
     {
-        const auto selected = std::ranges::find_if(items, [](const auto& text)
-        {
-            return ImGui::Selectable(text.data());
-        });
+        const auto selected = std::ranges::find_if(items, [](const auto& text) { return ImGui::Selectable(text.data()); });
 
         ImGui::EndCombo();
 
@@ -480,8 +528,7 @@ inline auto FilteredCombobox(std::string& value, const char* label, std::span<co
 {
     if (ImGui::BeginCombo(label, value.c_str()))
     {
-        const auto selected = std::ranges::find_if(items, [&disableIf](const auto& text)
-        {
+        const auto selected = std::ranges::find_if(items, [&disableIf](const auto& text) {
             IMGUI_SCOPE(DisableIf, disableIf(text));
             return ImGui::Selectable(text.data());
         });
@@ -502,12 +549,12 @@ namespace internal
 {
 struct InputTextCallbackUserData
 {
-    std::string* string;
+        std::string* string;
 };
 
 inline auto InputTextCallback(ImGuiInputTextCallbackData* data) -> int
 {
-    if(data->EventFlag == ImGuiInputTextFlags_CallbackResize)
+    if (data->EventFlag == ImGuiInputTextFlags_CallbackResize)
     {
         InputTextCallbackUserData* userData = static_cast<InputTextCallbackUserData*>(data->UserData);
         auto* str = userData->string;
@@ -528,8 +575,7 @@ inline auto InputText(std::string& text, const char* label) -> bool
 
 auto SelectableWidget(bool selected, const ImVec2& size, auto&& widget) -> bool
 {
-    static constexpr auto flags = ImGuiSelectableFlags_AllowDoubleClick |
-                                  ImGuiSelectableFlags_AllowOverlap;
+    static constexpr auto flags = ImGuiSelectableFlags_AllowDoubleClick | ImGuiSelectableFlags_AllowOverlap;
     auto clicked = false;
     if (ImGui::Selectable("##select", selected, flags, size))
         clicked = true;
@@ -557,10 +603,10 @@ auto PropertyWidget(const auto& property, auto& instance, auto&& widget, auto&&.
     return false;
 }
 
-template<class T>
+template <class T>
 void DragAndDropSource(T* item)
 {
-    if(ImGui::BeginDragDropSource(ImGuiDragDropFlags_None))
+    if (ImGui::BeginDragDropSource(ImGuiDragDropFlags_None))
     {
         ImGui::SetDragDropPayload(type::Type<T>::name, item, sizeof(T));
         ImGui::Text(type::Type<T>::name);
@@ -568,12 +614,12 @@ void DragAndDropSource(T* item)
     }
 }
 
-template<class T, std::invocable<T*> F>
+template <class T, std::invocable<T*> F>
 void DragAndDropTarget(F&& func)
 {
-    if(ImGui::BeginDragDropTarget())
+    if (ImGui::BeginDragDropTarget())
     {
-        if(const auto* payload = ImGui::AcceptDragDropPayload(type::Type<T>::name))
+        if (const auto* payload = ImGui::AcceptDragDropPayload(type::Type<T>::name))
         {
             func(static_cast<std::add_pointer_t<T>>(payload->Data));
         }

@@ -177,4 +177,3 @@ void Acquire();
 } // namespace texture
 
 } // namespace nc::sample
-

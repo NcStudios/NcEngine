@@ -1,6 +1,6 @@
 /**
  * @file TaskFwd.h
- * @copyright Jaremie Romer and McCallister Romer 2024
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -8,7 +8,7 @@
 
 namespace nc::task
 {
-template<class Phase>
+template <class Phase>
 class TaskGraph;
 
 class AsyncDispatcher;

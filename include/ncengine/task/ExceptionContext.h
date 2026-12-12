@@ -1,6 +1,6 @@
 /**
  * @file ExceptionContext.h
- * @copyright Jaremie Romer and McCallister Romer 2024
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
@@ -21,7 +21,7 @@ class ExceptionContext : StableAddress
         void StoreException(std::exception_ptr e)
         {
             auto lock = std::lock_guard{m_mutex};
-            if(m_exception)
+            if (m_exception)
             {
                 return;
             }
@@ -35,7 +35,7 @@ class ExceptionContext : StableAddress
          */
         void ThrowIfExceptionStored()
         {
-            if(m_exception)
+            if (m_exception)
             {
                 auto e = std::exchange(m_exception, nullptr);
                 std::rethrow_exception(e);
@@ -54,27 +54,26 @@ class ExceptionContext : StableAddress
  * @param func The callable to guard.
  * @return A lambda wrapping the callable or the callable itself, depending on the noexcept
  *         specification of func.
- * 
+ *
  * Individual tasks added through TaskGraph::Add() are automatically guarded if they do not
  * satisfy std::is_nothrow_invocable. Explicit task guarding is needed only on tasks placed
  * in a tf::Taskflow that will be later composed into the primary TaskGraph.
  */
-template<std::invocable<> F>
+template <std::invocable<> F>
 auto Guard(ExceptionContext& context, F&& func)
 {
-    if constexpr(std::is_nothrow_invocable_v<F>)
+    if constexpr (std::is_nothrow_invocable_v<F>)
     {
         return std::forward<F>(func);
     }
     else
     {
-        return [func = std::forward<F>(func), &context]
-        {
+        return [func = std::forward<F>(func), &context] {
             try
             {
                 func();
             }
-            catch(const std::exception&)
+            catch (const std::exception&)
             {
                 context.StoreException(std::current_exception());
             }

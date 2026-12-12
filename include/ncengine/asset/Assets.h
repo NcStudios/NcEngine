@@ -1,6 +1,6 @@
 /**
  * @file Assets.h
- * @copyright Jaremie Romer and McCallister Romer 2025
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 
 #pragma once
@@ -15,7 +15,7 @@ namespace nc::asset
 struct Texture;
 /** Assets must be loaded before dependent objects are created and should be unloaded only
  *  when they are no longer in use.
- * 
+ *
  *  Paths should be relative to directories specified in the config. Passing true for isExternal
  *  allows paths to be absolute or relative to the executable. Duplicate loads are ignored. */
 
@@ -43,9 +43,9 @@ void UnloadAllConvexHullAssets();
 auto AcquireConvexHullAsset(const std::string& path) -> ConvexHullView;
 auto AcquireConvexHullAsset(AssetId id) -> ConvexHullView;
 
-/** Supported file types: .nca 
-*  @note Unloading textures invalidates all CubeMapViews. It is intended
-*  to be done on scene change. */
+/** Supported file types: .nca
+ *  @note Unloading textures invalidates all CubeMapViews. It is intended
+ *  to be done on scene change. */
 bool LoadCubeMapAsset(const std::string& path);
 bool LoadCubeMapAssets(std::span<const std::string> paths);
 bool UnloadCubeMapAsset(const std::string& paths);
@@ -53,7 +53,7 @@ void UnloadAllCubeMapAssets();
 auto AcquireCubeMapAsset(const std::string& path) -> CubeMapView;
 auto AcquireCubeMapAsset(AssetId id) -> CubeMapView;
 
-/** Supported file types: .nca 
+/** Supported file types: .nca
  *  @note Unloading meshes invalidates all MeshViews. It is intended
  *  to be done on scene change. */
 bool LoadMeshAsset(const std::string& path);
@@ -69,17 +69,13 @@ auto AcquireMeshAsset(AssetId id) -> MeshView;
 bool LoadTextureAsset(const std::string& path);
 bool LoadTextureAssets(std::span<const std::string> paths);
 bool LoadTextureFromMemory(const std::string& key, Texture texture);
-bool LoadTextureFromRGBA(const std::string& key,
-                         std::span<const uint8_t> rgbaData,
-                         uint32_t width,
-                         uint32_t height,
-                         TextureFormat format = TextureFormat::RGBA8_UNORM);
+bool LoadTextureFromRGBA(const std::string& key, std::span<const uint8_t> rgbaData, uint32_t width, uint32_t height, TextureFormat format = TextureFormat::RGBA8_UNORM);
 bool UnloadTextureAsset(const std::string& path);
 void UnloadAllTextureAssets();
 auto AcquireTextureAsset(const std::string& path) -> TextureView;
 auto AcquireTextureAsset(AssetId id) -> TextureView;
 
-/** Supported file types: .nca 
+/** Supported file types: .nca
  *  @note Unloading skeletal animations invalidates all SkeletalAnimations. It is intended
  *  to be done on scene change. */
 bool LoadSkeletalAnimationAsset(const std::string& path);

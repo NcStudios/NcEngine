@@ -1,13 +1,13 @@
 /**
  * @file TaskGraph.h
- * @copyright Jaremie Romer and McCallister Romer 2024
+ * @copyright Jaremie Romer and McCallister Romer 2027
  */
 #pragma once
 
 #include "ExceptionContext.h"
 
-#include "taskflow/taskflow.hpp"
 #include "ncutility/NcError.h"
+#include "taskflow/taskflow.hpp"
 
 #include <vector>
 
@@ -16,22 +16,22 @@ namespace nc::task
 /** @brief Context object holding a TaskGraph's state. */
 struct TaskGraphContext : StableAddress
 {
-    tf::Taskflow graph;
-    ExceptionContext exceptionContext;
-    std::vector<std::unique_ptr<tf::Taskflow>> storage;
+        tf::Taskflow graph;
+        ExceptionContext exceptionContext;
+        std::vector<std::unique_ptr<tf::Taskflow>> storage;
 };
 
 /** @brief Task state for an item scheduled on a TaskGraph. */
 struct Task
 {
-    tf::Task task;
-    size_t id;
-    std::vector<size_t> predecessors;
-    std::vector<size_t> successors;
+        tf::Task task;
+        size_t id;
+        std::vector<size_t> predecessors;
+        std::vector<size_t> successors;
 };
 
 /** @brief Task graph interface for building a TaskGraphContext with Module tasks. */
-template<class Phase>
+template <class Phase>
 class TaskGraph
 {
     public:
@@ -47,12 +47,8 @@ class TaskGraph
          * @note If func doesn't satisfy std::is_nothrow_invocable, it will be
          *       wrapped with a call to task::Guard().
          */
-        template<std::invocable<> F>
-        auto Add(size_t id,
-                 std::string_view name,
-                 F&& func,
-                 std::vector<size_t> predecessors = {},
-                 std::vector<size_t> successors = {}) -> tf::Task
+        template <std::invocable<> F>
+        auto Add(size_t id, std::string_view name, F&& func, std::vector<size_t> predecessors = {}, std::vector<size_t> successors = {}) -> tf::Task
         {
             return Schedule(id, Emplace(name, std::forward<F>(func)), std::move(predecessors), std::move(successors));
         }
@@ -69,11 +65,7 @@ class TaskGraph
          *       wrapped with task::Guard() to delay throwing until execution
          *       has finished.
          */
-        auto Add(size_t id,
-                 std::string_view name,
-                 std::unique_ptr<tf::Taskflow> graph,
-                 std::vector<size_t> predecessors = {},
-                 std::vector<size_t> successors = {}) -> tf::Task
+        auto Add(size_t id, std::string_view name, std::unique_ptr<tf::Taskflow> graph, std::vector<size_t> predecessors = {}, std::vector<size_t> successors = {}) -> tf::Task
         {
             NC_ASSERT(graph != nullptr, "Task graph should not be null.");
             return Schedule(id, Emplace(name, std::move(graph)), std::move(predecessors), std::move(successors));
@@ -108,7 +100,7 @@ class TaskGraph
             return m_tasks.emplace_back(handle, id, std::move(predecessors), std::move(successors)).task;
         }
 
-        template<std::invocable<> F>
+        template <std::invocable<> F>
         auto Emplace(std::string_view name, F&& func) -> tf::Task
         {
             return m_ctx->graph.emplace(Guard(m_ctx->exceptionContext, std::forward<F>(func))).name(name.data());
