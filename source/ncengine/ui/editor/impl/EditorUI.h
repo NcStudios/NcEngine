@@ -1,20 +1,15 @@
 #pragma once
 
 #include "ui/editor/Editor.h"
+#include "windows/AssetBrowser.h"
 #include "windows/FpsOverlay.h"
 #include "windows/GizmoToolbar.h"
 #include "windows/Inspector.h"
 #include "windows/SceneGraph.h"
 #include "windows/dialogs/CreateEntityDialog.h"
-#include "windows/dialogs/SceneDialogs.h"
 #include "windows/dialogs/EnvironmentDialog.h"
 #include "windows/dialogs/PostProcessDialog.h"
-
-#include "ncengine/ecs/Ecs.h"
-#include "ncengine/module/ModuleProvider.h"
-
-#include <memory>
-#include <vector>
+#include "windows/dialogs/SceneDialogs.h"
 
 namespace nc::ui::editor
 {
@@ -29,6 +24,7 @@ class EditorUI
 
     private:
         SceneGraph m_sceneGraph;
+        AssetBrowser m_assetBrowser;
         Inspector m_inspector;
         bool m_open = false;
         ImTextureRef m_runtimeTextureTest;

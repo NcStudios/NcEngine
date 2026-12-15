@@ -1,38 +1,53 @@
 #include "EditorUI.h"
-#include "ui/editor/Editor.h"
-#include "ncengine/asset/NcAsset.h"
 #include "ncengine/Events.h"
-#include "ncengine/input/Input.h"
+#include "ncengine/asset/NcAsset.h"
 #include "ncengine/graphics/NcGraphics.h"
+#include "ncengine/input/Input.h"
 #include "ncengine/physics/NcPhysics.h"
 #include "ncengine/scene/NcScene.h"
 #include "ncengine/ui/ImGuiUtility.h"
 #include "ncengine/window/Window.h"
+#include "ui/editor/Editor.h"
 
 // Helper for setting up initial window layout:
 // Runs a block only the first time its seen by wrapping in an immediately
 // invoked lambda and storing an arbitrary result in a local static.
-#define RUN_ONCE(f) { [[maybe_unused]] static auto _ = [](){f; return true;}(); }
+#define RUN_ONCE(f)                                                                                                                                                                                                                            \
+    {                                                                                                                                                                                                                                          \
+        [[maybe_unused]] static auto _ = []() {                                                                                                                                                                                                \
+            f;                                                                                                                                                                                                                                 \
+            return true;                                                                                                                                                                                                                       \
+        }();                                                                                                                                                                                                                                   \
+    }
 
 namespace
 {
+constexpr auto g_initialAssetWidth = 350.0f;
 constexpr auto g_initialGraphWidth = 180.0f;
 constexpr auto g_initialInspectorWidth = 240.0f;
 constexpr auto g_pivotLeft = ImVec2{0.0f, 0.0f};
 constexpr auto g_pivotRight = ImVec2{1.0f, 0.0f};
 constexpr auto g_pivotCenter = ImVec2{0.5f, 0.0f};
-constexpr auto g_toolbarFlags = ImGuiWindowFlags_NoTitleBar |
-                                ImGuiWindowFlags_NoResize |
-                                ImGuiWindowFlags_NoMove |
-                                ImGuiWindowFlags_NoBackground;
+constexpr auto g_toolbarFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBackground;
 
-void WindowLayout(float width, ImVec2 pivot)
+void WindowLayout(float width, ImVec2 horizontalPivot, float verticalPivot = 0.f)
 {
     const auto windowDimensions = nc::window::GetDimensions();
     const auto screenExtent = nc::window::GetScreenExtent();
     const auto [xPadding, yPadding] = (windowDimensions - screenExtent) / 2.0f;
     const auto size = ImVec2{width, screenExtent.y / 2.0f};
-    const auto pos = ImVec2{xPadding + screenExtent.x * pivot.x - width * pivot.x, yPadding};
+    const auto pos = ImVec2{xPadding + screenExtent.x * horizontalPivot.x - width * horizontalPivot.x, verticalPivot + yPadding};
+    ImGui::SetNextWindowSize(size, ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowPos(pos, ImGuiCond_FirstUseEver);
+}
+
+void WindowLayout(float width, float height, ImVec2 horizontalPivot, float verticalPivot = 0.f)
+{
+    const auto windowDimensions = nc::window::GetDimensions();
+    const auto screenExtent = nc::window::GetScreenExtent();
+    const auto [xPadding, yPadding] = (windowDimensions - screenExtent) / 2.0f;
+    const auto size = ImVec2{width, height};
+    const auto pos = ImVec2{xPadding + screenExtent.x * horizontalPivot.x - width * horizontalPivot.x, verticalPivot + yPadding};
     ImGui::SetNextWindowSize(size, ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowPos(pos, ImGuiCond_FirstUseEver);
 }
@@ -64,6 +79,7 @@ namespace nc::ui::editor
 {
 EditorUI::EditorUI(EditorContext& ctx)
     : m_sceneGraph{ctx},
+      m_assetBrowser{ctx},
       m_createEntityDialog{ctx.world},
       m_newSceneDialog{ctx.modules.Get<NcScene>()},
       m_saveSceneDialog{ctx.world},
@@ -89,24 +105,30 @@ void EditorUI::Draw(EditorContext& ctx)
     auto& ncAsset = *ctx.modules.Get<asset::NcAsset>();
     switch (ctx.openState = ProcessInput(ctx.hotkeys, ncAsset))
     {
-        case OpenState::ClosePersisted: { return; }
-        case OpenState::OpenPersisted: { break; }
-        case OpenState::Opened: { break; }
-        case OpenState::Closed:
-        {
-            m_sceneGraph.OnClose(ctx);
-            return;
-        }
+    case OpenState::ClosePersisted: {
+        return;
+    }
+    case OpenState::OpenPersisted: {
+        break;
+    }
+    case OpenState::Opened: {
+        break;
+    }
+    case OpenState::Closed: {
+        m_sceneGraph.OnClose(ctx);
+        return;
+    }
     }
 
     DrawDialogs(ctx);
-
     RUN_ONCE(WindowLayout(g_initialGraphWidth, g_pivotLeft));
-    Window("Scene Graph", ImGuiWindowFlags_MenuBar, [&]()
-    {
+    Window("Scene Graph", ImGuiWindowFlags_MenuBar, [&]() {
         DrawMenu(ctx);
         m_sceneGraph.Draw(ctx, m_createEntityDialog);
     });
+
+    RUN_ONCE(WindowLayout(g_initialAssetWidth, nc::window::GetScreenExtent().y / 2.0f * 0.55f, g_pivotLeft, nc::window::GetScreenExtent().y * 0.5f));
+    Window("Asset Browser", ImGuiWindowFlags_MenuBar, [&]() { m_assetBrowser.Draw(ctx); });
 
     if (!ctx.selectedEntity.Valid())
     {
@@ -116,25 +138,19 @@ void EditorUI::Draw(EditorContext& ctx)
     if (m_toolbar.IsOpen())
     {
         RUN_ONCE(ToolbarLayout());
-        Window("Toolbar", g_toolbarFlags, [&]()
-        {
-            m_toolbar.DrawToolbar(ctx);
-        });
+        Window("Toolbar", g_toolbarFlags, [&]() { m_toolbar.DrawToolbar(ctx); });
     }
 
     m_toolbar.DrawGizmos(ctx);
 
     RUN_ONCE(WindowLayout(g_initialInspectorWidth, g_pivotRight));
-    Window("Inspector", [&]()
-    {
-        m_inspector.Draw(ctx, m_createEntityDialog);
-    });
+    Window("Inspector", [&]() { m_inspector.Draw(ctx, m_createEntityDialog); });
 }
 
 auto EditorUI::ProcessInput(const EditorHotkeys& hotkeys, asset::NcAsset& ncAsset) -> OpenState
 {
     auto state = OpenState::ClosePersisted;
-    if(KeyDown(hotkeys.toggleEditor))
+    if (KeyDown(hotkeys.toggleEditor))
     {
         m_open = !m_open;
         state = m_open ? OpenState::Opened : OpenState::Closed;

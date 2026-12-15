@@ -11,11 +11,14 @@ namespace nc::ui::editor
 {
 class NewSceneDialog : public ModalDialog
 {
-    static constexpr auto DialogSize = Vector2{370.0f, 128.0f};
+        static constexpr auto DialogSize = Vector2{370.0f, 128.0f};
 
     public:
         explicit NewSceneDialog(NcScene* ncScene) noexcept
-            : ModalDialog{DialogSize}, m_ncScene{ncScene} {}
+            : ModalDialog{DialogSize},
+              m_ncScene{ncScene}
+        {
+        }
 
         void Open()
         {
@@ -30,13 +33,16 @@ class NewSceneDialog : public ModalDialog
 
 class SaveSceneDialog : public ModalDialog
 {
-    static constexpr auto DialogSize = Vector2{350.0f, 400.0f};
-    static constexpr auto LayerInclusionAll = 0;
-    static constexpr auto LayerInclusionFilter = 1;
+        static constexpr auto DialogSize = Vector2{350.0f, 400.0f};
+        static constexpr auto LayerInclusionAll = 0;
+        static constexpr auto LayerInclusionFilter = 1;
 
     public:
         explicit SaveSceneDialog(ecs::Ecs world) noexcept
-            : ModalDialog{DialogSize}, m_world{world} {}
+            : ModalDialog{DialogSize},
+              m_world{world}
+        {
+        }
 
         void Open(asset::AssetMap assets);
         void Draw(const ImVec2& dimensions);
@@ -65,13 +71,17 @@ class SaveSceneDialog : public ModalDialog
 
 class LoadSceneDialog : public ModalDialog
 {
-    static constexpr auto DialogSize = Vector2{310.0f, 170.0f};
-    static constexpr auto OpenOverlayed = 0;
-    static constexpr auto OpenInNewScene = 1;
+        static constexpr auto DialogSize = Vector2{310.0f, 170.0f};
+        static constexpr auto OpenOverlayed = 0;
+        static constexpr auto OpenInNewScene = 1;
 
     public:
         explicit LoadSceneDialog(ecs::Ecs world, NcScene* ncScene) noexcept
-            : ModalDialog{DialogSize}, m_world{world}, m_ncScene{ncScene} {}
+            : ModalDialog{DialogSize},
+              m_world{world},
+              m_ncScene{ncScene}
+        {
+        }
 
         void Open();
         void Draw(const EditorContext& ctx);

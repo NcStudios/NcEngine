@@ -35,6 +35,10 @@ constexpr auto MeshesPathKey = "meshes_path"sv;
 constexpr auto ShadersPathKey = "shaders_path"sv;
 constexpr auto SkeletalAnimationsPathKey = "skeletal_animations_path"sv;
 constexpr auto TexturesPathKey = "textures_path"sv;
+constexpr auto ManifestPathKey = "manifest_path"sv;
+constexpr auto CodeGenerationNamespaceKey = "code_generation_namespace"sv;
+constexpr auto CodeGenerationOutputPathKey = "code_generation_output_path"sv;
+constexpr auto RawAssetsBasePathKey = "raw_assets_base_path"sv;
 
 // memory
 constexpr auto MaxRigidBodiesKey = "max_rigid_bodies"sv;
@@ -83,24 +87,30 @@ constexpr auto BufferFramesKey = "buffer_frames"sv;
 
 auto ValidateBufferFrames(unsigned frames)
 {
-    switch(frames)
+    switch (frames)
     {
-        case 16:   [[fallthrough]];
-        case 32:   [[fallthrough]];
-        case 64:   [[fallthrough]];
-        case 128:  [[fallthrough]];
-        case 512:  [[fallthrough]];
-        case 1024: [[fallthrough]];
-        case 2048: return true;
-        default:   return false;
+    case 16:
+        [[fallthrough]];
+    case 32:
+        [[fallthrough]];
+    case 64:
+        [[fallthrough]];
+    case 128:
+        [[fallthrough]];
+    case 512:
+        [[fallthrough]];
+    case 1024:
+        [[fallthrough]];
+    case 2048:
+        return true;
+    default:
+        return false;
     }
 }
 
 auto ValidatePhysicsSettings(const nc::config::PhysicsSettings& settings) -> bool
 {
-    return settings.velocitySteps >= 2u &&
-           settings.baumgarteStabilization >= 0.0f &&
-           settings.baumgarteStabilization <= 1.0f;
+    return settings.velocitySteps >= 2u && settings.baumgarteStabilization >= 0.0f && settings.baumgarteStabilization <= 1.0f;
 }
 
 auto TrimWhiteSpace(const std::string& str) -> std::string
@@ -132,11 +142,7 @@ auto ReadConfigMap(std::istream& stream) -> std::unordered_map<std::string, std:
             throw nc::NcError(fmt::format("Unexpected contents in config file: {}", line));
         }
 
-        map.emplace
-        (
-            TrimWhiteSpace(line.substr(0, delimPos)),
-            TrimWhiteSpace(line.substr(delimPos + 1))
-        );
+        map.emplace(TrimWhiteSpace(line.substr(0, delimPos)), TrimWhiteSpace(line.substr(delimPos + 1)));
     }
 
     return map;
@@ -155,7 +161,7 @@ auto ToArithmeticType(const std::string& str) -> T
     return out;
 }
 
-template<class T>
+template <class T>
 void ParseValueIfExists(T& out, std::string_view key, const std::unordered_map<std::string, std::string>& kvPairs)
 {
     const auto keyString = std::string{key};
@@ -206,6 +212,10 @@ auto BuildFromConfigMap(const std::unordered_map<std::string, std::string>& kvPa
         ParseValueIfExists(out.shadersPath, ShadersPathKey, kvPairs);
         ParseValueIfExists(out.skeletalAnimationsPath, SkeletalAnimationsPathKey, kvPairs);
         ParseValueIfExists(out.texturesPath, TexturesPathKey, kvPairs);
+        ParseValueIfExists(out.manifestPath, ManifestPathKey, kvPairs);
+        ParseValueIfExists(out.codeGenerationNamespace, CodeGenerationNamespaceKey, kvPairs);
+        ParseValueIfExists(out.codeGenerationOutputPath, CodeGenerationOutputPathKey, kvPairs);
+        ParseValueIfExists(out.rawAssetsBasePath, RawAssetsBasePathKey, kvPairs);
     }
     else if constexpr (std::same_as<Struct_t, nc::config::MemorySettings>)
     {
@@ -260,7 +270,7 @@ auto BuildFromConfigMap(const std::unordered_map<std::string, std::string>& kvPa
     return out;
 }
 
-template<class T>
+template <class T>
 void WriteKVPair(std::ostream& stream, std::string_view key, const T& value)
 {
     stream << key << '=' << value << '\n';
@@ -318,22 +328,19 @@ auto Load(const std::filesystem::path& path) -> Config
 auto Read(std::istream& stream) -> Config
 {
     const auto kvPairs = ::ReadConfigMap(stream);
-    return Config
-    {
-        ::BuildFromConfigMap<ProjectSettings>(kvPairs),
-        ::BuildFromConfigMap<EngineSettings>(kvPairs),
-        ::BuildFromConfigMap<AssetSettings>(kvPairs),
-        ::BuildFromConfigMap<MemorySettings>(kvPairs),
-        ::BuildFromConfigMap<GraphicsSettings>(kvPairs),
-        ::BuildFromConfigMap<PhysicsSettings>(kvPairs),
-        ::BuildFromConfigMap<AudioSettings>(kvPairs)
-    };
+    return Config{::BuildFromConfigMap<ProjectSettings>(kvPairs),
+                  ::BuildFromConfigMap<EngineSettings>(kvPairs),
+                  ::BuildFromConfigMap<AssetSettings>(kvPairs),
+                  ::BuildFromConfigMap<MemorySettings>(kvPairs),
+                  ::BuildFromConfigMap<GraphicsSettings>(kvPairs),
+                  ::BuildFromConfigMap<PhysicsSettings>(kvPairs),
+                  ::BuildFromConfigMap<AudioSettings>(kvPairs)};
 }
 
 void Save(const std::filesystem::path& path, const Config& config)
 {
     auto file = std::ofstream{path};
-    if(!file.is_open())
+    if (!file.is_open())
     {
         throw NcError{fmt::format("Failed to open config file: {}", path.string())};
     }
@@ -343,16 +350,19 @@ void Save(const std::filesystem::path& path, const Config& config)
 
 void Write(std::ostream& stream, const Config& config, bool writeSections)
 {
-    if (writeSections) stream << "[project_settings]\n";
+    if (writeSections)
+        stream << "[project_settings]\n";
     ::WriteKVPair(stream, ProjectNameKey, config.projectSettings.projectName);
 
-    if (writeSections) stream << "[engine_settings]\n";
+    if (writeSections)
+        stream << "[engine_settings]\n";
     ::WriteKVPair(stream, TimeStepKey, config.engineSettings.timeStep);
     ::WriteKVPair(stream, MaxTimeStepKey, config.engineSettings.maxTimeStep);
     ::WriteKVPair(stream, ThreadCountKey, config.engineSettings.threadCount);
     ::WriteKVPair(stream, BuildTasksOnInitKey, config.engineSettings.buildTasksOnInit);
 
-    if (writeSections) stream << "[asset_settings]\n";
+    if (writeSections)
+        stream << "[asset_settings]\n";
     ::WriteKVPair(stream, AudioClipsPathKey, config.assetSettings.audioClipsPath);
     ::WriteKVPair(stream, ConvexHullsKey, config.assetSettings.convexHullsPath);
     ::WriteKVPair(stream, CubeMapsPathKey, config.assetSettings.cubeMapsPath);
@@ -362,8 +372,13 @@ void Write(std::ostream& stream, const Config& config, bool writeSections)
     ::WriteKVPair(stream, ShadersPathKey, config.assetSettings.shadersPath);
     ::WriteKVPair(stream, SkeletalAnimationsPathKey, config.assetSettings.skeletalAnimationsPath);
     ::WriteKVPair(stream, TexturesPathKey, config.assetSettings.texturesPath);
+    ::WriteKVPair(stream, ManifestPathKey, config.assetSettings.manifestPath);
+    ::WriteKVPair(stream, CodeGenerationOutputPathKey, config.assetSettings.codeGenerationOutputPath);
+    ::WriteKVPair(stream, CodeGenerationNamespaceKey, config.assetSettings.codeGenerationNamespace);
+    ::WriteKVPair(stream, RawAssetsBasePathKey, config.assetSettings.rawAssetsBasePath);
 
-    if (writeSections) stream << "[memory_settings]\n";
+    if (writeSections)
+        stream << "[memory_settings]\n";
     ::WriteKVPair(stream, MaxRigidBodiesKey, config.memorySettings.maxRigidBodies);
     ::WriteKVPair(stream, MaxParticleEmittersKey, config.memorySettings.maxParticleEmitters);
     ::WriteKVPair(stream, MaxPointLightsKey, config.memorySettings.maxPointLights);
@@ -377,7 +392,8 @@ void Write(std::ostream& stream, const Config& config, bool writeSections)
     ::WriteKVPair(stream, MaxDirectionalLightsKey, config.memorySettings.maxDirectionalLights);
     ::WriteKVPair(stream, MaxBonesKey, config.memorySettings.maxBones);
 
-    if (writeSections) stream << "[physics_settings]\n";
+    if (writeSections)
+        stream << "[physics_settings]\n";
     ::WriteKVPair(stream, PhysicsEnabledKey, config.physicsSettings.enabled);
     ::WriteKVPair(stream, EnableNetworkRollback, config.physicsSettings.enableNetworkRollback);
     ::WriteKVPair(stream, TempAllocatorSizeKey, config.physicsSettings.tempAllocatorSize);
@@ -391,7 +407,8 @@ void Write(std::ostream& stream, const Config& config, bool writeSections)
     ::WriteKVPair(stream, TimeBeforeSleepKey, config.physicsSettings.timeBeforeSleep);
     ::WriteKVPair(stream, SleepThresholdKey, config.physicsSettings.sleepThreshold);
 
-    if (writeSections) stream << "[graphics_settings]\n";
+    if (writeSections)
+        stream << "[graphics_settings]\n";
     ::WriteKVPair(stream, GraphicsEnabledKey, config.graphicsSettings.enabled);
     ::WriteKVPair(stream, UseNativeResolutionKey, config.graphicsSettings.useNativeResolution);
     ::WriteKVPair(stream, LaunchInFullscreenKey, config.graphicsSettings.launchInFullscreen);
@@ -404,31 +421,19 @@ void Write(std::ostream& stream, const Config& config, bool writeSections)
     ::WriteKVPair(stream, InitialBatchSize, config.graphicsSettings.initialBatchSize);
     ::WriteKVPair(stream, UseValidationLayersKey, config.graphicsSettings.useValidationLayers);
 
-    if (writeSections) stream << "[audio_settings]\n";
+    if (writeSections)
+        stream << "[audio_settings]\n";
     ::WriteKVPair(stream, AudioEnabledKey, config.audioSettings.enabled);
     ::WriteKVPair(stream, BufferFramesKey, config.audioSettings.bufferFrames);
 }
 
 bool Validate(const Config& config)
 {
-    return (config.projectSettings.projectName != "") &&
-           (config.engineSettings.timeStep >= 0.0f) &&
-           (config.engineSettings.maxTimeStep > 0.0f) &&
-           (config.assetSettings.audioClipsPath != "") &&
-           (config.assetSettings.fontsPath != "") &&
-           (config.assetSettings.convexHullsPath != "") &&
-           (config.assetSettings.meshesPath != "") &&
-           (config.assetSettings.meshCollidersPath != "") &&
-           (config.assetSettings.shadersPath != "") &&
-           (config.assetSettings.texturesPath != "") &&
-           (config.assetSettings.cubeMapsPath != "") &&
-           (config.graphicsSettings.screenWidth != 0) &&
-           (config.graphicsSettings.screenHeight != 0) &&
-           (config.graphicsSettings.targetFPS != 0) &&
-           (config.graphicsSettings.antialiasing > 0) &&
-           (config.graphicsSettings.shadowMapResolution >= 128) &&
-           ValidatePhysicsSettings(config.physicsSettings) &&
-           ValidateBufferFrames(config.audioSettings.bufferFrames);
+    return (config.projectSettings.projectName != "") && (config.engineSettings.timeStep >= 0.0f) && (config.engineSettings.maxTimeStep > 0.0f) && (config.assetSettings.audioClipsPath != "") && (config.assetSettings.fontsPath != "") &&
+           (config.assetSettings.convexHullsPath != "") && (config.assetSettings.meshesPath != "") && (config.assetSettings.meshCollidersPath != "") && (config.assetSettings.shadersPath != "") && (config.assetSettings.texturesPath != "") &&
+           (config.assetSettings.manifestPath != "") && (config.assetSettings.codeGenerationNamespace != "") && (config.assetSettings.codeGenerationOutputPath != "") && (config.assetSettings.rawAssetsBasePath != "") &&
+           (config.assetSettings.cubeMapsPath != "") && (config.graphicsSettings.screenWidth != 0) && (config.graphicsSettings.screenHeight != 0) && (config.graphicsSettings.targetFPS != 0) && (config.graphicsSettings.antialiasing > 0) &&
+           (config.graphicsSettings.shadowMapResolution >= 128) && ValidatePhysicsSettings(config.physicsSettings) && ValidateBufferFrames(config.audioSettings.bufferFrames);
 }
 
 // Implementation from ConfigInternal.h

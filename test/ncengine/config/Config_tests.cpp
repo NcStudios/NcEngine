@@ -1,10 +1,11 @@
-#include "gtest/gtest.h"
-#include "ncengine/config/Config.h"
 #include "config/ConfigInternal.h"
+#include "ncengine/config/Config.h"
+#include "gtest/gtest.h"
 
 #include "ncutility/NcError.h"
 
 #include <filesystem>
+#include <istream>
 #include <string>
 
 const auto g_collateralDir = std::string{NC_TEST_COLLATERAL_DIR};
@@ -49,12 +50,9 @@ TEST(ConfigTests, Load_badPath_throws)
 
 TEST(ConfigTests, Read_partialConfig_succeeds)
 {
-    auto stream = std::istringstream
-    {
-        "project_name=PartialCollateral\n"
-        "max_transforms=100\n"
-        "use_validation_layers=1\n"
-    };
+    auto stream = std::istringstream{"project_name=PartialCollateral\n"
+                                     "max_transforms=100\n"
+                                     "use_validation_layers=1\n"};
 
     const auto actual = nc::config::Read(stream);
     EXPECT_STREQ("PartialCollateral", actual.projectSettings.projectName.c_str());
@@ -117,6 +115,10 @@ TEST(ConfigTests, SaveLoad_roundTrip_preservesData)
     EXPECT_EQ(expected.assetSettings.shadersPath, actual.assetSettings.shadersPath);
     EXPECT_EQ(expected.assetSettings.skeletalAnimationsPath, actual.assetSettings.skeletalAnimationsPath);
     EXPECT_EQ(expected.assetSettings.texturesPath, actual.assetSettings.texturesPath);
+    EXPECT_EQ(expected.assetSettings.manifestPath, actual.assetSettings.manifestPath);
+    EXPECT_EQ(expected.assetSettings.codeGenerationNamespace, actual.assetSettings.codeGenerationNamespace);
+    EXPECT_EQ(expected.assetSettings.codeGenerationOutputPath, actual.assetSettings.codeGenerationOutputPath);
+    EXPECT_EQ(expected.assetSettings.rawAssetsBasePath, actual.assetSettings.rawAssetsBasePath);
 
     EXPECT_EQ(expected.memorySettings.maxRigidBodies, actual.memorySettings.maxRigidBodies);
     EXPECT_EQ(expected.memorySettings.maxParticleEmitters, actual.memorySettings.maxParticleEmitters);

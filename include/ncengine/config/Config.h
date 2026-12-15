@@ -27,20 +27,26 @@ struct EngineSettings
 /**
  * @brief Options for configuring NcAsset.
  *
- * Each option specifies the search directory for an asset type. Paths may be
+ * Each asset path option specifies the search directory for an asset type. Paths may be
  * absolute or relative to the calling executable.
  */
 struct AssetSettings
 {
         std::string audioClipsPath = "assets/audio_clip/";
         std::string convexHullsPath = "assets/convex_hull/";
-        std::string cubeMapsPath = "assets/cube_map";
-        std::string fontsPath = "assets/font";
+        std::string cubeMapsPath = "assets/cube_map/";
+        std::string fontsPath = "assets/font/";
         std::string meshesPath = "assets/mesh/";
         std::string meshCollidersPath = "assets/mesh_collider/";
         std::string shadersPath = "assets/shader/";
         std::string skeletalAnimationsPath = "assets/skeletal_animation/";
         std::string texturesPath = "assets/texture/";
+
+        // Import settings
+        std::string manifestPath = "assets/manifest.json";
+        std::string codeGenerationNamespace = "nc";
+        std::string codeGenerationOutputPath = "assets/common/";
+        std::string rawAssetsBasePath = "assets/";
 };
 
 /**
