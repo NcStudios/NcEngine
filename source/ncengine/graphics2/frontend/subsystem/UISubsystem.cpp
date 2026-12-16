@@ -1,15 +1,14 @@
 #include "UISubsystem.h"
 
+#include "ncengine/config/Config.h"
 #include "ncengine/debug/Profile.h"
 #include "ncengine/ui/IUI.h"
 #include "ncengine/ui/editor/Editor.h"
 
 namespace nc::graphics
 {
-UISubsystem::UISubsystem(ecs::Ecs world,
-                         ModuleProvider modules,
-                         SystemEvents& events)
-    : m_editor{ui::editor::BuildEditor(world, modules, events)}
+UISubsystem::UISubsystem(ecs::Ecs world, const nc::config::Config& config, ModuleProvider modules, SystemEvents& events)
+    : m_editor{ui::editor::BuildEditor(world, config, modules, events)}
 {
 }
 

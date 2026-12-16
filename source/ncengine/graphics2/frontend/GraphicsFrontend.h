@@ -1,19 +1,19 @@
 #pragma once
 
+#include "ncengine/config/Config.h"
 #include "ncengine/scene/NcScene.h"
-#include "subsystem/animation/BoneSnapperSubsystem.h"
-#include "subsystem/animation/SkeletalAnimationSubsystem.h"
 #include "subsystem/AssetDispatch.h"
 #include "subsystem/CameraSubsystem.h"
 #include "subsystem/EnvironmentSubsystem.h"
 #include "subsystem/LightSubsystem.h"
 #include "subsystem/MaterialRegistry.h"
 #include "subsystem/MeshSubsystem.h"
-#include "subsystem/particle/ParticleSubsystem.h"
 #include "subsystem/PostProcessSubsystem.h"
 #include "subsystem/UISubsystem.h"
 #include "subsystem/WireframeRendererSubsystem.h"
+#include "subsystem/animation/BoneSnapperSubsystem.h"
 #include "subsystem/animation/SkeletalAnimationSubsystem.h"
+#include "subsystem/particle/ParticleSubsystem.h"
 
 #include "ncengine/ecs/EcsFwd.h"
 
@@ -32,48 +32,33 @@ class GraphicsFrontend
                          ecs::Ecs world,
                          ModuleProvider modules,
                          SystemEvents& events,
-                         uint32_t maxEntities,
-                         uint32_t maxRenderers,
-                         uint32_t maxBones,
-                         uint32_t maxParticles,
-                         uint32_t initialBatchSize,
-                         uint32_t shadowMapResX,
+                         const nc::config::Config& config,
                          Signal<const asset::CubeMapUpdateEventData&>& onCubeMapEvent,
                          Signal<const asset::TextureUpdateEventData&>& onTextureEvent,
                          Signal<const asset::MeshUpdateEventData&>& onMeshEvent,
                          Signal<const asset::SkeletalAnimationUpdateEventData&>& onAnimationEvent,
                          Signal<const asset::BoneUpdateEventData&>& onBoneEvent)
-            : m_animationSystem{maxBones},
+            : m_animationSystem{config.memorySettings.maxBones},
               m_boneSnapperSubsystem{m_animationSystem},
-              m_assetDispatch{
-                context,
-                device,
-                cubeMapBuffer,
-                textureBuffer,
-                meshBuffer,
-                m_animationSystem.GetStorage(),
-                onCubeMapEvent,
-                onTextureEvent,
-                onMeshEvent,
-                onAnimationEvent,
-                onBoneEvent
-              },
-              m_materialRegistry{maxRenderers},
-              m_uiSystem{world, modules, events},
+              m_assetDispatch{context,
+                              device,
+                              cubeMapBuffer,
+                              textureBuffer,
+                              meshBuffer,
+                              m_animationSystem.GetStorage(),
+                              onCubeMapEvent,
+                              onTextureEvent,
+                              onMeshEvent,
+                              onAnimationEvent,
+                              onBoneEvent},
+              m_materialRegistry{config.memorySettings.maxRenderers},
+              m_uiSystem{world, config, modules, events},
               m_cameraSystem{},
               m_environmentSystem{},
               m_meshSystem{
-                m_animationSystem,
-                events,
-                maxEntities,
-                maxRenderers,
-                initialBatchSize
-              },
-              m_particleSystem{
-                world,
-                maxParticles
-              },
-              m_lightSubsystem{shadowMapResX}
+                  m_animationSystem, events, config.memorySettings.maxTransforms, config.memorySettings.maxRenderers, config.graphicsSettings.initialBatchSize},
+              m_particleSystem{world, config.memorySettings.maxParticles},
+              m_lightSubsystem{config.graphicsSettings.shadowMapResolution}
         {
         }
 
@@ -92,19 +77,58 @@ class GraphicsFrontend
             m_particleSystem.Clear();
         }
 
-        auto GetCameraSubsystem()                  ->       CameraSubsystem&            { return m_cameraSystem;      }
-        auto GetEnvironmentSubsystem()       const -> const EnvironmentSubsystem&       { return m_environmentSystem; }
-        auto GetEnvironmentSubsystem()             ->       EnvironmentSubsystem&       { return m_environmentSystem; }
-        auto GetMeshSubsystem()                    ->       MeshSubsystem&              { return m_meshSystem;        }
-        auto GetMaterialRegistry()                 ->       MaterialRegistry&           { return m_materialRegistry;  }
-        auto GetPostProcessSubsystem()             ->       PostProcessSubsystem&       { return m_postProcessSystem; }
-        auto GetPostProcessSubsystem()       const -> const PostProcessSubsystem&       { return m_postProcessSystem; }
-        auto GetBoneSnapperSubsystem()             ->       BoneSnapperSubsystem&       { return m_boneSnapperSubsystem;   }
-        auto GetSkeletalAnimationSubsystem()       ->       SkeletalAnimationSubsystem& { return m_animationSystem;   }
-        auto GetParticleSubsystem()                ->       ParticleSubsystem&          { return m_particleSystem;    }
-        auto GetUISubsystem()                      ->       UISubsystem&                { return m_uiSystem;          }
-        auto GetUISubsystem()                const -> const UISubsystem&                { return m_uiSystem;          }
-        auto GetWireframeSubsystem()               ->       WireframeRendererSubsystem& { return m_wireframeSystem;   }
+        auto GetCameraSubsystem() -> CameraSubsystem&
+        {
+            return m_cameraSystem;
+        }
+        auto GetEnvironmentSubsystem() const -> const EnvironmentSubsystem&
+        {
+            return m_environmentSystem;
+        }
+        auto GetEnvironmentSubsystem() -> EnvironmentSubsystem&
+        {
+            return m_environmentSystem;
+        }
+        auto GetMeshSubsystem() -> MeshSubsystem&
+        {
+            return m_meshSystem;
+        }
+        auto GetMaterialRegistry() -> MaterialRegistry&
+        {
+            return m_materialRegistry;
+        }
+        auto GetPostProcessSubsystem() -> PostProcessSubsystem&
+        {
+            return m_postProcessSystem;
+        }
+        auto GetPostProcessSubsystem() const -> const PostProcessSubsystem&
+        {
+            return m_postProcessSystem;
+        }
+        auto GetBoneSnapperSubsystem() -> BoneSnapperSubsystem&
+        {
+            return m_boneSnapperSubsystem;
+        }
+        auto GetSkeletalAnimationSubsystem() -> SkeletalAnimationSubsystem&
+        {
+            return m_animationSystem;
+        }
+        auto GetParticleSubsystem() -> ParticleSubsystem&
+        {
+            return m_particleSystem;
+        }
+        auto GetUISubsystem() -> UISubsystem&
+        {
+            return m_uiSystem;
+        }
+        auto GetUISubsystem() const -> const UISubsystem&
+        {
+            return m_uiSystem;
+        }
+        auto GetWireframeSubsystem() -> WireframeRendererSubsystem&
+        {
+            return m_wireframeSystem;
+        }
 
     private:
         SkeletalAnimationSubsystem m_animationSystem;

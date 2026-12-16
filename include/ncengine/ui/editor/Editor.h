@@ -4,8 +4,8 @@
  */
 #pragma once
 
+#include "ncengine/config/Config.h"
 #include "ncengine/ecs/Ecs.h"
-#include "ncengine/input/Input.h"
 #include "ncengine/module/ModuleProvider.h"
 #include "ncengine/ui/ImGuiUtility.h"
 #include "ncengine/ui/editor/EditorContext.h"
@@ -37,5 +37,6 @@ class Editor
         EditorContext m_ctx;
 };
 
-auto BuildEditor(ecs::Ecs world, ModuleProvider modules, SystemEvents& events, const EditorHotkeys& hotkeys = EditorHotkeys{}) -> std::unique_ptr<Editor>;
+auto BuildEditor(ecs::Ecs world, const nc::config::Config& config, ModuleProvider modules, SystemEvents& events, const EditorHotkeys& hotkeys = EditorHotkeys{})
+    -> std::unique_ptr<Editor>;
 } // namespace nc::ui::editor

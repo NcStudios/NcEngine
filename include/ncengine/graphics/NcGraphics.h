@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "ncengine/config/Config.h"
 #include "ncengine/ecs/EcsFwd.h"
 #include "ncengine/graphics/Camera.h"
 #include "ncengine/graphics/Environment.h"
@@ -127,7 +128,9 @@ struct NcGraphics : public Module
         virtual auto GetPostProcessEffectProperties(PostProcessEffectId effectId, PostProcessPassFlag::type pass) const -> const PostProcessPassProperties& = 0;
 
         /** @brief Set the pass properties for a post process effect. */
-        virtual void SetPostProcessEffectProperties(PostProcessEffectId effectId, PostProcessPassFlag::type pass, const PostProcessPassProperties& properties) = 0;
+        virtual void SetPostProcessEffectProperties(PostProcessEffectId effectId,
+                                                    PostProcessPassFlag::type pass,
+                                                    const PostProcessPassProperties& properties) = 0;
 
         /** @brief Get the handle to the texture view at the given index and the given type. */
         virtual auto GetTextureView(TextureViewType type, uint32_t index) -> void* = 0;
@@ -137,11 +140,5 @@ struct NcGraphics : public Module
  * @brief Build an NcGraphics instance.
  * @note The NcAsset, NcScene, and NcWindow modules must be registered prior to initializing NcGraphics.
  */
-auto BuildGraphicsModule(const config::ProjectSettings& projectSettings,
-                         const config::AssetSettings& assetSettings,
-                         const config::GraphicsSettings& graphicsSettings,
-                         const config::MemorySettings& memorySettings,
-                         ModuleProvider modules,
-                         ecs::Ecs world,
-                         SystemEvents& events) -> std::unique_ptr<NcGraphics>;
+auto BuildGraphicsModule(const config::Config& config, ModuleProvider modules, ecs::Ecs world, SystemEvents& events) -> std::unique_ptr<NcGraphics>;
 } // namespace nc

@@ -9,9 +9,9 @@
 #include "ncengine/window/WindowTypes.h"
 
 #include "diligent/DiligentEngine.h"
+#include "diligent/UIBackend.h"
 #include "diligent/pass/PassBackend.h"
 #include "diligent/pass/PassManifest.h"
-#include "diligent/UIBackend.h"
 #include "diligent/resource/ShaderBindings.h"
 
 namespace nc
@@ -26,13 +26,8 @@ namespace graphics
 class NcGraphicsImpl2 : public NcGraphics
 {
     public:
-        NcGraphicsImpl2(const config::GraphicsSettings& graphicsSettings,
-                       const config::MemorySettings& memorySettings,
-                       std::string_view shadersPath,
-                       ecs::Ecs world,
-                       ModuleProvider modules,
-                       SystemEvents& events,
-                       window::NcWindow& window);
+        NcGraphicsImpl2(
+            const config::Config& config, std::string_view shadersPath, ecs::Ecs world, ModuleProvider modules, SystemEvents& events, window::NcWindow& window);
 
         ~NcGraphicsImpl2() noexcept;
 
@@ -48,11 +43,8 @@ class NcGraphicsImpl2 : public NcGraphics
         void ClearSkybox() override;
         auto IsPostProcessEffectEnabled(PostProcessEffectId effectId) const -> bool override;
         void SetPostProcessEffectEnabled(PostProcessEffectId effectId, bool enabled) override;
-        auto GetPostProcessEffectProperties(PostProcessEffectId effectId,
-                                            PostProcessPassFlag::type pass) const -> const PostProcessPassProperties& override;
-        void SetPostProcessEffectProperties(PostProcessEffectId effectId,
-                                            PostProcessPassFlag::type pass,
-                                            const PostProcessPassProperties& properties) override;
+        auto GetPostProcessEffectProperties(PostProcessEffectId effectId, PostProcessPassFlag::type pass) const -> const PostProcessPassProperties& override;
+        void SetPostProcessEffectProperties(PostProcessEffectId effectId, PostProcessPassFlag::type pass, const PostProcessPassProperties& properties) override;
         auto GetTextureView(TextureViewType type, uint32_t index) -> void* override;
         void OnBuildTaskGraph(task::UpdateTasks& update, task::RenderTasks& render) override;
         void OnBeforeSceneLoad(const Scene& sceneToLoad) override;

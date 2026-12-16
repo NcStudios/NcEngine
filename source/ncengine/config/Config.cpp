@@ -322,13 +322,14 @@ auto Load(const std::filesystem::path& path) -> Config
         throw NcError{fmt::format("Failed to open config file: {}", path.string())};
     }
 
-    return Read(file);
+    return Read(file, path);
 }
 
-auto Read(std::istream& stream) -> Config
+auto Read(std::istream& stream, const std::filesystem::path& configPath) -> Config
 {
     const auto kvPairs = ::ReadConfigMap(stream);
-    return Config{::BuildFromConfigMap<ProjectSettings>(kvPairs),
+    return Config{configPath,
+                  ::BuildFromConfigMap<ProjectSettings>(kvPairs),
                   ::BuildFromConfigMap<EngineSettings>(kvPairs),
                   ::BuildFromConfigMap<AssetSettings>(kvPairs),
                   ::BuildFromConfigMap<MemorySettings>(kvPairs),
@@ -429,11 +430,13 @@ void Write(std::ostream& stream, const Config& config, bool writeSections)
 
 bool Validate(const Config& config)
 {
-    return (config.projectSettings.projectName != "") && (config.engineSettings.timeStep >= 0.0f) && (config.engineSettings.maxTimeStep > 0.0f) && (config.assetSettings.audioClipsPath != "") && (config.assetSettings.fontsPath != "") &&
-           (config.assetSettings.convexHullsPath != "") && (config.assetSettings.meshesPath != "") && (config.assetSettings.meshCollidersPath != "") && (config.assetSettings.shadersPath != "") && (config.assetSettings.texturesPath != "") &&
-           (config.assetSettings.manifestPath != "") && (config.assetSettings.codeGenerationNamespace != "") && (config.assetSettings.codeGenerationOutputPath != "") && (config.assetSettings.rawAssetsBasePath != "") &&
-           (config.assetSettings.cubeMapsPath != "") && (config.graphicsSettings.screenWidth != 0) && (config.graphicsSettings.screenHeight != 0) && (config.graphicsSettings.targetFPS != 0) && (config.graphicsSettings.antialiasing > 0) &&
-           (config.graphicsSettings.shadowMapResolution >= 128) && ValidatePhysicsSettings(config.physicsSettings) && ValidateBufferFrames(config.audioSettings.bufferFrames);
+    return (config.projectSettings.projectName != "") && (config.engineSettings.timeStep >= 0.0f) && (config.engineSettings.maxTimeStep > 0.0f) &&
+           (config.assetSettings.audioClipsPath != "") && (config.assetSettings.fontsPath != "") && (config.assetSettings.convexHullsPath != "") &&
+           (config.assetSettings.meshesPath != "") && (config.assetSettings.meshCollidersPath != "") && (config.assetSettings.shadersPath != "") &&
+           (config.assetSettings.texturesPath != "") && (config.assetSettings.cubeMapsPath != "") && (config.graphicsSettings.screenWidth != 0) &&
+           (config.graphicsSettings.screenHeight != 0) && (config.graphicsSettings.targetFPS != 0) && (config.graphicsSettings.antialiasing > 0) &&
+           (config.graphicsSettings.shadowMapResolution >= 128) && ValidatePhysicsSettings(config.physicsSettings) &&
+           ValidateBufferFrames(config.audioSettings.bufferFrames);
 }
 
 // Implementation from ConfigInternal.h

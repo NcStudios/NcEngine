@@ -20,52 +20,33 @@ namespace
 auto BuildDefaultAssetMap() -> nc::asset::AssetMap
 {
     using namespace nc::asset;
-    return AssetMap
-    {
-        { AssetType::AudioClip,         { DefaultAudioClip } },
-        { AssetType::ConvexHull,        { DefaultConvexHull } },
-        { AssetType::CubeMap,           { DefaultSkyboxCubeMap } },
-        { AssetType::Mesh,              { PlaneMesh, CubeMesh, SphereMesh, CapsuleMesh, WheelMesh, SkyboxMesh } },
-        { AssetType::MeshCollider,      { DefaultMeshCollider } },
-        { AssetType::SkeletalAnimation, { DefaultSkeletalAnimation } },
-        { AssetType::Texture,           { DefaultBaseColor, DefaultNormal, DefaultParticle } }
-    };
+    return AssetMap{{AssetType::AudioClip, {DefaultAudioClip}},
+                    {AssetType::ConvexHull, {DefaultConvexHull}},
+                    {AssetType::CubeMap, {DefaultSkyboxCubeMap}},
+                    {AssetType::Mesh, {PlaneMesh, CubeMesh, SphereMesh, CapsuleMesh, WheelMesh, SkyboxMesh}},
+                    {AssetType::MeshCollider, {DefaultMeshCollider}},
+                    {AssetType::SkeletalAnimation, {DefaultSkeletalAnimation}},
+                    {AssetType::Texture, {DefaultBaseColor, DefaultNormal, DefaultParticle}}};
 }
 } // anonymous namespace
 
 namespace nc
 {
-auto BuildModuleRegistry(ecs::ComponentRegistry& registry,
-                         const task::AsyncDispatcher& dispatcher,
-                         SystemEvents& events,
-                         const config::Config& config) -> std::unique_ptr<ModuleRegistry>
+auto BuildModuleRegistry(ecs::ComponentRegistry& registry, const task::AsyncDispatcher& dispatcher, SystemEvents& events, const config::Config& config)
+    -> std::unique_ptr<ModuleRegistry>
 {
     NC_LOG_INFO("Building module registry");
     auto world = ecs::Ecs{registry};
     auto moduleRegistry = std::make_unique<nc::ModuleRegistry>();
-    moduleRegistry->Register(nc::window::BuildWindowModule(config.projectSettings,
-                                                           config.graphicsSettings.enabled,
-                                                           events.quit));
+    moduleRegistry->Register(nc::window::BuildWindowModule(config.projectSettings, config.graphicsSettings.enabled, events.quit));
 
     moduleRegistry->Register(nc::BuildSceneModule());
-    moduleRegistry->Register(nc::asset::BuildAssetModule(config.assetSettings,
-                                                         config.memorySettings,
-                                                         BuildDefaultAssetMap()));
+    moduleRegistry->Register(nc::asset::BuildAssetModule(config.assetSettings, config.memorySettings, BuildDefaultAssetMap()));
 
-    moduleRegistry->Register(nc::BuildGraphicsModule(config.projectSettings,
-                                                     config.assetSettings,
-                                                     config.graphicsSettings,
-                                                     config.memorySettings,
-                                                     ModuleProvider{moduleRegistry.get()},
-                                                     world,
-                                                     events));
+    moduleRegistry->Register(nc::BuildGraphicsModule(config, ModuleProvider{moduleRegistry.get()}, world, events));
 
-    moduleRegistry->Register(nc::BuildPhysicsModule(config.memorySettings,
-                                                    config.physicsSettings,
-                                                    world,
-                                                    *moduleRegistry->Get<asset::NcAsset>(),
-                                                    dispatcher,
-                                                    events));
+    moduleRegistry->Register(
+        nc::BuildPhysicsModule(config.memorySettings, config.physicsSettings, world, *moduleRegistry->Get<asset::NcAsset>(), dispatcher, events));
 
     moduleRegistry->Register(nc::BuildAudioModule(config.audioSettings, world));
     moduleRegistry->Register(nc::ecs::BuildEcsModule(registry, events));

@@ -118,6 +118,7 @@ struct AudioSettings
  */
 struct Config
 {
+        std::filesystem::path configPath;
         ProjectSettings projectSettings;
         EngineSettings engineSettings;
         AssetSettings assetSettings;

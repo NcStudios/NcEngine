@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ncengine/config/Config.h"
 #include "ncengine/ecs/Ecs.h"
 #include "ncengine/module/ModuleProvider.h"
 
@@ -22,9 +23,7 @@ namespace graphics
 class UISubsystem
 {
     public:
-        UISubsystem(ecs::Ecs world,
-                    ModuleProvider modules,
-                    SystemEvents& events);
+        UISubsystem(ecs::Ecs world, const nc::config::Config& config, ModuleProvider modules, SystemEvents& events);
 
         ~UISubsystem() noexcept;
 

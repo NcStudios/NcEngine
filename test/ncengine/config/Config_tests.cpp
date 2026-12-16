@@ -54,7 +54,8 @@ TEST(ConfigTests, Read_partialConfig_succeeds)
                                      "max_transforms=100\n"
                                      "use_validation_layers=1\n"};
 
-    const auto actual = nc::config::Read(stream);
+    const auto path = std::filesystem::path{""};
+    const auto actual = nc::config::Read(stream, path);
     EXPECT_STREQ("PartialCollateral", actual.projectSettings.projectName.c_str());
     EXPECT_EQ(100, actual.memorySettings.maxTransforms);
     EXPECT_TRUE(actual.graphicsSettings.useValidationLayers);
@@ -63,33 +64,38 @@ TEST(ConfigTests, Read_partialConfig_succeeds)
 TEST(ConfigTests, Read_emptyConfig_succeeds)
 {
     auto stream = std::istringstream{""};
-    nc::config::Read(stream);
+    const auto path = std::filesystem::path{""};
+    nc::config::Read(stream, path);
 }
 
 TEST(ConfigTests, Read_unknownKey_succeeds)
 {
     auto stream = std::istringstream{"not_a_key=false"};
-    nc::config::Read(stream);
+    const auto path = std::filesystem::path{""};
+    nc::config::Read(stream, path);
 }
 
 TEST(ConfigTests, Read_leadingAndTrailingWhitespace_parsesCorrectValue)
 {
     auto stream = std::istringstream{" \n\n  audio_clips_path=/audio/   \n "};
-    const auto actual = nc::config::Read(stream);
+    const auto path = std::filesystem::path{""};
+    const auto actual = nc::config::Read(stream, path);
     EXPECT_EQ(std::string{"/audio/"}, actual.assetSettings.audioClipsPath);
 }
 
 TEST(ConfigTests, Read_whitespaceInValue_preservesWhitespace)
 {
     auto stream = std::istringstream{"audio_clips_path=/audio clips/"};
-    const auto actual = nc::config::Read(stream);
+    const auto path = std::filesystem::path{""};
+    const auto actual = nc::config::Read(stream, path);
     EXPECT_EQ(std::string{"/audio clips/"}, actual.assetSettings.audioClipsPath);
 }
 
 TEST(ConfigTests, Read_badValue_throws)
 {
     auto stream = std::istringstream{"screen_width=whoops"};
-    EXPECT_THROW(nc::config::Read(stream), nc::NcError);
+    const auto path = std::filesystem::path{""};
+    EXPECT_THROW(nc::config::Read(stream, path), nc::NcError);
 }
 
 TEST(ConfigTests, SaveLoad_roundTrip_preservesData)

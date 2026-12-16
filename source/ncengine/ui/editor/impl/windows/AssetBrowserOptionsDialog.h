@@ -17,7 +17,9 @@ auto CreateJsonFileBrowser(std::string title) -> ImGui::FileBrowser
 
 auto CreateDirectoryBrowser(std::string title) -> ImGui::FileBrowser
 {
-    auto fileBrowser = ImGui::FileBrowser{ImGuiFileBrowserFlags_ConfirmOnEnter | ImGuiFileBrowserFlags_CloseOnEsc | ImGuiFileBrowserFlags_SelectDirectory | ImGuiFileBrowserFlags_HideRegularFiles, std::filesystem::current_path()};
+    auto fileBrowser = ImGui::FileBrowser{ImGuiFileBrowserFlags_ConfirmOnEnter | ImGuiFileBrowserFlags_CloseOnEsc | ImGuiFileBrowserFlags_SelectDirectory |
+                                              ImGuiFileBrowserFlags_HideRegularFiles,
+                                          std::filesystem::current_path()};
     fileBrowser.SetTitle(title);
     return fileBrowser;
 }
@@ -34,7 +36,8 @@ class AssetBrowserOptionsDialog : public ModalDialog
             : ModalDialog{DialogSize},
               m_manifestFileBrowser{CreateJsonFileBrowser("Select the Asset Manifest")},
               m_codeGenerationOutputDirectoryFileBrowser{CreateDirectoryBrowser("Select the Code Generator Output Directory")},
-              m_rawAssetBaseDirectoryFileBrowser{CreateDirectoryBrowser("Select the Raw Asset Base Directory")}
+              m_rawAssetBaseDirectoryFileBrowser{CreateDirectoryBrowser("Select the Raw Asset Base Directory")},
+              m_loaded{false}
         {
         }
 
@@ -43,6 +46,8 @@ class AssetBrowserOptionsDialog : public ModalDialog
             OpenPopup();
         }
 
+        void Save(const EditorContext& ctx);
+        void Load(const EditorContext& ctx);
         void Draw(const EditorContext& ctx);
 
     private:
@@ -53,5 +58,6 @@ class AssetBrowserOptionsDialog : public ModalDialog
         std::string m_codeGenerationNamespace;
         std::string m_codeGenerationOutputDirectory;
         std::string m_rawAssetBaseDirectory;
+        bool m_loaded;
 };
 } // namespace nc::ui::editor

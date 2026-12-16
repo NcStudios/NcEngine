@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "ncengine/config/Config.h"
 #include "ncengine/ecs/Ecs.h"
 #include "ncengine/input/Input.h"
 #include "ncengine/module/ModuleProvider.h"
@@ -45,6 +46,9 @@ struct EditorContext
         ecs::Ecs world;
         ModuleProvider modules;
         SystemEvents* events = nullptr;
+
+        // Game configuration
+        const nc::config::Config& config;
 
         // Mutable state (for internal use)
         Entity selectedEntity = Entity::Null();

@@ -94,11 +94,9 @@ NcEngineImpl::~NcEngineImpl() noexcept
 void NcEngineImpl::Start(std::unique_ptr<Scene> initialScene)
 {
     NC_LOG_INFO("Starting engine");
-    NC_ASSERT(
-        m_executor.IsContextInitialized(),
-        "Task graph is not built. Make sure to call RebuildTaskGraph() "
-        "if EngineSettings::buildTasksOnInit == false."
-    );
+    NC_ASSERT(m_executor.IsContextInitialized(),
+              "Task graph is not built. Make sure to call RebuildTaskGraph() "
+              "if EngineSettings::buildTasksOnInit == false.");
 
     m_isRunning = true;
     auto ncScene = m_modules->Get<NcScene>();
@@ -169,8 +167,7 @@ void NcEngineImpl::ClearScene()
 void NcEngineImpl::Run()
 {
     auto* ncScene = m_modules->Get<NcScene>();
-    auto update = [this, ncWindow = m_modules->Get<window::NcWindow>()](float dt)
-    {
+    auto update = [this, ncWindow = m_modules->Get<window::NcWindow>()](float dt) {
         NC_PROFILE_FRAME("Main Thread");
         time::SetDeltaTime(dt);
         input::Flush();
@@ -178,7 +175,7 @@ void NcEngineImpl::Run()
         m_executor.RunUpdateTasks();
     };
 
-    while(m_isRunning)
+    while (m_isRunning)
     {
         if (m_timer.Tick(update))
         {
