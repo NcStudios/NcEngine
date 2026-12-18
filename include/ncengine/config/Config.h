@@ -43,6 +43,7 @@ struct AssetSettings
         std::string texturesPath = "assets/texture/";
 
         // Import settings
+        std::string ncConvertPath = "../install/bin/nc-convert.exe";
         std::string manifestPath = "assets/manifest.json";
         std::string codeGenerationNamespace = "nc";
         std::string codeGenerationOutputPath = "assets/common/";

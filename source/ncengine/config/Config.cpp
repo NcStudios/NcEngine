@@ -35,6 +35,7 @@ constexpr auto MeshesPathKey = "meshes_path"sv;
 constexpr auto ShadersPathKey = "shaders_path"sv;
 constexpr auto SkeletalAnimationsPathKey = "skeletal_animations_path"sv;
 constexpr auto TexturesPathKey = "textures_path"sv;
+constexpr auto ncConvertPathKey = "nc_convert_path"sv;
 constexpr auto ManifestPathKey = "manifest_path"sv;
 constexpr auto CodeGenerationNamespaceKey = "code_generation_namespace"sv;
 constexpr auto CodeGenerationOutputPathKey = "code_generation_output_path"sv;
@@ -212,6 +213,7 @@ auto BuildFromConfigMap(const std::unordered_map<std::string, std::string>& kvPa
         ParseValueIfExists(out.shadersPath, ShadersPathKey, kvPairs);
         ParseValueIfExists(out.skeletalAnimationsPath, SkeletalAnimationsPathKey, kvPairs);
         ParseValueIfExists(out.texturesPath, TexturesPathKey, kvPairs);
+        ParseValueIfExists(out.ncConvertPath, ncConvertPathKey, kvPairs);
         ParseValueIfExists(out.manifestPath, ManifestPathKey, kvPairs);
         ParseValueIfExists(out.codeGenerationNamespace, CodeGenerationNamespaceKey, kvPairs);
         ParseValueIfExists(out.codeGenerationOutputPath, CodeGenerationOutputPathKey, kvPairs);
@@ -373,6 +375,7 @@ void Write(std::ostream& stream, const Config& config, bool writeSections)
     ::WriteKVPair(stream, ShadersPathKey, config.assetSettings.shadersPath);
     ::WriteKVPair(stream, SkeletalAnimationsPathKey, config.assetSettings.skeletalAnimationsPath);
     ::WriteKVPair(stream, TexturesPathKey, config.assetSettings.texturesPath);
+    ::WriteKVPair(stream, ncConvertPathKey, config.assetSettings.ncConvertPath);
     ::WriteKVPair(stream, ManifestPathKey, config.assetSettings.manifestPath);
     ::WriteKVPair(stream, CodeGenerationOutputPathKey, config.assetSettings.codeGenerationOutputPath);
     ::WriteKVPair(stream, CodeGenerationNamespaceKey, config.assetSettings.codeGenerationNamespace);

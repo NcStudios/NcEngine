@@ -46,9 +46,8 @@ void AssetBrowser::DrawToolbar(EditorContext&)
             ImGui::EndMenu();
         }
 
-        if (ImGui::BeginMenu("Refresh"))
+        if (ImGui::MenuItem("Refresh"))
         {
-            ImGui::EndMenu();
         }
 
         if (ImGui::BeginMenu("Options"))

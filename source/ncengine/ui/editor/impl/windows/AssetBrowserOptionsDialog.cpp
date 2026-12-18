@@ -9,6 +9,7 @@ void AssetBrowserOptionsDialog::Save(const EditorContext& ctx)
 {
     const auto& config = ctx.config;
     auto assetBrowserConfigOptions = config;
+    assetBrowserConfigOptions.assetSettings.ncConvertPath = m_ncConvertPath;
     assetBrowserConfigOptions.assetSettings.manifestPath = m_manifestPath;
     assetBrowserConfigOptions.assetSettings.codeGenerationNamespace = m_codeGenerationNamespace;
     assetBrowserConfigOptions.assetSettings.codeGenerationOutputPath = m_codeGenerationOutputDirectory;
@@ -28,6 +29,7 @@ void AssetBrowserOptionsDialog::Load(const EditorContext& ctx)
 
     const auto& config = ctx.config;
     auto assetBrowserConfigOptions = config;
+    m_ncConvertPath = assetBrowserConfigOptions.assetSettings.ncConvertPath;
     m_manifestPath = assetBrowserConfigOptions.assetSettings.manifestPath;
     m_codeGenerationNamespace = assetBrowserConfigOptions.assetSettings.codeGenerationNamespace;
     m_codeGenerationOutputDirectory = assetBrowserConfigOptions.assetSettings.codeGenerationOutputPath;
@@ -37,6 +39,11 @@ void AssetBrowserOptionsDialog::Load(const EditorContext& ctx)
 void AssetBrowserOptionsDialog::Draw(const EditorContext& ctx)
 {
     Load(ctx);
+
+    if (m_ncConvertFileBrowser.HasSelected())
+    {
+        m_ncConvertPath = m_ncConvertFileBrowser.GetSelected().string();
+    }
 
     if (m_manifestFileBrowser.HasSelected())
     {
@@ -54,6 +61,19 @@ void AssetBrowserOptionsDialog::Draw(const EditorContext& ctx)
     }
 
     DrawPopup("Asset Import Options", ctx.dimensions, [&]() {
+        ImGui::TextWrapped("NC Convert");
+        ImGui::Separator();
+        nc::ui::InputText(m_ncConvertPath, "NC Convert Path");
+        ImGui::SameLine();
+
+        ImGui::PushID("nc-convert");
+        if (ImGui::Button("Browse...", ImVec2{75, 23}))
+        {
+            m_ncConvertFileBrowser.Open();
+        }
+        ImGui::PopID();
+        ImGui::Spacing();
+
         ImGui::TextWrapped("Manifest");
         ImGui::Separator();
         nc::ui::InputText(m_manifestPath, "Manifest Path");
