@@ -40,24 +40,14 @@ void AssetBrowserOptionsDialog::Draw(const EditorContext& ctx)
 {
     Load(ctx);
 
-    if (m_ncConvertFileBrowser.HasSelected())
+    if (m_fileBrowser.HasSelected())
     {
-        m_ncConvertPath = m_ncConvertFileBrowser.GetSelected().string();
+        ReadPathFromFileBrowser();
     }
 
-    if (m_manifestFileBrowser.HasSelected())
+    if (m_directoryBrowser.HasSelected())
     {
-        m_manifestPath = m_manifestFileBrowser.GetSelected().string();
-    }
-
-    if (m_codeGenerationOutputDirectoryFileBrowser.HasSelected())
-    {
-        m_codeGenerationOutputDirectory = m_codeGenerationOutputDirectoryFileBrowser.GetSelected().string();
-    }
-
-    if (m_rawAssetBaseDirectoryFileBrowser.HasSelected())
-    {
-        m_rawAssetBaseDirectory = m_rawAssetBaseDirectoryFileBrowser.GetSelected().string();
+        ReadPathFromDirectoryBrowser();
     }
 
     DrawPopup("Asset Import Options", ctx.dimensions, [&]() {
@@ -69,7 +59,10 @@ void AssetBrowserOptionsDialog::Draw(const EditorContext& ctx)
         ImGui::PushID("nc-convert");
         if (ImGui::Button("Browse...", ImVec2{75, 23}))
         {
-            m_ncConvertFileBrowser.Open();
+            m_currentAssetBrowserType = AssetBrowserType::NcConvertPath;
+            m_fileBrowser.SetTypeFilters({".exe"});
+            m_fileBrowser.SetTitle("Select nc-convert.exe");
+            m_fileBrowser.Open();
         }
         ImGui::PopID();
         ImGui::Spacing();
@@ -82,7 +75,10 @@ void AssetBrowserOptionsDialog::Draw(const EditorContext& ctx)
         ImGui::PushID("manifest");
         if (ImGui::Button("Browse...", ImVec2{75, 23}))
         {
-            m_manifestFileBrowser.Open();
+            m_currentAssetBrowserType = AssetBrowserType::ManifestPath;
+            m_fileBrowser.SetTypeFilters({".json"});
+            m_fileBrowser.SetTitle("Select Manifest Path");
+            m_fileBrowser.Open();
         }
         ImGui::PopID();
         ImGui::Spacing();
@@ -97,7 +93,9 @@ void AssetBrowserOptionsDialog::Draw(const EditorContext& ctx)
         ImGui::SameLine();
         if (ImGui::Button("Browse...", ImVec2{75, 23}))
         {
-            m_codeGenerationOutputDirectoryFileBrowser.Open();
+            m_currentAssetBrowserType = AssetBrowserType::CodeGenerationOutputDirectory;
+            m_directoryBrowser.SetTitle("Select Code Generation Output Directory");
+            m_directoryBrowser.Open();
         }
         ImGui::PopID();
         ImGui::Spacing();
@@ -110,14 +108,15 @@ void AssetBrowserOptionsDialog::Draw(const EditorContext& ctx)
         ImGui::SameLine();
         if (ImGui::Button("Browse...", ImVec2{75, 23}))
         {
-            m_rawAssetBaseDirectoryFileBrowser.Open();
+            m_currentAssetBrowserType = AssetBrowserType::RawAssetBaseDirectory;
+            m_directoryBrowser.SetTitle("Select Raw Asset Base Directory");
+            m_directoryBrowser.Open();
         }
         ImGui::PopID();
         ImGui::Spacing();
 
-        m_manifestFileBrowser.Display();
-        m_codeGenerationOutputDirectoryFileBrowser.Display();
-        m_rawAssetBaseDirectoryFileBrowser.Display();
+        m_directoryBrowser.Display();
+        m_fileBrowser.Display();
 
         ImGui::Spacing();
         ImGui::Spacing();
@@ -127,5 +126,35 @@ void AssetBrowserOptionsDialog::Draw(const EditorContext& ctx)
             Save(ctx);
         }
     });
+}
+
+void AssetBrowserOptionsDialog::ReadPathFromFileBrowser()
+{
+    switch (m_currentAssetBrowserType)
+    {
+    case AssetBrowserType::NcConvertPath:
+        m_ncConvertPath = m_fileBrowser.GetSelected().string();
+        break;
+    case AssetBrowserType::ManifestPath:
+        m_manifestPath = m_fileBrowser.GetSelected().string();
+        break;
+    default:
+        break;
+    }
+}
+
+void AssetBrowserOptionsDialog::ReadPathFromDirectoryBrowser()
+{
+    switch (m_currentAssetBrowserType)
+    {
+    case AssetBrowserType::CodeGenerationOutputDirectory:
+        m_codeGenerationOutputDirectory = m_directoryBrowser.GetSelected().string();
+        break;
+    case AssetBrowserType::RawAssetBaseDirectory:
+        m_rawAssetBaseDirectory = m_directoryBrowser.GetSelected().string();
+        break;
+    default:
+        break;
+    }
 }
 } // namespace nc::ui::editor

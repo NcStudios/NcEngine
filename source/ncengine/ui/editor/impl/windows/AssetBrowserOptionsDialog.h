@@ -5,36 +5,18 @@
 
 #include "imfilebrowser/imfilebrowser.h"
 
-namespace
-{
-auto CreateExeFileBrowser(std::string title) -> ImGui::FileBrowser
-{
-    auto fileBrowser = ImGui::FileBrowser{ImGuiFileBrowserFlags_ConfirmOnEnter | ImGuiFileBrowserFlags_CloseOnEsc, std::filesystem::current_path()};
-    fileBrowser.SetTitle(title);
-    fileBrowser.SetTypeFilters({".exe"});
-    return fileBrowser;
-}
-
-auto CreateJsonFileBrowser(std::string title) -> ImGui::FileBrowser
-{
-    auto fileBrowser = ImGui::FileBrowser{ImGuiFileBrowserFlags_ConfirmOnEnter | ImGuiFileBrowserFlags_CloseOnEsc, std::filesystem::current_path()};
-    fileBrowser.SetTitle(title);
-    fileBrowser.SetTypeFilters({".json"});
-    return fileBrowser;
-}
-
-auto CreateDirectoryBrowser(std::string title) -> ImGui::FileBrowser
-{
-    auto fileBrowser = ImGui::FileBrowser{ImGuiFileBrowserFlags_ConfirmOnEnter | ImGuiFileBrowserFlags_CloseOnEsc | ImGuiFileBrowserFlags_SelectDirectory |
-                                              ImGuiFileBrowserFlags_HideRegularFiles,
-                                          std::filesystem::current_path()};
-    fileBrowser.SetTitle(title);
-    return fileBrowser;
-}
-} // namespace
-
 namespace nc::ui::editor
 {
+enum class AssetBrowserType : uint8_t
+{
+    None,
+    NcConvertPath,
+    ManifestPath,
+    CodeGenerationNamespace,
+    CodeGenerationOutputDirectory,
+    RawAssetBaseDirectory
+};
+
 class AssetBrowserOptionsDialog : public ModalDialog
 {
         static constexpr auto DialogSize = Vector2{650.0f, 380.0f};
@@ -42,10 +24,11 @@ class AssetBrowserOptionsDialog : public ModalDialog
     public:
         explicit AssetBrowserOptionsDialog() noexcept
             : ModalDialog{DialogSize},
-              m_ncConvertFileBrowser{CreateExeFileBrowser("Select nc-convert.exe")},
-              m_manifestFileBrowser{CreateJsonFileBrowser("Select the Asset Manifest")},
-              m_codeGenerationOutputDirectoryFileBrowser{CreateDirectoryBrowser("Select the Code Generator Output Directory")},
-              m_rawAssetBaseDirectoryFileBrowser{CreateDirectoryBrowser("Select the Raw Asset Base Directory")},
+              m_fileBrowser{ImGuiFileBrowserFlags_ConfirmOnEnter | ImGuiFileBrowserFlags_CloseOnEsc, std::filesystem::current_path()},
+              m_directoryBrowser{ImGuiFileBrowserFlags_ConfirmOnEnter | ImGuiFileBrowserFlags_CloseOnEsc | ImGuiFileBrowserFlags_SelectDirectory |
+                                     ImGuiFileBrowserFlags_HideRegularFiles,
+                                 std::filesystem::current_path()},
+              m_currentAssetBrowserType{AssetBrowserType::None},
               m_loaded{false}
         {
         }
@@ -58,12 +41,13 @@ class AssetBrowserOptionsDialog : public ModalDialog
         void Save(const EditorContext& ctx);
         void Load(const EditorContext& ctx);
         void Draw(const EditorContext& ctx);
+        void ReadPathFromFileBrowser();
+        void ReadPathFromDirectoryBrowser();
 
     private:
-        ImGui::FileBrowser m_ncConvertFileBrowser;
-        ImGui::FileBrowser m_manifestFileBrowser;
-        ImGui::FileBrowser m_codeGenerationOutputDirectoryFileBrowser;
-        ImGui::FileBrowser m_rawAssetBaseDirectoryFileBrowser;
+        ImGui::FileBrowser m_fileBrowser;
+        ImGui::FileBrowser m_directoryBrowser;
+        AssetBrowserType m_currentAssetBrowserType;
         std::string m_ncConvertPath;
         std::string m_manifestPath;
         std::string m_codeGenerationNamespace;

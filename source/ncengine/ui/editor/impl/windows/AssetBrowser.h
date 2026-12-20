@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AssetBrowserOptionsDialog.h"
+#include "imfilebrowser/imfilebrowser.h"
 #include "ui/editor/Editor.h"
 
 namespace nc::ui::editor
@@ -14,5 +15,6 @@ class AssetBrowser
 
     private:
         AssetBrowserOptionsDialog m_optionsDialog;
+        ImGui::FileBrowser m_assetFileBrowser;
 };
 } // namespace nc::ui::editor
