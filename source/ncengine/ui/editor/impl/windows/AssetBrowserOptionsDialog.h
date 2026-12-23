@@ -1,7 +1,9 @@
 #pragma once
 
+#include "AssetBrowserOptionsConfigRepository.h"
 #include "dialogs/ModalDialog.h"
 #include "ui/editor/Editor.h"
+#include "ui/editor/EditorStatusCode.h"
 
 #include "imfilebrowser/imfilebrowser.h"
 
@@ -29,7 +31,9 @@ class AssetBrowserOptionsDialog : public ModalDialog
                                      ImGuiFileBrowserFlags_HideRegularFiles,
                                  std::filesystem::current_path()},
               m_currentAssetBrowserType{AssetBrowserType::None},
-              m_loaded{false}
+              m_configRepository{},
+              m_configRepositoryInitialized{false},
+              m_saveResult{std::nullopt}
         {
         }
 
@@ -38,21 +42,29 @@ class AssetBrowserOptionsDialog : public ModalDialog
             OpenPopup();
         }
 
-        void Save(const EditorContext& ctx);
-        void Load(const EditorContext& ctx);
+        auto GetOptions() const noexcept -> const AssetBrowserOptions&
+        {
+            return m_configRepository->GetOptions();
+        }
+
         void Draw(const EditorContext& ctx);
-        void ReadPathFromFileBrowser();
-        void ReadPathFromDirectoryBrowser();
 
     private:
+        auto Save(const AssetBrowserOptions& options) -> EditorStatusCode
+        {
+            return m_configRepository->Save(options);
+        }
+
+        void ReadPathFromFileBrowser(AssetBrowserOptions& options);
+        void ReadPathFromDirectoryBrowser(AssetBrowserOptions& options);
+
+        void InitializeConfigRepository(const nc::config::Config& config);
         ImGui::FileBrowser m_fileBrowser;
         ImGui::FileBrowser m_directoryBrowser;
         AssetBrowserType m_currentAssetBrowserType;
-        std::string m_ncConvertPath;
-        std::string m_manifestPath;
-        std::string m_codeGenerationNamespace;
-        std::string m_codeGenerationOutputDirectory;
-        std::string m_rawAssetBaseDirectory;
-        bool m_loaded;
+        std::unique_ptr<AssetBrowserOptionsConfigRepository> m_configRepository;
+        AssetBrowserOptions m_assetBrowserOptions;
+        bool m_configRepositoryInitialized;
+        std::optional<EditorStatusCode> m_saveResult;
 };
 } // namespace nc::ui::editor
