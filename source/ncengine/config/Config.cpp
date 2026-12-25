@@ -35,6 +35,8 @@ constexpr auto MeshesPathKey = "meshes_path"sv;
 constexpr auto ShadersPathKey = "shaders_path"sv;
 constexpr auto SkeletalAnimationsPathKey = "skeletal_animations_path"sv;
 constexpr auto TexturesPathKey = "textures_path"sv;
+
+// asset import
 constexpr auto ncConvertPathKey = "nc_convert_path"sv;
 constexpr auto ManifestPathKey = "manifest_path"sv;
 constexpr auto CodeGenerationNamespaceKey = "code_generation_namespace"sv;
@@ -213,6 +215,9 @@ auto BuildFromConfigMap(const std::unordered_map<std::string, std::string>& kvPa
         ParseValueIfExists(out.shadersPath, ShadersPathKey, kvPairs);
         ParseValueIfExists(out.skeletalAnimationsPath, SkeletalAnimationsPathKey, kvPairs);
         ParseValueIfExists(out.texturesPath, TexturesPathKey, kvPairs);
+    }
+    else if constexpr (std::same_as<Struct_t, nc::config::AssetImportSettings>)
+    {
         ParseValueIfExists(out.ncConvertPath, ncConvertPathKey, kvPairs);
         ParseValueIfExists(out.manifestPath, ManifestPathKey, kvPairs);
         ParseValueIfExists(out.codeGenerationNamespace, CodeGenerationNamespaceKey, kvPairs);
@@ -296,6 +301,11 @@ const AssetSettings& GetAssetSettings()
     return g_config.assetSettings;
 }
 
+const AssetImportSettings& GetAssetImportSettings()
+{
+    return g_config.assetImportSettings;
+}
+
 const MemorySettings& GetMemorySettings()
 {
     return g_config.memorySettings;
@@ -334,6 +344,7 @@ auto Read(std::istream& stream, const std::filesystem::path& configPath) -> Conf
                   ::BuildFromConfigMap<ProjectSettings>(kvPairs),
                   ::BuildFromConfigMap<EngineSettings>(kvPairs),
                   ::BuildFromConfigMap<AssetSettings>(kvPairs),
+                  ::BuildFromConfigMap<AssetImportSettings>(kvPairs),
                   ::BuildFromConfigMap<MemorySettings>(kvPairs),
                   ::BuildFromConfigMap<GraphicsSettings>(kvPairs),
                   ::BuildFromConfigMap<PhysicsSettings>(kvPairs),
@@ -375,11 +386,14 @@ void Write(std::ostream& stream, const Config& config, bool writeSections)
     ::WriteKVPair(stream, ShadersPathKey, config.assetSettings.shadersPath);
     ::WriteKVPair(stream, SkeletalAnimationsPathKey, config.assetSettings.skeletalAnimationsPath);
     ::WriteKVPair(stream, TexturesPathKey, config.assetSettings.texturesPath);
-    ::WriteKVPair(stream, ncConvertPathKey, config.assetSettings.ncConvertPath);
-    ::WriteKVPair(stream, ManifestPathKey, config.assetSettings.manifestPath);
-    ::WriteKVPair(stream, CodeGenerationOutputPathKey, config.assetSettings.codeGenerationOutputPath);
-    ::WriteKVPair(stream, CodeGenerationNamespaceKey, config.assetSettings.codeGenerationNamespace);
-    ::WriteKVPair(stream, RawAssetsBasePathKey, config.assetSettings.rawAssetsBasePath);
+
+    if (writeSections)
+        stream << "[asset_import_settings]\n";
+    ::WriteKVPair(stream, ncConvertPathKey, config.assetImportSettings.ncConvertPath);
+    ::WriteKVPair(stream, ManifestPathKey, config.assetImportSettings.manifestPath);
+    ::WriteKVPair(stream, CodeGenerationOutputPathKey, config.assetImportSettings.codeGenerationOutputPath);
+    ::WriteKVPair(stream, CodeGenerationNamespaceKey, config.assetImportSettings.codeGenerationNamespace);
+    ::WriteKVPair(stream, RawAssetsBasePathKey, config.assetImportSettings.rawAssetsBasePath);
 
     if (writeSections)
         stream << "[memory_settings]\n";
@@ -433,6 +447,7 @@ void Write(std::ostream& stream, const Config& config, bool writeSections)
 
 bool Validate(const Config& config)
 {
+    // Asset import settings can be empty  as they can be populated in editor.
     return (config.projectSettings.projectName != "") && (config.engineSettings.timeStep >= 0.0f) && (config.engineSettings.maxTimeStep > 0.0f) &&
            (config.assetSettings.audioClipsPath != "") && (config.assetSettings.fontsPath != "") && (config.assetSettings.convexHullsPath != "") &&
            (config.assetSettings.meshesPath != "") && (config.assetSettings.meshCollidersPath != "") && (config.assetSettings.shadersPath != "") &&

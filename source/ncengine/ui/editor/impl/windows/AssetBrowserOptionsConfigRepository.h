@@ -11,8 +11,8 @@ struct AssetBrowserOptions
         std::string ncConvertPath = std::string{};
         std::string manifestPath = std::string{};
         std::string codeGenerationNamespace = std::string{};
-        std::string codeGenerationOutputDirectory = std::string{};
-        std::string rawAssetBaseDirectory = std::string{};
+        std::string codeGenerationOutputPath = std::string{};
+        std::string rawAssetBasePath = std::string{};
 };
 
 class AssetBrowserOptionsConfigRepository

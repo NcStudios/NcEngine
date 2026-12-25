@@ -41,8 +41,11 @@ struct AssetSettings
         std::string shadersPath = "assets/shader/";
         std::string skeletalAnimationsPath = "assets/skeletal_animation/";
         std::string texturesPath = "assets/texture/";
+};
 
-        // Import settings
+/** @brief Settings for importing assets using the editor. */
+struct AssetImportSettings
+{
         std::string ncConvertPath = "../install/bin/nc-convert.exe";
         std::string manifestPath = "assets/manifest.json";
         std::string codeGenerationNamespace = "nc";
@@ -123,6 +126,7 @@ struct Config
         ProjectSettings projectSettings;
         EngineSettings engineSettings;
         AssetSettings assetSettings;
+        AssetImportSettings assetImportSettings;
         MemorySettings memorySettings;
         GraphicsSettings graphicsSettings;
         PhysicsSettings physicsSettings;
@@ -177,6 +181,9 @@ auto GetEngineSettings() -> const EngineSettings&;
 
 /** @brief Get the AssetSettings NcEngine was initialized with. */
 auto GetAssetSettings() -> const AssetSettings&;
+
+/** @brief Get the AssetImportSettings NcEngine was initialized with. */
+auto GetAssetImportSettings() -> const AssetImportSettings&;
 
 /** @brief Get the MemorySettings NcEngine was initialized with. */
 auto GetMemorySettings() -> const MemorySettings&;

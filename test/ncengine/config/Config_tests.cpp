@@ -121,10 +121,12 @@ TEST(ConfigTests, SaveLoad_roundTrip_preservesData)
     EXPECT_EQ(expected.assetSettings.shadersPath, actual.assetSettings.shadersPath);
     EXPECT_EQ(expected.assetSettings.skeletalAnimationsPath, actual.assetSettings.skeletalAnimationsPath);
     EXPECT_EQ(expected.assetSettings.texturesPath, actual.assetSettings.texturesPath);
-    EXPECT_EQ(expected.assetSettings.manifestPath, actual.assetSettings.manifestPath);
-    EXPECT_EQ(expected.assetSettings.codeGenerationNamespace, actual.assetSettings.codeGenerationNamespace);
-    EXPECT_EQ(expected.assetSettings.codeGenerationOutputPath, actual.assetSettings.codeGenerationOutputPath);
-    EXPECT_EQ(expected.assetSettings.rawAssetsBasePath, actual.assetSettings.rawAssetsBasePath);
+
+    EXPECT_EQ(expected.assetImportSettings.ncConvertPath, actual.assetImportSettings.ncConvertPath);
+    EXPECT_EQ(expected.assetImportSettings.manifestPath, actual.assetImportSettings.manifestPath);
+    EXPECT_EQ(expected.assetImportSettings.codeGenerationNamespace, actual.assetImportSettings.codeGenerationNamespace);
+    EXPECT_EQ(expected.assetImportSettings.codeGenerationOutputPath, actual.assetImportSettings.codeGenerationOutputPath);
+    EXPECT_EQ(expected.assetImportSettings.rawAssetsBasePath, actual.assetImportSettings.rawAssetsBasePath);
 
     EXPECT_EQ(expected.memorySettings.maxRigidBodies, actual.memorySettings.maxRigidBodies);
     EXPECT_EQ(expected.memorySettings.maxParticleEmitters, actual.memorySettings.maxParticleEmitters);

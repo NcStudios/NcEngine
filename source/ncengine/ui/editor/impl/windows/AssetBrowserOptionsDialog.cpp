@@ -60,7 +60,7 @@ void AssetBrowserOptionsDialog::Draw(const EditorContext& ctx)
         ImGui::Separator();
         nc::ui::InputText(m_assetBrowserOptions.codeGenerationNamespace, "Namespace");
 
-        nc::ui::InputText(m_assetBrowserOptions.codeGenerationOutputDirectory, "Output Directory");
+        nc::ui::InputText(m_assetBrowserOptions.codeGenerationOutputPath, "Output Directory");
 
         ImGui::PushID("codeGen");
         ImGui::SameLine();
@@ -75,7 +75,7 @@ void AssetBrowserOptionsDialog::Draw(const EditorContext& ctx)
 
         ImGui::TextWrapped("Raw Assets");
         ImGui::Separator();
-        nc::ui::InputText(m_assetBrowserOptions.rawAssetBaseDirectory, "Base Directory");
+        nc::ui::InputText(m_assetBrowserOptions.rawAssetBasePath, "Base Directory");
 
         ImGui::PushID("rawAsset");
         ImGui::SameLine();
@@ -133,10 +133,10 @@ void AssetBrowserOptionsDialog::ReadPathFromDirectoryBrowser(AssetBrowserOptions
     switch (m_currentAssetBrowserType)
     {
     case AssetBrowserType::CodeGenerationOutputDirectory:
-        options.codeGenerationOutputDirectory = m_directoryBrowser.GetSelected().string();
+        options.codeGenerationOutputPath = m_directoryBrowser.GetSelected().string();
         break;
     case AssetBrowserType::RawAssetBaseDirectory:
-        options.rawAssetBaseDirectory = m_directoryBrowser.GetSelected().string();
+        options.rawAssetBasePath = m_directoryBrowser.GetSelected().string();
         break;
     default:
         break;

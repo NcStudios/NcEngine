@@ -6,11 +6,11 @@ namespace nc::ui::editor
 void AssetBrowserOptionsConfigRepository::Load() noexcept
 {
     auto assetBrowserConfigOptions = m_config;
-    m_options.ncConvertPath = assetBrowserConfigOptions.assetSettings.ncConvertPath;
-    m_options.manifestPath = assetBrowserConfigOptions.assetSettings.manifestPath;
-    m_options.codeGenerationNamespace = assetBrowserConfigOptions.assetSettings.codeGenerationNamespace;
-    m_options.codeGenerationOutputDirectory = assetBrowserConfigOptions.assetSettings.codeGenerationOutputPath;
-    m_options.rawAssetBaseDirectory = assetBrowserConfigOptions.assetSettings.rawAssetsBasePath;
+    m_options.ncConvertPath = assetBrowserConfigOptions.assetImportSettings.ncConvertPath;
+    m_options.manifestPath = assetBrowserConfigOptions.assetImportSettings.manifestPath;
+    m_options.codeGenerationNamespace = assetBrowserConfigOptions.assetImportSettings.codeGenerationNamespace;
+    m_options.codeGenerationOutputPath = assetBrowserConfigOptions.assetImportSettings.codeGenerationOutputPath;
+    m_options.rawAssetBasePath = assetBrowserConfigOptions.assetImportSettings.rawAssetsBasePath;
 }
 
 auto AssetBrowserOptionsConfigRepository::Save(const AssetBrowserOptions& options) -> EditorStatusCode
@@ -24,11 +24,11 @@ auto AssetBrowserOptionsConfigRepository::Save(const AssetBrowserOptions& option
     m_options = options;
 
     auto configCopy = m_config;
-    configCopy.assetSettings.ncConvertPath = m_options.ncConvertPath;
-    configCopy.assetSettings.manifestPath = m_options.manifestPath;
-    configCopy.assetSettings.codeGenerationNamespace = m_options.codeGenerationNamespace;
-    configCopy.assetSettings.codeGenerationOutputPath = m_options.codeGenerationOutputDirectory;
-    configCopy.assetSettings.rawAssetsBasePath = m_options.rawAssetBaseDirectory;
+    configCopy.assetImportSettings.ncConvertPath = m_options.ncConvertPath;
+    configCopy.assetImportSettings.manifestPath = m_options.manifestPath;
+    configCopy.assetImportSettings.codeGenerationNamespace = m_options.codeGenerationNamespace;
+    configCopy.assetImportSettings.codeGenerationOutputPath = m_options.codeGenerationOutputPath;
+    configCopy.assetImportSettings.rawAssetsBasePath = m_options.rawAssetBasePath;
 
     try
     {
@@ -45,7 +45,7 @@ auto AssetBrowserOptionsConfigRepository::IsValid(const AssetBrowserOptions& opt
 {
     EditorStatusCode status;
     status.success = !options.ncConvertPath.empty() && !options.manifestPath.empty() && !options.codeGenerationNamespace.empty() &&
-                     !options.codeGenerationOutputDirectory.empty() && !options.rawAssetBaseDirectory.empty();
+                     !options.codeGenerationOutputPath.empty() && !options.rawAssetBasePath.empty();
     if (!status.success)
     {
         status.message = std::string{"One or more required fields are empty."};
