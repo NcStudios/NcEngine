@@ -1,8 +1,9 @@
 #include "gtest/gtest.h"
 
-#include "asset/ManifestFileUtilities.h"
 #include "asset/NcConvertWrapper.h"
 
+#include "ncasset/Manifest.h"
+#include "ncasset/Target.h"
 #include "ncutility/NcError.h"
 
 #include <fstream>
@@ -36,14 +37,16 @@ TEST(NcConvertWrapperTests, Constructor_validArgs_succeeds)
 
 TEST(NcConvertWrapperTests, AddOrUpdate_audioClip_succeeds)
 {
-    const auto manifestPath = std::filesystem::path{NC_TEST_COLLATERAL_DIRECTORY} / "manifest_valid.json";
+    // const auto manifestPath = std::filesystem::path{NC_TEST_COLLATERAL_DIRECTORY} / "manifest_valid.json";
+    const auto manifestPath = std::filesystem::path{"C:\\Source\\NcEngine\\sample\\assets\\manifest.json"};
     const auto assetImportSettings = nc::config::AssetImportSettings{.manifestPath = manifestPath.string()};
-    const auto manifest = nc::asset::BackupManifest(assetImportSettings.manifestPath);
+    const auto originalManifest = nc::asset::Manifest{manifestPath};
 
     const auto uut = nc::asset::NcConvertWrapper{assetImportSettings};
 
     const auto audioClipPath = std::filesystem::path{NC_TEST_COLLATERAL_DIRECTORY} / "sound2.wav";
-    const auto audioClipAssetMetadata = nc::asset::AssetMetadata{.assetType = nc::asset::AssetType::AudioClip, .path = audioClipPath};
+    const auto audioClipAssetMetadata =
+        nc::asset::AssetMetadata{.path = audioClipPath, .targetOptions = nc::asset::TargetOptions{.type = nc::asset::AssetType::AudioClip}};
 
     const auto status = uut.AddOrUpdate(audioClipAssetMetadata);
     EXPECT_TRUE(status.success);

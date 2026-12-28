@@ -1,6 +1,6 @@
 #include "NcConvertWrapper.h"
-#include "ManifestFileUtilities.h"
 
+#include "ncasset/Manifest.h"
 #include "ncutility/NcError.h"
 
 #include "fmt/format.h"
@@ -40,123 +40,81 @@ NcConvertWrapper::NcConvertWrapper(const nc::config::AssetImportSettings& assetI
 
 auto NcConvertWrapper::AddOrUpdate(const AssetMetadata& assetMetadata) const noexcept -> AssetImportStatus
 {
-    const auto backup = BackupManifest(m_assetImportSettings.manifestPath);
+    auto manifest = nc::asset::Manifest{m_assetImportSettings.manifestPath};
 
     try
     {
-        AddOrUpdateManifest(assetMetadata);
+        manifest.AddOrUpdateTarget(assetMetadata.path, assetMetadata.targetOptions);
+        manifest.Save(m_assetImportSettings.manifestPath);
     }
     catch (const std::exception& e)
     {
-        RestoreManifest(m_assetImportSettings.manifestPath, backup);
         return {false, fmt::format("AddOrUpdate failed: {}", e.what())};
     }
 
-    if (ValidateManifest())
-    {
-        return {true, "AddOrUpdate succeeded"};
-    }
-
-    RestoreManifest(m_assetImportSettings.manifestPath, backup);
-    return {false, "AddOrUpdate failed"};
+    return {true, "AddOrUpdate succeeded"};
 }
 
 auto NcConvertWrapper::AddOrUpdate(std::span<const AssetMetadata> assetMetadata) const noexcept -> AssetImportStatus
 {
-    const auto backup = BackupManifest(m_assetImportSettings.manifestPath);
+    auto manifest = nc::asset::Manifest{m_assetImportSettings.manifestPath};
 
     try
     {
         for (const auto& metadata : assetMetadata)
         {
-            AddOrUpdateManifest(metadata);
+            manifest.AddOrUpdateTarget(metadata.path, metadata.targetOptions);
         }
+        manifest.Save(m_assetImportSettings.manifestPath);
     }
     catch (const std::exception& e)
     {
-        RestoreManifest(m_assetImportSettings.manifestPath, backup);
         return {false, fmt::format("AddOrUpdate failed: {}", e.what())};
     }
 
-    if (ValidateManifest())
-    {
-        return {true, "AddOrUpdate succeeded"};
-    }
-
-    RestoreManifest(m_assetImportSettings.manifestPath, backup);
-    return {false, "AddOrUpdate failed"};
+    return {true, "AddOrUpdate succeeded"};
 }
 
 auto NcConvertWrapper::Delete(const AssetMetadata& assetMetadata) const noexcept -> AssetImportStatus
 {
-    const auto backup = BackupManifest(m_assetImportSettings.manifestPath);
+    auto manifest = nc::asset::Manifest{m_assetImportSettings.manifestPath};
 
     try
     {
-        DeleteFromManifest(assetMetadata);
+        manifest.DeleteTarget(assetMetadata.path, assetMetadata.targetOptions);
+        manifest.Save(m_assetImportSettings.manifestPath);
     }
     catch (const std::exception& e)
     {
-        RestoreManifest(m_assetImportSettings.manifestPath, backup);
         return {false, fmt::format("Delete failed: {}", e.what())};
     }
 
-    if (ValidateManifest())
-    {
-        return {true, "Delete succeeded"};
-    }
-
-    RestoreManifest(m_assetImportSettings.manifestPath, backup);
-    return {false, "Delete failed"};
+    return {true, "Delete succeeded"};
 }
 
 auto NcConvertWrapper::Delete(std::span<const AssetMetadata> assetMetadata) const noexcept -> AssetImportStatus
 {
-    const auto backup = BackupManifest(m_assetImportSettings.manifestPath);
+    auto manifest = nc::asset::Manifest{m_assetImportSettings.manifestPath};
 
     try
     {
         for (const auto& metadata : assetMetadata)
         {
-            DeleteFromManifest(metadata);
+            manifest.DeleteTarget(metadata.path, metadata.targetOptions);
         }
+        manifest.Save(m_assetImportSettings.manifestPath);
     }
     catch (const std::exception& e)
     {
-        RestoreManifest(m_assetImportSettings.manifestPath, backup);
         return {false, fmt::format("Delete failed: {}", e.what())};
     }
 
-    if (ValidateManifest())
-    {
-        return {true, "Delete succeeded"};
-    }
-
-    RestoreManifest(m_assetImportSettings.manifestPath, backup);
-    return {false, "Delete failed"};
+    return {true, "Delete succeeded"};
 }
 
 auto NcConvertWrapper::Refresh() const noexcept -> AssetImportStatus
 {
     // Import manifest implementation
     return {true, "Refresh succeeded"};
-}
-
-void NcConvertWrapper::AddOrUpdateManifest(const AssetMetadata& assetMetadata) const
-{
-    // Add or update manifest implementation
-    (void)assetMetadata;
-}
-
-void NcConvertWrapper::DeleteFromManifest(const AssetMetadata& assetMetadata) const
-{
-    // Delete from manifest implementation
-    (void)assetMetadata;
-}
-
-auto NcConvertWrapper::ValidateManifest() const -> bool
-{
-    // Validate manifest implementation
-    return true;
 }
 } // namespace nc::asset

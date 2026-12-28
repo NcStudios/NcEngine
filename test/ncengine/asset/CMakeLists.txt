@@ -380,7 +380,6 @@ add_test(NcAsset_tests NcAsset_tests)
 add_executable(NcConvertWrapper_tests
     NcConvertWrapper_tests.cpp
     ${NC_SOURCE_DIR}/asset/NcConvertWrapper.cpp
-    ${NC_SOURCE_DIR}/asset/ManifestFileUtilities.cpp
 )
 
 target_compile_definitions(NcConvertWrapper_tests

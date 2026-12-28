@@ -7,6 +7,7 @@
 #include "ncutility/NcError.h"
 #include "nlohmann/json.hpp"
 
+#include <chrono>
 #include <fstream>
 
 namespace
@@ -55,6 +56,28 @@ constexpr auto optimizeMesh = "optimizeMesh"sv;
 const auto jsonAssetObjectTags = std::array<std::string, 1>{"texture"};
 
 const auto jsonAssetArrayTags = std::array<std::string, 7>{"audio-clip", "convex-hull", "cube-map", "mesh", "mesh-collider", "skeletal-animation"};
+
+auto GetTypeTag = [](nc::asset::AssetType type) -> std::string_view {
+    switch (type)
+    {
+    case nc::asset::AssetType::AudioClip:
+        return key::audioClip;
+    case nc::asset::AssetType::ConvexHull:
+        return key::convexHull;
+    case nc::asset::AssetType::CubeMap:
+        return key::cubeMap;
+    case nc::asset::AssetType::Mesh:
+        return key::mesh;
+    case nc::asset::AssetType::MeshCollider:
+        return key::meshCollider;
+    case nc::asset::AssetType::SkeletalAnimation:
+        return key::skeletalAnimation;
+    case nc::asset::AssetType::Texture:
+        return key::texture;
+    default:
+        throw nc::NcError("Unknown asset type.");
+    }
+};
 
 void ProcessOptions(nc::asset::GlobalManifestOptions& options, const std::filesystem::path& manifestPath)
 {
@@ -199,6 +222,13 @@ void from_json(const nlohmann::json& json, nc::asset::TargetOptions& options)
     options.optimizeMesh = json.value(key::optimizeMesh, false);
 }
 
+void to_json(nlohmann::json& json, const nc::asset::TargetOptions& options)
+{
+    json[key::textureFormat] = ToString(options.textureFormat);
+    json[key::generateMips] = options.generateMips;
+    json[key::optimizeMesh] = options.optimizeMesh;
+}
+
 void from_json(const nlohmann::json& json, GlobalManifestOptions& options)
 {
     options.outputDirectory = json.value(key::outputDirectory, "./");
@@ -209,6 +239,18 @@ void from_json(const nlohmann::json& json, GlobalManifestOptions& options)
     options.defaultNormalTextureOptions = json.value(key::defaultNormalTextureOptions, TargetOptions{});
     options.defaultParticleTextureOptions = json.value(key::defaultParticleTextureOptions, TargetOptions{});
     options.defaultEffectTextureOptions = json.value(key::defaultEffectTextureOptions, TargetOptions{});
+}
+
+void to_json(nlohmann::json& json, const GlobalManifestOptions& options)
+{
+    json[key::outputDirectory] = options.outputDirectory;
+    json[key::workingDirectory] = options.workingDirectory;
+    json[key::defaultMeshOptions] = options.defaultMeshOptions;
+    json[key::defaultCubeMapOptions] = options.defaultCubeMapOptions;
+    json[key::defaultDiffuseTextureOptions] = options.defaultDiffuseTextureOptions;
+    json[key::defaultNormalTextureOptions] = options.defaultNormalTextureOptions;
+    json[key::defaultParticleTextureOptions] = options.defaultParticleTextureOptions;
+    json[key::defaultEffectTextureOptions] = options.defaultEffectTextureOptions;
 }
 
 Manifest::Manifest(std::filesystem::path path)
@@ -342,4 +384,153 @@ void Manifest::ReadManifest(const std::filesystem::path& path)
         }
     }
 }
+
+/** @brief Add or update a target in the manifest. */
+void Manifest::AddOrUpdateTarget(const std::filesystem::path& path, TargetOptions options)
+{
+    // Can have subresources, need special handling
+    if (CanOutputMany(options.type))
+    {
+        throw nc::NcError("Targets that have subresources require special handling and cannot be added or updated directly.");
+    }
+
+    auto& targetsOfType = m_targets.at(options.type);
+    auto it = std::find_if(targetsOfType.begin(), targetsOfType.end(), [&](const Target& target) { return target.sourcePath == path; });
+
+    if (it != targetsOfType.end())
+    {
+        it->options = options;
+    }
+    else
+    {
+        targetsOfType.emplace_back(path, path.filename(), std::nullopt, options);
+    }
+}
+
+/** @brief Delete a target from the manifest. */
+void Manifest::DeleteTarget(const std::filesystem::path&, TargetOptions)
+{
+    // Implementation goes here
+}
+
+void Manifest::Save(const std::filesystem::path& path) const
+{
+    const auto now = std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
+    const auto localTime = std::chrono::zoned_time{std::chrono::current_zone(), now};
+    const auto tempPath = path.string() + std::format("{:%Y%m%d_%H%M%S}.tmp.json", localTime);
+
+    try
+    {
+        nlohmann::json json;
+        json[key::globalOptions] = m_options;
+
+        const auto AddOptions = [&](nlohmann::json& targetJson, const Target& target, AssetType type, std::string_view subgroup = {}) {
+            const auto defaultOptions = GetDefaultTargetOptions(m_options, type, subgroup);
+
+            if (target.options != defaultOptions)
+            {
+                targetJson[key::options] = target.options;
+            }
+        };
+
+        for (const auto& [type, targets] : m_targets)
+        {
+            const auto typeTag = GetTypeTag(type);
+
+            // Texture assets are grouped by subgroup.
+            if (type == AssetType::Texture)
+            {
+                for (const auto& target : targets)
+                {
+                    const auto subgroup = target.destinationPath.parent_path().filename().string();
+
+                    nlohmann::json targetJson;
+
+                    targetJson[key::sourcePath] = target.sourcePath.generic_string();
+
+                    targetJson[key::assetName] = target.destinationPath.generic_string();
+
+                    AddOptions(targetJson, target, type, subgroup);
+
+                    json[typeTag][subgroup].push_back(std::move(targetJson));
+                }
+
+                continue;
+            }
+
+            // Asset types that can have multiple output subresources.
+            if (CanOutputMany(type))
+            {
+                for (const auto& target : targets)
+                {
+                    auto& sourceJson = json[typeTag];
+
+                    auto it = std::find_if(sourceJson.begin(), sourceJson.end(), [&](const nlohmann::json& asset) {
+                        return asset[key::sourcePath] == target.sourcePath.generic_string();
+                    });
+
+                    if (it == sourceJson.end())
+                    {
+                        sourceJson.push_back({{key::sourcePath, target.sourcePath.generic_string()}, {key::assetNames, nlohmann::json::array()}});
+
+                        it = std::prev(sourceJson.end());
+                    }
+
+                    it->at(key::assetNames)
+                        .push_back({{key::subResourceName, target.subResourceName.value_or("")}, {key::assetName, target.destinationPath.generic_string()}});
+
+                    AddOptions(*it, target, type);
+                }
+
+                continue;
+            }
+
+            // Regular asset types.
+            for (const auto& target : targets)
+            {
+                nlohmann::json targetJson;
+
+                targetJson[key::sourcePath] = target.sourcePath.generic_string();
+
+                targetJson[key::assetName] = target.destinationPath.generic_string();
+
+                AddOptions(targetJson, target, type);
+
+                json[typeTag].push_back(std::move(targetJson));
+            }
+        }
+
+        // Write JSON.
+        std::ofstream ofs(tempPath);
+
+        if (!ofs)
+        {
+            throw nc::NcError("Failed to create temporary manifest file: ", tempPath);
+        }
+
+        ofs << json.dump(4);
+        ofs.close();
+
+        if (!ofs)
+        {
+            throw nc::NcError("Failed to write temporary manifest file: ", tempPath);
+        }
+
+        // Replace original manifest.
+        std::filesystem::rename(tempPath, path);
+    }
+    catch (const std::exception& e)
+    {
+        std::filesystem::remove(tempPath);
+
+        throw nc::NcError("Failed to save manifest: " + std::string(e.what()));
+    }
+}
+
+auto Manifest::ValidateManifest() -> bool
+{
+    // Implementation goes here
+    return false;
+}
+
 } // namespace nc::asset

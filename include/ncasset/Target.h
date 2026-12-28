@@ -10,9 +10,15 @@ namespace nc::asset
 /** @brief Target-specific options */
 struct TargetOptions
 {
+        asset::AssetType type = asset::AssetType::AudioClip;
         asset::TextureFormat textureFormat = asset::TextureFormat::RGBA8_UNORM_SRGB;
         bool generateMips = false;
         bool optimizeMesh = false;
+
+        auto operator==(const TargetOptions& other) const -> bool
+        {
+            return type == other.type && textureFormat == other.textureFormat && generateMips == other.generateMips && optimizeMesh == other.optimizeMesh;
+        }
 };
 
 /** @brief Data describing a required asset conversion. */

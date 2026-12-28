@@ -55,4 +55,25 @@ auto ToTextureFormat(const std::string& type) -> asset::TextureFormat
 
     throw NcError{fmt::format("Unknown TextureFormat: {}", type)};
 }
+
+auto ToString(asset::TextureFormat format) -> std::string
+{
+    using enum asset::TextureFormat;
+    if (format == UNKNOWN)
+        return "UNKNOWN";
+    else if (format == RGBA8_UNORM_SRGB)
+        return "RGBA8_UNORM_SRGB";
+    else if (format == RGBA8_UNORM)
+        return "RGBA8_UNORM";
+    else if (format == BC1_UNORM_SRGB)
+        return "BC1_UNORM_SRGB";
+    else if (format == BC1_UNORM)
+        return "BC1_UNORM";
+    else if (format == BC3_UNORM_SRGB)
+        return "BC3_UNORM_SRGB";
+    else if (format == BC3_UNORM)
+        return "BC3_UNORM";
+
+    throw NcError{fmt::format("Unknown TextureFormat: {}", static_cast<int>(format))};
+}
 } // namespace nc::asset

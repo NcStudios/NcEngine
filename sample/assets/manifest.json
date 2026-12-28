@@ -1,206 +1,218 @@
 {
-    "globalOptions": {
-        "outputDirectory": "./nca",
-        "defaultMeshOptions": {
-            "optimizeMesh": true
-        },
-        "defaultCubeMapOptions": {
-            "textureFormat": "BC3_UNORM_SRGB"
-        },
-        "defaultDiffuseTextureOptions": {
-            "textureFormat": "BC3_UNORM_SRGB",
-            "generateMips": true
-        },
-        "defaultNormalTextureOptions": {
-            "textureFormat": "BC3_UNORM",
-            "generateMips": true
-        },
-        "defaultParticleTextureOptions": {
-            "textureFormat": "BC3_UNORM_SRGB",
-            "generateMips": false
-        },
-        "defaultEffectTextureOptions": {
-            "textureFormat": "BC3_UNORM_SRGB",
-            "generateMips": false
-        }
-    },
     "audio-clip": [
         {
-            "sourcePath": "raw/audio/drums.wav",
-            "assetName": "audio_clip/drums"
+            "assetName": "audio_clip/drums",
+            "sourcePath": "raw/audio/drums.wav"
         },
         {
-            "sourcePath": "raw/audio/hit.wav",
-            "assetName": "audio_clip/hit"
+            "assetName": "audio_clip/hit",
+            "sourcePath": "raw/audio/hit.wav"
+        },
+        {
+            "assetName": "sound2.wav",
+            "sourcePath": "C:/Source/NcEngine/test/ncengine/asset/collateral/sound2.wav"
         }
     ],
     "convex-hull": [
         {
-            "sourcePath": "raw/model/ramp.fbx",
-            "assetName": "convex_hull/ramp"
+            "assetName": "convex_hull/ramp",
+            "sourcePath": "raw/model/ramp.fbx"
         }
     ],
     "cube-map": [
         {
-            "sourcePath": "raw/image/cube_maps/night_sky.png",
-            "assetName": "cube_map/night_sky.nca"
+            "assetName": "cube_map/night_sky.nca",
+            "sourcePath": "raw/image/cube_maps/night_sky.png"
         }
     ],
+    "globalOptions": {
+        "defaultCubeMapOptions": {
+            "generateMips": false,
+            "optimizeMesh": false,
+            "textureFormat": "BC3_UNORM_SRGB"
+        },
+        "defaultDiffuseTextureOptions": {
+            "generateMips": true,
+            "optimizeMesh": false,
+            "textureFormat": "BC3_UNORM_SRGB"
+        },
+        "defaultEffectTextureOptions": {
+            "generateMips": false,
+            "optimizeMesh": false,
+            "textureFormat": "BC3_UNORM_SRGB"
+        },
+        "defaultMeshOptions": {
+            "generateMips": false,
+            "optimizeMesh": true,
+            "textureFormat": "RGBA8_UNORM_SRGB"
+        },
+        "defaultNormalTextureOptions": {
+            "generateMips": true,
+            "optimizeMesh": false,
+            "textureFormat": "BC3_UNORM"
+        },
+        "defaultParticleTextureOptions": {
+            "generateMips": false,
+            "optimizeMesh": false,
+            "textureFormat": "BC3_UNORM_SRGB"
+        },
+        "outputDirectory": "./nca",
+        "workingDirectory": "./"
+    },
     "mesh": [
         {
-            "sourcePath": "raw/model/guy2.fbx",
-            "assetName": "mesh/guy2"
+            "assetName": "mesh/guy2",
+            "sourcePath": "raw/model/guy2.fbx"
         },
         {
-            "sourcePath": "raw/model/halfpipe.fbx",
-            "assetName": "mesh/halfpipe"
+            "assetName": "mesh/halfpipe",
+            "sourcePath": "raw/model/halfpipe.fbx"
         },
         {
-            "sourcePath": "raw/model/ogre.fbx",
-            "assetName": "mesh/ogre"
+            "assetName": "mesh/ogre",
+            "sourcePath": "raw/model/ogre.fbx"
         },
         {
-            "sourcePath": "raw/model/ramp.fbx",
-            "assetName": "mesh/ramp"
+            "assetName": "mesh/ramp",
+            "sourcePath": "raw/model/ramp.fbx"
         },
         {
-            "sourcePath": "raw/model/skeleton.fbx",
-            "assetName": "mesh/skeleton"
+            "assetName": "mesh/skeleton",
+            "sourcePath": "raw/model/skeleton.fbx"
         },
         {
-            "sourcePath": "raw/model/sword.fbx",
-            "assetName": "mesh/sword"
+            "assetName": "mesh/sword",
+            "sourcePath": "raw/model/sword.fbx"
         }
     ],
     "mesh-collider": [
         {
-            "sourcePath": "raw/model/halfpipe.fbx",
-            "assetName": "mesh_collider/halfpipe"
+            "assetName": "mesh_collider/halfpipe",
+            "sourcePath": "raw/model/halfpipe.fbx"
         }
     ],
     "skeletal-animation": [
         {
-            "sourcePath": "raw/skeletal_animation/ogre.fbx",
             "assetNames": [
                 {
-                    "subResourceName": "Attack",
-                    "assetName": "skeletal_animation\\ogre\\attack"
+                    "assetName": "skeletal_animation/ogre/attack",
+                    "subResourceName": "Attack"
                 },
                 {
-                    "subResourceName": "Idle",
-                    "assetName": "skeletal_animation\\ogre\\idle"
+                    "assetName": "skeletal_animation/ogre/idle",
+                    "subResourceName": "Idle"
                 }
-            ]
+            ],
+            "sourcePath": "raw/skeletal_animation/ogre.fbx"
         },
         {
-            "sourcePath": "raw/skeletal_animation/skeleton.fbx",
             "assetNames": [
                 {
-                    "subResourceName": "Armature|Idle",
-                    "assetName": "skeletal_animation\\skeleton\\idle"
+                    "assetName": "skeletal_animation/skeleton/idle",
+                    "subResourceName": "Armature|Idle"
                 },
                 {
-                    "subResourceName": "Armature|Jump",
-                    "assetName": "skeletal_animation\\skeleton\\jump"
+                    "assetName": "skeletal_animation/skeleton/jump",
+                    "subResourceName": "Armature|Jump"
                 },
                 {
-                    "subResourceName": "Armature|WalkBack",
-                    "assetName": "skeletal_animation\\skeleton\\walk_back"
+                    "assetName": "skeletal_animation/skeleton/walk_back",
+                    "subResourceName": "Armature|WalkBack"
                 },
                 {
-                    "subResourceName": "Armature|WalkFront",
-                    "assetName": "skeletal_animation\\skeleton\\walk_forward"
+                    "assetName": "skeletal_animation/skeleton/walk_forward",
+                    "subResourceName": "Armature|WalkFront"
                 },
                 {
-                    "subResourceName": "Armature|WalkLeft",
-                    "assetName": "skeletal_animation\\skeleton\\walk_left"
+                    "assetName": "skeletal_animation/skeleton/walk_left",
+                    "subResourceName": "Armature|WalkLeft"
                 },
                 {
-                    "subResourceName": "Armature|WalkRight",
-                    "assetName": "skeletal_animation\\skeleton\\walk_right"
+                    "assetName": "skeletal_animation/skeleton/walk_right",
+                    "subResourceName": "Armature|WalkRight"
                 }
-            ]
+            ],
+            "sourcePath": "raw/skeletal_animation/skeleton.fbx"
         }
     ],
-    "texture" : {
-        "diffuse" : [
+    "texture": {
+        "diffuse": [
             {
-                "sourcePath": "raw/image/diffuse/guy.png",
-                "assetName": "texture/diffuse/guy"
+                "assetName": "texture/diffuse/guy",
+                "sourcePath": "raw/image/diffuse/guy.png"
             },
             {
-                "sourcePath": "raw/image/diffuse/ogre.png",
-                "assetName": "texture/diffuse/ogre"
+                "assetName": "texture/diffuse/ogre",
+                "sourcePath": "raw/image/diffuse/ogre.png"
             },
             {
-                "sourcePath": "raw/image/diffuse/skeleton.png",
-                "assetName": "texture/diffuse/skeleton"
+                "assetName": "texture/diffuse/skeleton",
+                "sourcePath": "raw/image/diffuse/skeleton.png"
             },
             {
-                "sourcePath": "raw/image/diffuse/blue.png",
-                "assetName": "texture/diffuse/blue"
+                "assetName": "texture/diffuse/blue",
+                "sourcePath": "raw/image/diffuse/blue.png"
             },
             {
-                "sourcePath": "raw/image/diffuse/green.png",
-                "assetName": "texture/diffuse/green"
+                "assetName": "texture/diffuse/green",
+                "sourcePath": "raw/image/diffuse/green.png"
             },
             {
-                "sourcePath": "raw/image/diffuse/orange.png",
-                "assetName": "texture/diffuse/orange"
+                "assetName": "texture/diffuse/orange",
+                "sourcePath": "raw/image/diffuse/orange.png"
             },
             {
-                "sourcePath": "raw/image/diffuse/purple.png",
-                "assetName": "texture/diffuse/purple"
+                "assetName": "texture/diffuse/purple",
+                "sourcePath": "raw/image/diffuse/purple.png"
             },
             {
-                "sourcePath": "raw/image/diffuse/red.png",
-                "assetName": "texture/diffuse/red"
+                "assetName": "texture/diffuse/red",
+                "sourcePath": "raw/image/diffuse/red.png"
             },
             {
-                "sourcePath": "raw/image/diffuse/teal.png",
-                "assetName": "texture/diffuse/teal"
+                "assetName": "texture/diffuse/teal",
+                "sourcePath": "raw/image/diffuse/teal.png"
             },
             {
-                "sourcePath": "raw/image/diffuse/yellow.png",
-                "assetName": "texture/diffuse/yellow"
+                "assetName": "texture/diffuse/yellow",
+                "sourcePath": "raw/image/diffuse/yellow.png"
             },
             {
-                "sourcePath": "raw/image/diffuse/sword.png",
-                "assetName": "texture/diffuse/sword"
+                "assetName": "texture/diffuse/sword",
+                "sourcePath": "raw/image/diffuse/sword.png"
             }
         ],
-        "normal" : [
+        "effect": [
             {
-                "sourcePath": "raw/image/normal/guy.png",
-                "assetName": "texture/normal/guy.nca"
-            },
-
-            {
-                "sourcePath": "raw/image/normal/ogre.png",
-                "assetName": "texture/normal/ogre"
-            },
-            {
-                "sourcePath": "raw/image/normal/skeleton.png",
-                "assetName": "texture/normal/skeleton"
-            },
-            {
-                "sourcePath": "raw/image/normal/sword.png",
-                "assetName": "texture/normal/sword"
-            }
-        ],
-        "particle" : [
-        ],
-        "effect" : [
-            {
-                "sourcePath": "raw/image/effect/linear_hatch.png",
                 "assetName": "texture/effect/linear_hatch.nca",
                 "options": {
-                    "generateMips": true
-                }
+                    "generateMips": true,
+                    "optimizeMesh": false,
+                    "textureFormat": "RGBA8_UNORM_SRGB"
+                },
+                "sourcePath": "raw/image/effect/linear_hatch.png"
             },
             {
-                "sourcePath": "raw/image/effect/noise.png",
-                "assetName": "texture/effect/noise.nca"
+                "assetName": "texture/effect/noise.nca",
+                "sourcePath": "raw/image/effect/noise.png"
+            }
+        ],
+        "normal": [
+            {
+                "assetName": "texture/normal/guy.nca",
+                "sourcePath": "raw/image/normal/guy.png"
+            },
+            {
+                "assetName": "texture/normal/ogre",
+                "sourcePath": "raw/image/normal/ogre.png"
+            },
+            {
+                "assetName": "texture/normal/skeleton",
+                "sourcePath": "raw/image/normal/skeleton.png"
+            },
+            {
+                "assetName": "texture/normal/sword",
+                "sourcePath": "raw/image/normal/sword.png"
             }
         ]
     }

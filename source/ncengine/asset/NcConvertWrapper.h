@@ -22,10 +22,6 @@ class NcConvertWrapper
         auto Refresh() const noexcept -> AssetImportStatus;
 
     private:
-        void AddOrUpdateManifest(const AssetMetadata& assetMetadata) const;
-        void DeleteFromManifest(const AssetMetadata& assetMetadata) const;
-        auto ValidateManifest() const -> bool;
-
         nc::config::AssetImportSettings m_assetImportSettings;
 };
 } // namespace nc::asset

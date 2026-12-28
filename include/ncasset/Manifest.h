@@ -39,11 +39,21 @@ class Manifest
         /** @brief Perform generation-specific transformations and get a map describing all targets, including engine defaults. */
         auto GetTargetsForSourceGeneration() -> ReflectedTargetMap;
 
+        /** @brief Add or update a target in the manifest. */
+        void AddOrUpdateTarget(const std::filesystem::path& targetPath, TargetOptions options);
+
+        /** @brief Delete a target from the manifest. */
+        void DeleteTarget(const std::filesystem::path& targetPath, TargetOptions options);
+
+        /** @brief Write the manifest to disk. */
+        void Save(const std::filesystem::path& path) const;
+
     private:
         std::filesystem::path m_path;
         GlobalManifestOptions m_options;
         TargetMap m_targets;
 
+        auto ValidateManifest() -> bool;
         void ReadManifest(const std::filesystem::path& path);
         void PrepareForBuild();
 };
