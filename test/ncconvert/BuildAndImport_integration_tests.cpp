@@ -1,15 +1,15 @@
-#include "gtest/gtest.h"
 #include "CollateralAudio.h"
 #include "CollateralGeometry.h"
 #include "CollateralTexture.h"
 #include "GeometryTestUtility.h"
 #include "TextureTestUtility.h"
+#include "gtest/gtest.h"
 
-#include "ncasset/Assets.h"
 #include "ncasset/AssetType.h"
+#include "ncasset/Assets.h"
 #include "ncasset/Import.h"
+#include "ncasset/Target.h"
 #include "ncconvert/builder/Builder.h"
-#include "ncconvert/builder/Target.h"
 #include "ncconvert/converters/GeometryConverter.h"
 #include "ncconvert/converters/TextureConverter.h"
 
@@ -41,15 +41,7 @@ TEST_F(BuildAndImportTest, Texture_from_png)
     const auto inFile = test_data::pngFilePath;
     const auto outFile = ncaTestOutDirectory / "rgb_png.nca";
     const auto format = nc::asset::TextureFormat::RGBA8_UNORM;
-    const auto target = nc::convert::Target{
-        inFile,
-        outFile,
-        std::nullopt,
-        nc::convert::TargetOptions{
-            .textureFormat = format,
-            .generateMips = true
-        }
-    };
+    const auto target = nc::asset::Target{inFile, outFile, std::nullopt, nc::asset::TargetOptions{.textureFormat = format, .generateMips = true}};
 
     auto builder = nc::convert::Builder{};
     ASSERT_TRUE(builder.Build(nc::asset::AssetType::Texture, target));
@@ -75,7 +67,7 @@ TEST_F(BuildAndImportTest, MeshCollider_from_fbx)
     namespace test_data = collateral::plane_fbx;
     const auto inFile = test_data::filePath;
     const auto outFile = ncaTestOutDirectory / "plane_concave.nca";
-    const auto target = nc::convert::Target{inFile, outFile};
+    const auto target = nc::asset::Target{inFile, outFile};
     auto builder = nc::convert::Builder{};
     ASSERT_TRUE(builder.Build(nc::asset::AssetType::MeshCollider, target));
 
@@ -102,7 +94,7 @@ TEST_F(BuildAndImportTest, ConvexHull_from_fbx)
     namespace test_data = collateral::cube_fbx;
     const auto inFile = test_data::filePath;
     const auto outFile = ncaTestOutDirectory / "cube_hull.nca";
-    const auto target = nc::convert::Target{inFile, outFile};
+    const auto target = nc::asset::Target{inFile, outFile};
     auto builder = nc::convert::Builder{};
     ASSERT_TRUE(builder.Build(nc::asset::AssetType::ConvexHull, target));
 
@@ -129,7 +121,7 @@ TEST_F(BuildAndImportTest, Mesh_from_fbx)
     namespace test_data = collateral::cube_fbx;
     const auto inFile = test_data::filePath;
     const auto outFile = ncaTestOutDirectory / "cube_mesh.nca";
-    const auto target = nc::convert::Target{inFile, outFile, std::nullopt, nc::convert::TargetOptions{.optimizeMesh = true}};
+    const auto target = nc::asset::Target{inFile, outFile, std::nullopt, nc::asset::TargetOptions{.optimizeMesh = true}};
     auto builder = nc::convert::Builder{};
     ASSERT_TRUE(builder.Build(nc::asset::AssetType::Mesh, target));
 
@@ -153,7 +145,7 @@ TEST_F(BuildAndImportTest, Mesh_from_fbx)
 
     // just verifying all indices point to a valid vertex
     const auto nVertices = asset.vertices.size();
-    EXPECT_TRUE(std::ranges::all_of(asset.indices, [&nVertices](auto i){ return i < nVertices; }));
+    EXPECT_TRUE(std::ranges::all_of(asset.indices, [&nVertices](auto i) { return i < nVertices; }));
 }
 
 TEST_F(BuildAndImportTest, SkeletalAnimation_from_fbx)
@@ -161,7 +153,7 @@ TEST_F(BuildAndImportTest, SkeletalAnimation_from_fbx)
     namespace test_data = collateral::simple_cube_animation_fbx;
     const auto inFile = test_data::filePath;
     const auto outFile = ncaTestOutDirectory / "simple_cube_animation.nca";
-    const auto target = nc::convert::Target(inFile, outFile, std::string{"Armature|Wiggle"});
+    const auto target = nc::asset::Target(inFile, outFile, std::string{"Armature|Wiggle"});
     auto builder = nc::convert::Builder{};
     ASSERT_TRUE(builder.Build(nc::asset::AssetType::SkeletalAnimation, target));
 
@@ -179,7 +171,7 @@ TEST_F(BuildAndImportTest, SkeletalAnimation_from_fbx)
     EXPECT_EQ(asset.framesPerBone["Root"].positionFrames.size(), 60);
     EXPECT_EQ(asset.framesPerBone["Root"].rotationFrames.size(), 60);
     EXPECT_EQ(asset.framesPerBone["Root"].rotationFrames.size(), 60);
-    
+
     EXPECT_EQ(asset.framesPerBone["Tip"].positionFrames.size(), 2);
     EXPECT_EQ(asset.framesPerBone["Tip"].rotationFrames.size(), 2);
     EXPECT_EQ(asset.framesPerBone["Tip"].rotationFrames.size(), 2);
@@ -194,7 +186,7 @@ TEST_F(BuildAndImportTest, AudioClip_from_wav)
     namespace test_data = collateral::sine;
     const auto inFile = test_data::filePath;
     const auto outFile = ncaTestOutDirectory / "sine.nca";
-    const auto target = nc::convert::Target{inFile, outFile};
+    const auto target = nc::asset::Target{inFile, outFile};
     auto builder = nc::convert::Builder{};
     ASSERT_TRUE(builder.Build(nc::asset::AssetType::AudioClip, target));
 
@@ -203,12 +195,8 @@ TEST_F(BuildAndImportTest, AudioClip_from_wav)
     EXPECT_EQ(asset.samplesPerChannel, test_data::samplesPerChannel);
     ASSERT_EQ(asset.leftChannel.size(), test_data::leftChannel.size());
     ASSERT_EQ(asset.rightChannel.size(), test_data::rightChannel.size());
-    EXPECT_TRUE(std::equal(asset.leftChannel.cbegin(),
-                           asset.leftChannel.cend(),
-                           test_data::leftChannel.cbegin()));
-    EXPECT_TRUE(std::equal(asset.rightChannel.cbegin(),
-                           asset.rightChannel.cend(),
-                           test_data::rightChannel.cbegin()));
+    EXPECT_TRUE(std::equal(asset.leftChannel.cbegin(), asset.leftChannel.cend(), test_data::leftChannel.cbegin()));
+    EXPECT_TRUE(std::equal(asset.rightChannel.cbegin(), asset.rightChannel.cend(), test_data::rightChannel.cbegin()));
 }
 
 TEST_F(BuildAndImportTest, CubeMap_from_png)
@@ -217,14 +205,7 @@ TEST_F(BuildAndImportTest, CubeMap_from_png)
     const auto inFile = test_data::horizontalCrossFilePath;
     const auto outFile = ncaTestOutDirectory / "cube_map.nca";
     const auto format = nc::asset::TextureFormat::RGBA8_UNORM_SRGB;
-    const auto target = nc::convert::Target{
-        inFile,
-        outFile,
-        std::nullopt,
-        nc::convert::TargetOptions{
-            .textureFormat = format
-        }
-    };
+    const auto target = nc::asset::Target{inFile, outFile, std::nullopt, nc::asset::TargetOptions{.textureFormat = format}};
 
     auto builder = nc::convert::Builder{};
     ASSERT_TRUE(builder.Build(nc::asset::AssetType::CubeMap, target));

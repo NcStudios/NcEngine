@@ -1,7 +1,6 @@
 #include "Builder.h"
 #include "BuildInstructions.h"
 #include "Serialize.h"
-#include "Target.h"
 #include "converters/AudioConverter.h"
 #include "converters/GeometryConverter.h"
 #include "converters/TextureConverter.h"
@@ -9,6 +8,7 @@
 
 #include "ncasset/Assets.h"
 #include "ncasset/NcaHeader.h"
+#include "ncasset/Target.h"
 
 #include "fmt/format.h"
 #include "ncutility/Hash.h"
@@ -50,64 +50,53 @@ Builder::Builder()
 
 Builder::~Builder() noexcept = default;
 
-auto Builder::Build(asset::AssetType type, const Target& target) -> bool
+auto Builder::Build(asset::AssetType type, const nc::asset::Target& target) -> bool
 {
     auto outFile = ::OpenOutFile(target.destinationPath);
     switch (type)
     {
-        case asset::AssetType::AudioClip:
-        {
-            const auto asset = m_audioConverter->ImportAudioClip(target.sourcePath);
-            convert::Serialize(outFile, asset, asset::currentVersion);
-            return true;
-        }
-        case asset::AssetType::ConvexHull:
-        {
-            const auto asset = m_geometryConverter->ImportConvexHull(target.sourcePath);
-            convert::Serialize(outFile, asset, asset::currentVersion);
-            return true;
-        }
-        case asset::AssetType::CubeMap:
-        {
-            const auto asset = m_textureConverter->ImportCubeMap(target.sourcePath, target.options.textureFormat);
-            convert::Serialize(outFile, asset, asset::currentVersion);
-            return true;
-        }
-        case asset::AssetType::Mesh:
-        {
-            const auto asset = m_geometryConverter->ImportMesh(target.sourcePath, target.subResourceName, target.options.optimizeMesh);
-            convert::Serialize(outFile, asset, asset::currentVersion);
-            return true;
-        }
-        case asset::AssetType::MeshCollider:
-        {
-            const auto asset = m_geometryConverter->ImportMeshCollider(target.sourcePath);
-            convert::Serialize(outFile, asset, asset::currentVersion);
-            return true;
-        }
-        case asset::AssetType::Shader:
-        {
-            throw NcError("Not implemented");
-        }
-        case asset::AssetType::SkeletalAnimation:
-        {
-            const auto asset = m_geometryConverter->ImportSkeletalAnimation(target.sourcePath, target.subResourceName);
-            convert::Serialize(outFile, asset, asset::currentVersion);
-            return true;
-        }
-        case asset::AssetType::Texture:
-        {
-            const auto asset = m_textureConverter->ImportTexture(target.sourcePath, target.options.textureFormat, target.options.generateMips);
-            convert::Serialize(outFile, asset, asset::currentVersion);
-            return true;
-        }
-        case asset::AssetType::Font:
-        {
-            throw NcError("Not implemented");
-        }
+    case asset::AssetType::AudioClip: {
+        const auto asset = m_audioConverter->ImportAudioClip(target.sourcePath);
+        convert::Serialize(outFile, asset, asset::currentVersion);
+        return true;
     }
-    throw NcError(fmt::format("Unknown AssetType: {} for {}",
-        static_cast<int>(type), target.sourcePath.string()
-    ));
+    case asset::AssetType::ConvexHull: {
+        const auto asset = m_geometryConverter->ImportConvexHull(target.sourcePath);
+        convert::Serialize(outFile, asset, asset::currentVersion);
+        return true;
+    }
+    case asset::AssetType::CubeMap: {
+        const auto asset = m_textureConverter->ImportCubeMap(target.sourcePath, target.options.textureFormat);
+        convert::Serialize(outFile, asset, asset::currentVersion);
+        return true;
+    }
+    case asset::AssetType::Mesh: {
+        const auto asset = m_geometryConverter->ImportMesh(target.sourcePath, target.subResourceName, target.options.optimizeMesh);
+        convert::Serialize(outFile, asset, asset::currentVersion);
+        return true;
+    }
+    case asset::AssetType::MeshCollider: {
+        const auto asset = m_geometryConverter->ImportMeshCollider(target.sourcePath);
+        convert::Serialize(outFile, asset, asset::currentVersion);
+        return true;
+    }
+    case asset::AssetType::Shader: {
+        throw NcError("Not implemented");
+    }
+    case asset::AssetType::SkeletalAnimation: {
+        const auto asset = m_geometryConverter->ImportSkeletalAnimation(target.sourcePath, target.subResourceName);
+        convert::Serialize(outFile, asset, asset::currentVersion);
+        return true;
+    }
+    case asset::AssetType::Texture: {
+        const auto asset = m_textureConverter->ImportTexture(target.sourcePath, target.options.textureFormat, target.options.generateMips);
+        convert::Serialize(outFile, asset, asset::currentVersion);
+        return true;
+    }
+    case asset::AssetType::Font: {
+        throw NcError("Not implemented");
+    }
+    }
+    throw NcError(fmt::format("Unknown AssetType: {} for {}", static_cast<int>(type), target.sourcePath.string()));
 }
 } // namespace nc::convert

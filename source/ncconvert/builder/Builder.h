@@ -1,12 +1,12 @@
 #pragma once
 
 #include "ncasset/AssetType.h"
+#include "ncasset/Target.h"
 
 #include <memory>
 
 namespace nc::convert
 {
-struct Target;
 class AudioConverter;
 class GeometryConverter;
 class TextureConverter;
@@ -19,7 +19,7 @@ class Builder
         ~Builder() noexcept;
 
         /** @brief Create a new .nca file. */
-        auto Build(asset::AssetType type, const Target& target) -> bool;
+        auto Build(asset::AssetType type, const nc::asset::Target& target) -> bool;
 
     private:
         std::unique_ptr<AudioConverter> m_audioConverter;

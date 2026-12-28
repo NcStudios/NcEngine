@@ -2,7 +2,6 @@
 #include "Target.h"
 #include "utility/EnumExtensions.h"
 #include "utility/Log.h"
-#include "utility/Path.h"
 
 #include "ncasset/DefaultAssets.h"
 #include "ncutility/NcError.h"
@@ -12,6 +11,10 @@
 
 namespace
 {
+auto AssetNameToNcaPath(const std::filesystem::path& assetName, const std::filesystem::path& outDir) -> std::filesystem::path
+{
+    return (outDir / assetName).replace_extension(".nca").make_preferred();
+}
 namespace key
 {
 using namespace std::string_view_literals;
@@ -47,18 +50,13 @@ constexpr auto options = "options"sv;
 constexpr auto textureFormat = "textureFormat"sv;
 constexpr auto generateMips = "generateMips"sv;
 constexpr auto optimizeMesh = "optimizeMesh"sv;
-}
+} // namespace key
 
-const auto jsonAssetObjectTags = std::array<std::string, 1>{
-    "texture"
-};
+const auto jsonAssetObjectTags = std::array<std::string, 1>{"texture"};
 
-const auto jsonAssetArrayTags = std::array<std::string, 7> {
-    "audio-clip", "convex-hull", "cube-map", "mesh", "mesh-collider", "skeletal-animation"
-};
+const auto jsonAssetArrayTags = std::array<std::string, 7>{"audio-clip", "convex-hull", "cube-map", "mesh", "mesh-collider", "skeletal-animation"};
 
-void ProcessOptions(nc::convert::GlobalManifestOptions& options,
-                    const std::filesystem::path& manifestPath)
+void ProcessOptions(nc::asset::GlobalManifestOptions& options, const std::filesystem::path& manifestPath)
 {
     options.outputDirectory.make_preferred();
     options.workingDirectory.make_preferred();
@@ -77,38 +75,43 @@ void ProcessOptions(nc::convert::GlobalManifestOptions& options,
     LOG("Setting working directory: {}", options.workingDirectory.string());
     std::filesystem::current_path(options.workingDirectory);
 
-    if(!std::filesystem::exists(options.outputDirectory))
+    if (!std::filesystem::exists(options.outputDirectory))
     {
         LOG("Creating directory: {}", options.outputDirectory.string());
-        if(!std::filesystem::create_directories(options.outputDirectory))
+        if (!std::filesystem::create_directories(options.outputDirectory))
         {
             throw nc::NcError("Failed to create output directory: ", options.outputDirectory.string());
         }
     }
 }
 
-auto GetDefaultTargetOptions(const nc::convert::GlobalManifestOptions& options,
-                             nc::asset::AssetType type,
-                             std::string_view subGroupName = "") -> nc::convert::TargetOptions
+auto GetDefaultTargetOptions(const nc::asset::GlobalManifestOptions& options, nc::asset::AssetType type, std::string_view subGroupName = "")
+    -> nc::asset::TargetOptions
 {
     using enum nc::asset::AssetType;
     switch (type)
     {
-        case CubeMap:                         return options.defaultCubeMapOptions;
-        case Mesh:                            return options.defaultMeshOptions;
-        case Texture:
-        {
-            if (subGroupName == key::diffuse)  return options.defaultDiffuseTextureOptions;
-            if (subGroupName == key::normal)   return options.defaultNormalTextureOptions;
-            if (subGroupName == key::particle) return options.defaultParticleTextureOptions;
-            if (subGroupName == key::effect)   return options.defaultEffectTextureOptions;
-            [[fallthrough]];
-        }
-        default:                              return nc::convert::TargetOptions{};
+    case CubeMap:
+        return options.defaultCubeMapOptions;
+    case Mesh:
+        return options.defaultMeshOptions;
+    case Texture: {
+        if (subGroupName == key::diffuse)
+            return options.defaultDiffuseTextureOptions;
+        if (subGroupName == key::normal)
+            return options.defaultNormalTextureOptions;
+        if (subGroupName == key::particle)
+            return options.defaultParticleTextureOptions;
+        if (subGroupName == key::effect)
+            return options.defaultEffectTextureOptions;
+        [[fallthrough]];
+    }
+    default:
+        return nc::asset::TargetOptions{};
     }
 }
 
-auto IsUpToDate(const nc::convert::Target& target) -> bool
+auto IsUpToDate(const nc::asset::Target& target) -> bool
 {
     if (!std::filesystem::exists(target.destinationPath))
     {
@@ -146,41 +149,46 @@ auto RelativePathToIdentifier(std::filesystem::path path) -> std::string
     return string;
 }
 
-auto ReflectDefaults(std::span<const std::string_view> defaultPaths) -> std::vector<nc::convert::ReflectedTarget>
+auto ReflectDefaults(std::span<const std::string_view> defaultPaths) -> std::vector<nc::asset::ReflectedTarget>
 {
-    auto targets = std::vector<nc::convert::ReflectedTarget>{};
+    auto targets = std::vector<nc::asset::ReflectedTarget>{};
     targets.reserve(defaultPaths.size());
     for (const auto& path : defaultPaths)
     {
-        targets.emplace_back(
-            RelativePathToIdentifier(path),
-            std::string{path}
-        );
+        targets.emplace_back(RelativePathToIdentifier(path), std::string{path});
     }
 
     return targets;
 }
 
-auto ReflectDefaults(nc::asset::AssetType type) -> std::vector<nc::convert::ReflectedTarget>
+auto ReflectDefaults(nc::asset::AssetType type) -> std::vector<nc::asset::ReflectedTarget>
 {
     using namespace nc::asset;
     switch (type)
     {
-        case AssetType::AudioClip:         return ReflectDefaults(GetDefaultAudioClipPaths());
-        case AssetType::ConvexHull:        return ReflectDefaults(GetDefaultConvexHullPaths());
-        case AssetType::CubeMap:           return ReflectDefaults(GetDefaultCubeMapPaths());
-        case AssetType::Mesh:              return ReflectDefaults(GetDefaultMeshPaths());
-        case AssetType::MeshCollider:      return ReflectDefaults(GetDefaultMeshColliderPaths());
-        case AssetType::SkeletalAnimation: return ReflectDefaults(GetDefaultSkeletalAnimationPaths());
-        case AssetType::Texture:           return ReflectDefaults(GetDefaultTexturePaths());
-        default:                           return {};
+    case AssetType::AudioClip:
+        return ReflectDefaults(GetDefaultAudioClipPaths());
+    case AssetType::ConvexHull:
+        return ReflectDefaults(GetDefaultConvexHullPaths());
+    case AssetType::CubeMap:
+        return ReflectDefaults(GetDefaultCubeMapPaths());
+    case AssetType::Mesh:
+        return ReflectDefaults(GetDefaultMeshPaths());
+    case AssetType::MeshCollider:
+        return ReflectDefaults(GetDefaultMeshColliderPaths());
+    case AssetType::SkeletalAnimation:
+        return ReflectDefaults(GetDefaultSkeletalAnimationPaths());
+    case AssetType::Texture:
+        return ReflectDefaults(GetDefaultTexturePaths());
+    default:
+        return {};
     }
 }
 } // anonymous namespace
 
-namespace nc::convert
+namespace nc::asset
 {
-void from_json(const nlohmann::json& json, nc::convert::TargetOptions& options)
+void from_json(const nlohmann::json& json, nc::asset::TargetOptions& options)
 {
     if (json.contains(key::textureFormat))
     {
@@ -206,13 +214,13 @@ void from_json(const nlohmann::json& json, GlobalManifestOptions& options)
 Manifest::Manifest(std::filesystem::path path)
     : m_path{std::move(path)}
 {
-    m_targets.emplace(nc::asset::AssetType::AudioClip, std::vector<nc::convert::Target>{});
-    m_targets.emplace(nc::asset::AssetType::ConvexHull, std::vector<nc::convert::Target>{});
-    m_targets.emplace(nc::asset::AssetType::CubeMap, std::vector<nc::convert::Target>{});
-    m_targets.emplace(nc::asset::AssetType::Mesh, std::vector<nc::convert::Target>{});
-    m_targets.emplace(nc::asset::AssetType::MeshCollider, std::vector<nc::convert::Target>{});
-    m_targets.emplace(nc::asset::AssetType::SkeletalAnimation, std::vector<nc::convert::Target>{});
-    m_targets.emplace(nc::asset::AssetType::Texture, std::vector<nc::convert::Target>{});
+    m_targets.emplace(nc::asset::AssetType::AudioClip, std::vector<nc::asset::Target>{});
+    m_targets.emplace(nc::asset::AssetType::ConvexHull, std::vector<nc::asset::Target>{});
+    m_targets.emplace(nc::asset::AssetType::CubeMap, std::vector<nc::asset::Target>{});
+    m_targets.emplace(nc::asset::AssetType::Mesh, std::vector<nc::asset::Target>{});
+    m_targets.emplace(nc::asset::AssetType::MeshCollider, std::vector<nc::asset::Target>{});
+    m_targets.emplace(nc::asset::AssetType::SkeletalAnimation, std::vector<nc::asset::Target>{});
+    m_targets.emplace(nc::asset::AssetType::Texture, std::vector<nc::asset::Target>{});
     ReadManifest(m_path);
 }
 
@@ -231,18 +239,15 @@ void Manifest::PrepareForBuild()
             target.destinationPath = AssetNameToNcaPath(target.destinationPath, m_options.outputDirectory);
         }
 
-        std::erase_if(
-            targetList,
-            [](const Target& target) {
-                if (::IsUpToDate(target))
-                {
-                    LOG("Up-to-date: {}", target.destinationPath.string());
-                    return true;
-                }
-
-                return false;
+        std::erase_if(targetList, [](const Target& target) {
+            if (::IsUpToDate(target))
+            {
+                LOG("Up-to-date: {}", target.destinationPath.string());
+                return true;
             }
-        );
+
+            return false;
+        });
     }
 }
 
@@ -263,9 +268,8 @@ auto Manifest::GetTargetsForSourceGeneration() -> ReflectedTargetMap
         {
             auto path = AssetNameToRelativePath(target.destinationPath);
             auto name = RelativePathToIdentifier(path);
-            reflectedTargets.emplace_back(
-                std::move(name),
-                path.generic_string() // normalize directory separators to '/'
+            reflectedTargets.emplace_back(std::move(name),
+                                          path.generic_string() // normalize directory separators to '/'
             );
         }
 
@@ -300,12 +304,7 @@ void Manifest::ReadManifest(const std::filesystem::path& path)
             for (const auto& asset : assets)
             {
                 auto targetOptions = asset.value(key::options, defaultOptions);
-                m_targets.at(type).emplace_back(
-                    asset.at(key::sourcePath),
-                    asset.at(key::assetName),
-                    std::nullopt,
-                    targetOptions
-                );
+                m_targets.at(type).emplace_back(asset.at(key::sourcePath), asset.at(key::assetName), std::nullopt, targetOptions);
             }
         }
     }
@@ -331,11 +330,7 @@ void Manifest::ReadManifest(const std::filesystem::path& path)
                     for (const auto& subResource : asset.at(key::assetNames))
                     {
                         m_targets.at(type).emplace_back(
-                            asset.at(key::sourcePath),
-                            subResource.at(key::assetName),
-                            subResource.at(key::subResourceName),
-                            targetOptions
-                        );
+                            asset.at(key::sourcePath), subResource.at(key::assetName), subResource.at(key::subResourceName), targetOptions);
                     }
 
                     continue;
@@ -343,13 +338,8 @@ void Manifest::ReadManifest(const std::filesystem::path& path)
             }
 
             // Single target mode
-            m_targets.at(type).emplace_back(
-                asset.at(key::sourcePath),
-                asset.at(key::assetName),
-                std::nullopt,
-                targetOptions
-            );
+            m_targets.at(type).emplace_back(asset.at(key::sourcePath), asset.at(key::assetName), std::nullopt, targetOptions);
         }
     }
 }
-} // namespace nc::convert
+} // namespace nc::asset

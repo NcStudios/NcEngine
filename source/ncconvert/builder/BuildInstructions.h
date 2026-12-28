@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ncasset/AssetType.h"
+#include "ncasset/Target.h"
 
 #include <filesystem>
 #include <unordered_map>
@@ -9,7 +10,6 @@
 namespace nc::convert
 {
 struct Config;
-struct Target;
 
 /** @brief A collection of all targets that need to be built. */
 class BuildInstructions
@@ -19,10 +19,10 @@ class BuildInstructions
         BuildInstructions(const Config& config);
 
         /** @brief Get the collection of targets to build matching an AssetType. */
-        auto GetTargetsForType(asset::AssetType type) const -> const std::vector<Target>&;
+        auto GetTargetsForType(asset::AssetType type) const -> const std::vector<nc::asset::Target>&;
 
     private:
-        std::unordered_map<asset::AssetType, std::vector<Target>> m_instructions;
+        std::unordered_map<asset::AssetType, std::vector<nc::asset::Target>> m_instructions;
 
         void ReadTargets(const Config& config);
 };

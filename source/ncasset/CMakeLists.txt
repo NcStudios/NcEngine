@@ -24,6 +24,7 @@ target_sources(NcAsset
         ${PROJECT_SOURCE_DIR}/source/ncasset/DefaultAssets.cpp
         ${PROJECT_SOURCE_DIR}/source/ncasset/Deserialize.cpp
         ${PROJECT_SOURCE_DIR}/source/ncasset/Import.cpp
+        ${PROJECT_SOURCE_DIR}/source/ncasset/Manifest.cpp
         ${PROJECT_SOURCE_DIR}/source/ncasset/NcaHeader.cpp
 )
 

@@ -8,7 +8,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace nc::convert
+namespace nc::asset
 {
 using TargetMap = std::unordered_map<asset::AssetType, std::vector<Target>>;
 using ReflectedTargetMap = std::unordered_map<asset::AssetType, std::vector<ReflectedTarget>>;
@@ -16,14 +16,14 @@ using ReflectedTargetMap = std::unordered_map<asset::AssetType, std::vector<Refl
 /** @brief Manifest file options. */
 struct GlobalManifestOptions
 {
-    std::filesystem::path outputDirectory = "./";
-    std::filesystem::path workingDirectory = "./";
-    TargetOptions defaultMeshOptions = TargetOptions{};
-    TargetOptions defaultCubeMapOptions = TargetOptions{};
-    TargetOptions defaultDiffuseTextureOptions = TargetOptions{};
-    TargetOptions defaultNormalTextureOptions = TargetOptions{};
-    TargetOptions defaultParticleTextureOptions = TargetOptions{};
-    TargetOptions defaultEffectTextureOptions = TargetOptions{};
+        std::filesystem::path outputDirectory = "./";
+        std::filesystem::path workingDirectory = "./";
+        TargetOptions defaultMeshOptions = TargetOptions{};
+        TargetOptions defaultCubeMapOptions = TargetOptions{};
+        TargetOptions defaultDiffuseTextureOptions = TargetOptions{};
+        TargetOptions defaultNormalTextureOptions = TargetOptions{};
+        TargetOptions defaultParticleTextureOptions = TargetOptions{};
+        TargetOptions defaultEffectTextureOptions = TargetOptions{};
 };
 
 /** @brief Manifest json parser. */
@@ -47,4 +47,4 @@ class Manifest
         void ReadManifest(const std::filesystem::path& path);
         void PrepareForBuild();
 };
-} // namespace nc::convert
+} // namespace nc::asset

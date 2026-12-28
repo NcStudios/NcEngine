@@ -1,9 +1,9 @@
 #include "Deserialize.h"
 #include "ncasset/Assets.h"
 
+#include "fmt/format.h"
 #include "ncutility/BinarySerialization.h"
 #include "ncutility/NcError.h"
-#include "fmt/format.h"
 
 #include <istream>
 #include <vector>
@@ -14,30 +14,21 @@ void ValidateHeader(const nc::asset::NcaHeader& header, std::string_view expecte
 {
     if (std::string_view{header.magicNumber} != expectedMagicNumber)
     {
-        throw nc::NcError(fmt::format(
-            "Magic number mismatch actual: '{}' expected: '{}' ",
-             header.magicNumber, expectedMagicNumber)
-        );
+        throw nc::NcError(fmt::format("Magic number mismatch actual: '{}' expected: '{}' ", header.magicNumber, expectedMagicNumber));
     }
 
     if (std::string_view{header.compressionAlgorithm} != "NONE")
     {
-        throw nc::NcError(fmt::format(
-            "Unsupported compression algorithm: '{}'",
-            header.compressionAlgorithm
-        ));
+        throw nc::NcError(fmt::format("Unsupported compression algorithm: '{}'", header.compressionAlgorithm));
     }
 
     if (!nc::asset::IsVersionSupported(header.version))
     {
-        throw nc::NcError(fmt::format(
-            "Unsupported asset version: '{}'",
-            header.version
-        ));
+        throw nc::NcError(fmt::format("Unsupported asset version: '{}'", header.version));
     }
 }
 
-template<class T>
+template <class T>
 auto DeserializeImpl(std::istream& stream, std::string_view magicNumber) -> nc::asset::DeserializedResult<T>
 {
     auto result = nc::asset::DeserializedResult<T>{};

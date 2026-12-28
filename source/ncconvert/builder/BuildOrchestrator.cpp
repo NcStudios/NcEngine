@@ -1,13 +1,14 @@
 #include "BuildOrchestrator.h"
-#include "Builder.h"
 #include "BuildInstructions.h"
+#include "Builder.h"
 #include "Inspect.h"
-#include "Target.h"
 #include "code_gen/PrefabGenerator.h"
 #include "utility/EnumExtensions.h"
 #include "utility/Log.h"
 
 #include "ncasset/AssetType.h"
+#include "ncasset/Target.h"
+
 #include "ncutility/NcError.h"
 
 #include <array>
@@ -15,28 +16,24 @@
 
 namespace
 {
-constexpr auto assetTypes = std::array<nc::asset::AssetType, 7>{
-    nc::asset::AssetType::AudioClip,
-    nc::asset::AssetType::ConvexHull,
-    nc::asset::AssetType::CubeMap,
-    nc::asset::AssetType::Mesh,
-    nc::asset::AssetType::MeshCollider,
-    nc::asset::AssetType::SkeletalAnimation,
-    nc::asset::AssetType::Texture
-};
+constexpr auto assetTypes = std::array<nc::asset::AssetType, 7>{nc::asset::AssetType::AudioClip,
+                                                                nc::asset::AssetType::ConvexHull,
+                                                                nc::asset::AssetType::CubeMap,
+                                                                nc::asset::AssetType::Mesh,
+                                                                nc::asset::AssetType::MeshCollider,
+                                                                nc::asset::AssetType::SkeletalAnimation,
+                                                                nc::asset::AssetType::Texture};
 
-auto GetOptionText(nc::asset::AssetType type, const nc::convert::Target& target) -> std::string_view
+auto GetOptionText(nc::asset::AssetType type, const nc::asset::Target& target) -> std::string_view
 {
     if (type == nc::asset::AssetType::Mesh)
     {
-        return target.options.optimizeMesh
-            ? std::string_view{"[optimizeMesh: true]"}
-            : std::string_view{"[optimizeMesh: false]"};
+        return target.options.optimizeMesh ? std::string_view{"[optimizeMesh: true]"} : std::string_view{"[optimizeMesh: false]"};
     }
 
     return std::string_view{};
 }
-}
+} // namespace
 
 namespace nc::convert
 {
@@ -56,10 +53,10 @@ void BuildOrchestrator::RunBuild()
         return;
     }
 
-    if(!std::filesystem::exists(m_config.outputDirectory))
+    if (!std::filesystem::exists(m_config.outputDirectory))
     {
         LOG("Creating directory: {}", m_config.outputDirectory.string());
-        if(!std::filesystem::create_directories(m_config.outputDirectory))
+        if (!std::filesystem::create_directories(m_config.outputDirectory))
         {
             throw NcError("Failed to create output directory: ", m_config.outputDirectory.string());
         }

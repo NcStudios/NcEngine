@@ -1,5 +1,7 @@
 #pragma once
 
+#include "gtest/gtest.h"
+
 #include "ncjolt/JoltApi.h"
 #include "ncjolt/ShapeUtility.h"
 #include "ncmath/Geometry.h"
@@ -44,21 +46,14 @@ inline auto GetTriangles(const JPH::MeshShape& shape, size_t maxTriangles) -> st
         triangleCount += numFound;
     }
 
-    auto subrangeToTriangle = [](const auto& rng){
+    auto subrangeToTriangle = [](const auto& rng) {
         return nc::Triangle{
-            reinterpret_cast<const nc::Vector3&>(rng[0]),
-            reinterpret_cast<const nc::Vector3&>(rng[1]),
-            reinterpret_cast<const nc::Vector3&>(rng[2])
-        };
+            reinterpret_cast<const nc::Vector3&>(rng[0]), reinterpret_cast<const nc::Vector3&>(rng[1]), reinterpret_cast<const nc::Vector3&>(rng[2])};
     };
 
     auto triangles = std::vector<nc::Triangle>{};
     triangles.reserve(triangleCount);
-    std::ranges::transform(
-        std::views::chunk(vertices, 3),
-        std::back_inserter(triangles),
-        subrangeToTriangle
-    );
+    std::ranges::transform(std::views::chunk(vertices, 3), std::back_inserter(triangles), subrangeToTriangle);
 
     return triangles;
 }

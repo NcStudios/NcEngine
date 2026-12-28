@@ -2,10 +2,9 @@
 
 #include "utility/EnumExtensions.h"
 
-#include "../builder/Target.h"
-#include "builder/Manifest.h"
+#include "ncasset/Manifest.h"
+#include "ncasset/Target.h"
 
-#include <array>
 #include <fstream>
 #include <ranges>
 
@@ -52,8 +51,7 @@ void EndSource(std::ostream& source, std::string_view ns)
     EndNamespace(source, ns);
 }
 
-void WritePaths(std::ostream& header,
-                const std::vector<nc::convert::ReflectedTarget>& assets)
+void WritePaths(std::ostream& header, const std::vector<nc::asset::ReflectedTarget>& assets)
 {
     BeginNamespace(header, "path");
     for (const auto& asset : assets)
@@ -64,9 +62,7 @@ void WritePaths(std::ostream& header,
     EndNamespace(header, "path");
 }
 
-void WriteVariableDeclarations(std::ostream& header,
-                               const std::vector<nc::convert::ReflectedTarget>& assets,
-                               std::string_view type)
+void WriteVariableDeclarations(std::ostream& header, const std::vector<nc::asset::ReflectedTarget>& assets, std::string_view type)
 {
     for (const auto& asset : assets)
     {
@@ -76,9 +72,7 @@ void WriteVariableDeclarations(std::ostream& header,
     header << '\n';
 }
 
-void WriteVariableDefinitions(std::ostream& source,
-                              const std::vector<nc::convert::ReflectedTarget>& assets,
-                              std::string_view type)
+void WriteVariableDefinitions(std::ostream& source, const std::vector<nc::asset::ReflectedTarget>& assets, std::string_view type)
 {
     for (const auto& asset : assets)
     {
@@ -88,9 +82,7 @@ void WriteVariableDefinitions(std::ostream& source,
     source << '\n';
 }
 
-void WritePathsArray(std::ostream& source,
-                     const std::vector<nc::convert::ReflectedTarget>& assets,
-                     std::string_view variableName = "g_paths")
+void WritePathsArray(std::ostream& source, const std::vector<nc::asset::ReflectedTarget>& assets, std::string_view variableName = "g_paths")
 {
     source << "const auto " << variableName << " = std::array{\n";
     for (const auto& asset : assets)
@@ -101,8 +93,7 @@ void WritePathsArray(std::ostream& source,
     source << "};\n\n";
 }
 
-void WriteAssetIds(std::ostream& source,
-                   const std::vector<nc::convert::ReflectedTarget>& assets)
+void WriteAssetIds(std::ostream& source, const std::vector<nc::asset::ReflectedTarget>& assets)
 {
     for (const auto& asset : assets)
     {
@@ -117,9 +108,7 @@ void WriteLoadFunctionDeclaration(std::ostream& header)
     header << "void Load();\n";
 }
 
-void WriteLoadFunction(std::ostream& source,
-                       std::string_view functionName,
-                       std::string_view arguments = "g_paths")
+void WriteLoadFunction(std::ostream& source, std::string_view functionName, std::string_view arguments = "g_paths")
 {
     source << "void Load()\n{\n    " << functionName << "(" << arguments << ");\n}\n\n";
 }
@@ -129,9 +118,7 @@ void WriteAcquireFunctionDeclaration(std::ostream& header)
     header << "void Acquire();\n";
 }
 
-void WriteAcquireFunction(std::ostream& source,
-                          const std::vector<nc::convert::ReflectedTarget>& assets,
-                          std::string_view functionName)
+void WriteAcquireFunction(std::ostream& source, const std::vector<nc::asset::ReflectedTarget>& assets, std::string_view functionName)
 {
     source << "void Acquire()\n{\n";
     for (const auto& asset : assets)
@@ -142,9 +129,7 @@ void WriteAcquireFunction(std::ostream& source,
     source << "}\n\n";
 }
 
-void WriteAnimations(std::ostream& header,
-                     std::ostream& source,
-                     const std::vector<nc::convert::ReflectedTarget>& assets)
+void WriteAnimations(std::ostream& header, std::ostream& source, const std::vector<nc::asset::ReflectedTarget>& assets)
 {
     constexpr auto ns = std::string_view{"animation"};
     constexpr auto variableType = std::string_view{"nc::asset::AssetId"};
@@ -161,9 +146,7 @@ void WriteAnimations(std::ostream& header,
     EndNamespace(source, ns);
 }
 
-void WriteAudioClips(std::ostream& header,
-                     std::ostream& source,
-                     const std::vector<nc::convert::ReflectedTarget>& assets)
+void WriteAudioClips(std::ostream& header, std::ostream& source, const std::vector<nc::asset::ReflectedTarget>& assets)
 {
     constexpr auto ns = std::string_view{"audio_clip"};
     constexpr auto varType = std::string_view{"nc::asset::AudioClipView"};
@@ -182,9 +165,7 @@ void WriteAudioClips(std::ostream& header,
     EndNamespace(source, ns);
 }
 
-void WriteConvexHulls(std::ostream& header,
-                      std::ostream& source,
-                      const std::vector<nc::convert::ReflectedTarget>& assets)
+void WriteConvexHulls(std::ostream& header, std::ostream& source, const std::vector<nc::asset::ReflectedTarget>& assets)
 {
     constexpr auto ns = std::string_view{"convex_hull"};
     BeginNamespace(header, ns);
@@ -200,9 +181,7 @@ void WriteConvexHulls(std::ostream& header,
     EndNamespace(source, ns);
 }
 
-void WriteCubeMaps(std::ostream& header,
-                   std::ostream& source,
-                   const std::vector<nc::convert::ReflectedTarget>& assets)
+void WriteCubeMaps(std::ostream& header, std::ostream& source, const std::vector<nc::asset::ReflectedTarget>& assets)
 {
     constexpr auto ns = std::string_view{"cube_map"};
     BeginNamespace(header, ns);
@@ -216,9 +195,7 @@ void WriteCubeMaps(std::ostream& header,
     EndNamespace(source, ns);
 }
 
-void WriteMeshes(std::ostream& header,
-                 std::ostream& source,
-                 const std::vector<nc::convert::ReflectedTarget>& assets)
+void WriteMeshes(std::ostream& header, std::ostream& source, const std::vector<nc::asset::ReflectedTarget>& assets)
 {
     constexpr auto ns = std::string_view{"mesh"};
     constexpr auto varType = std::string_view{"nc::asset::MeshView"};
@@ -237,9 +214,7 @@ void WriteMeshes(std::ostream& header,
     EndNamespace(source, ns);
 }
 
-void WriteMeshColliders(std::ostream& header,
-                        std::ostream& source,
-                        const std::vector<nc::convert::ReflectedTarget>& assets)
+void WriteMeshColliders(std::ostream& header, std::ostream& source, const std::vector<nc::asset::ReflectedTarget>& assets)
 {
     constexpr auto ns = std::string_view{"mesh_collider"};
     BeginNamespace(header, ns);
@@ -255,9 +230,7 @@ void WriteMeshColliders(std::ostream& header,
     EndNamespace(source, ns);
 }
 
-void WriteTextures(std::ostream& header,
-                   std::ostream& source,
-                   const std::vector<nc::convert::ReflectedTarget>& assets)
+void WriteTextures(std::ostream& header, std::ostream& source, const std::vector<nc::asset::ReflectedTarget>& assets)
 {
     constexpr auto ns = std::string_view{"texture"};
     BeginNamespace(header, ns);
@@ -278,11 +251,9 @@ void WriteTextures(std::ostream& header,
 
 namespace nc::convert
 {
-void GeneratePrefabFile(const std::filesystem::path& manifestPath,
-                        const std::filesystem::path& outputDirectory,
-                        const std::string& rootNamespace)
+void GeneratePrefabFile(const std::filesystem::path& manifestPath, const std::filesystem::path& outputDirectory, const std::string& rootNamespace)
 {
-    auto manifest = Manifest{manifestPath};
+    auto manifest = nc::asset::Manifest{manifestPath};
     auto assetList = manifest.GetTargetsForSourceGeneration();
 
     if (!std::filesystem::exists(outputDirectory))
@@ -306,16 +277,30 @@ void GeneratePrefabFile(const std::filesystem::path& manifestPath,
         using enum nc::asset::AssetType;
         switch (type)
         {
-            case AudioClip:         WriteAudioClips(header, source, assets);    break;
-            case ConvexHull:        WriteConvexHulls(header, source, assets);   break;
-            case CubeMap:           WriteCubeMaps(header, source, assets);      break;
-            case Mesh:              WriteMeshes(header, source, assets);        break;
-            case MeshCollider:      WriteMeshColliders(header, source, assets); break;
-            case SkeletalAnimation: WriteAnimations(header, source, assets);    break;
-            case Texture:           WriteTextures(header, source, assets);      break;
-            case Shader:
-            case Font:
-                continue;
+        case AudioClip:
+            WriteAudioClips(header, source, assets);
+            break;
+        case ConvexHull:
+            WriteConvexHulls(header, source, assets);
+            break;
+        case CubeMap:
+            WriteCubeMaps(header, source, assets);
+            break;
+        case Mesh:
+            WriteMeshes(header, source, assets);
+            break;
+        case MeshCollider:
+            WriteMeshColliders(header, source, assets);
+            break;
+        case SkeletalAnimation:
+            WriteAnimations(header, source, assets);
+            break;
+        case Texture:
+            WriteTextures(header, source, assets);
+            break;
+        case Shader:
+        case Font:
+            continue;
         }
     }
 
