@@ -375,3 +375,36 @@ target_link_libraries(NcAsset_tests
 )
 
 add_test(NcAsset_tests NcAsset_tests)
+
+### NcConvertWrapper Tests ###
+add_executable(NcConvertWrapper_tests
+    NcConvertWrapper_tests.cpp
+    ${NC_SOURCE_DIR}/asset/NcConvertWrapper.cpp
+    ${NC_SOURCE_DIR}/asset/ManifestFileUtilities.cpp
+)
+
+target_compile_definitions(NcConvertWrapper_tests
+    PRIVATE
+        NC_TEST_COLLATERAL_DIRECTORY="${NC_TEST_COLLATERAL_DIRECTORY}"
+)
+
+target_include_directories(NcConvertWrapper_tests
+    PRIVATE
+        ${NC_INCLUDE_DIR}
+        ${NC_SOURCE_DIR}
+        ${NC_EXTERNAL_DIR}
+)
+
+target_compile_options(NcConvertWrapper_tests
+    PUBLIC
+        ${NC_COMPILER_FLAGS}
+)
+
+target_link_libraries(NcConvertWrapper_tests
+    PRIVATE
+        NcAsset
+        NcUtility
+        gtest_main
+)
+
+add_test(NcConvertWrapper_tests NcConvertWrapper_tests)

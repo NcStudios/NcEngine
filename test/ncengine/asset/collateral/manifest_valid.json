@@ -1,0 +1,60 @@
+{
+    "globalOptions": {
+        "outputDirectory": ".\\"
+    },
+    "audio-clip": [
+        {
+            "sourcePath": "sound1.wav",
+            "assetName": "sound1"
+        }
+    ],
+    "convex-hull": [
+        {
+            "sourcePath": "hull_collider1.fbx",
+            "assetName": "hull_collider1"
+        }
+    ],
+    "cube-map": [
+        {
+            "sourcePath": "skybox1.png",
+            "assetName": "skybox1"
+        }
+    ],
+    "mesh": [
+        {
+            "sourcePath": "mesh1.fbx",
+            "assetName": "mesh1"
+        }
+    ],
+    "mesh-collider": [
+        {
+            "sourcePath": "concave_collider1.fbx",
+            "assetName": "concave_collider1"
+        }
+    ],
+    "skeletal-animation": [
+        {
+            "sourcePath": "test_animation.fbx",
+            "assetNames": [
+                {
+                    "subResourceName" : "Attack",
+                    "assetName" : "test_animation"
+                }
+            ]
+        }
+    ],
+    "texture": {
+        "diffuse" : [
+            {
+                "sourcePath": "texture_base.png",
+                "assetName": "texture_base"
+            }
+        ],
+        "normal" : [
+            {
+                "sourcePath": "texture_normal.png",
+                "assetName": "texture_normal"
+            }
+        ]
+    }
+}
